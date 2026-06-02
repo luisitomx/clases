@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Rayo de la Muerte V18.0 | 2A SEC</title>
+    <style>
+        :root {
+            --bg: #050505; --panel: #111111; --border: #333333;
+            --text: #f0f0f0; --muted: #888888;
+            --cyan: #00e5ff; --red: #ff3333; --green: #00ff66; --yellow: #ffcc00;
+        }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; overflow: hidden; touch-action: none; }
+        
+        #ui-panel { width: 450px; min-width: 450px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; box-shadow: 5px 0 25px rgba(0,0,0,0.9); }
+        .header { padding: 20px; background: #0a0a0a; border-bottom: 2px solid var(--red); }
+        .header h1 { margin: 0; font-size: 1.4rem; color: var(--red); text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255,51,51,0.5);}
+        .header p { margin: 4px 0 0 0; font-size: 0.8rem; color: var(--muted); }
+        
+        .scroll-container { padding: 15px; overflow-y: auto; flex-grow: 1; display: flex; flex-direction: column; gap: 15px; }
+        .scroll-container::-webkit-scrollbar { width: 6px; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+        
+        .block-group { background: #151515; border: 1px solid var(--border); padding: 15px; border-radius: 6px; display: flex; flex-direction: column; gap: 10px; }
+        .block-group h3 { margin: 0 0 5px 0; font-size: 0.9rem; text-transform: uppercase; border-bottom: 1px solid #222; padding-bottom: 5px; color: var(--cyan);}
+        
+        label { font-size: 0.8rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; color: var(--muted); margin-top: 5px;}
+        .val-badge { font-family: monospace; color: #000; background: var(--cyan); padding: 2px 6px; border-radius: 4px; font-weight: bold;}
+        
+        select, input[type="range"] { width: 100%; background: #000; color: var(--text); border: 1px solid #444; padding: 10px; border-radius: 4px; outline: none; box-sizing: border-box; font-weight: 600; font-size: 0.85rem;}
+        select:focus { border-color: var(--cyan); }
+        input[type="range"] { -webkit-appearance: none; height: 6px; background: #444; margin: 8px 0 12px 0; border: none;}
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--cyan); cursor: pointer; box-shadow: 0 0 8px var(--cyan);}
+        
+        #telemetry-board { background: #000; border: 1px solid var(--border); border-radius: 6px; padding: 15px; font-family: monospace; font-size: 0.85rem; display: flex; flex-direction: column; gap: 8px;}
+        .tel-line { display: flex; justify-content: space-between; border-bottom: 1px dashed #222; padding-bottom: 5px;}
+        .status-badge { text-align: center; padding: 12px; border-radius: 4px; font-weight: bold; font-size: 0.9rem; text-transform: uppercase; margin-top: 8px;}
+        
+        #canvas-wrapper { flex-grow: 1; position: relative; }
+        
+        #crosshair { position: absolute; top: 50%; left: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%); pointer-events: none; z-index: 20;}
+        #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(0, 229, 255, 0.9); box-shadow: 0 0 5px #000;}
+        #crosshair::before { top: 11px; left: -8px; width: 40px; height: 2px; }
+        #crosshair::after { top: -8px; left: 11px; width: 2px; height: 40px; }
+        .crosshair-dot { position: absolute; top: 10px; left: 10px; width: 4px; height: 4px; background: var(--red); border-radius: 50%; }
+
+        #action-bar { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 30; flex-wrap: wrap; justify-content: center;}
+        .action-btn { padding: 12px 20px; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 900; cursor: pointer; text-transform: uppercase; box-shadow: 0 5px 20px rgba(0,0,0,0.6); touch-action: manipulation; transition: 0.1s;}
+        .btn-build { background: var(--cyan); color: #000; border: 2px solid #fff;}
+        .btn-build:active { background: #00b8cc; transform: translateY(2px);}
+        .btn-undo { background: #444; color: #fff; border: 2px solid #fff;}
+        .btn-undo:active { background: #222; transform: translateY(2px);}
+        .btn-eval { background: var(--yellow); color: #000; border: 2px solid #fff;}
+        .btn-eval:active { background: #cc9900; transform: translateY(2px);}
+        .btn-print { background: #fff; color: #000; border: 2px solid #aaa;}
+        .btn-print:active { background: #ccc; transform: translateY(2px);}
+
+        .hidden { display: none !important; }
+
+        /* MÓDULO DE IMPRESIÓN (GENERADOR DE REPORTE) */
+        #print-report { display: none; }
+        
+        @media print {
+            body, html { overflow: visible !important; height: auto !important; background: #fff !important; color: #000 !important; }
+            #ui-panel, #canvas-wrapper, #action-bar { display: none !important; }
+            #print-report { display: block; padding: 40px; font-family: 'Segoe UI', sans-serif; }
+            .print-header { border-bottom: 3px solid #000; padding-bottom: 20px; margin-bottom: 20px; }
+            .print-header h1 { margin: 0; font-size: 24pt; text-transform: uppercase; }
+            .print-header h2 { margin: 5px 0; font-size: 14pt; color: #555; }
+            .print-section { margin-bottom: 30px; }
+            .print-section h3 { background: #eee; padding: 10px; border-left: 5px solid #000; margin-bottom: 15px; }
+            .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+            .data-item { border: 1px solid #ccc; padding: 10px; border-radius: 5px; }
+            .data-label { font-weight: bold; font-size: 0.9em; color: #666; display: block; margin-bottom: 5px; }
+            .data-value { font-size: 1.2em; font-family: monospace; }
+            .status-box-print { border: 2px solid #000; padding: 20px; text-align: center; font-size: 1.5em; font-weight: bold; margin-top: 20px; text-transform: uppercase; }
+        }
+
+        @media (max-width: 800px) {
+            body { flex-direction: column; }
+            #ui-panel { width: 100%; min-width: 100%; height: 50vh; box-shadow: none; border-right: none; border-bottom: 2px solid var(--red);}
+            #canvas-wrapper { height: 50vh; }
+            .action-btn { padding: 10px 15px; font-size: 0.8rem; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+    <div id="ui-panel">
+        <div class="header">
+            <h1>RAYO DE LA MUERTE V18.0</h1>
+            <p>Óptica Desacoplada | AABB Snapping | 2A SEC</p>
+        </div>
+
+        <div class="scroll-container">
+            <div class="block-group">
+                <h3>1. Escuadra Operativa (2A SEC)</h3>
+                <select id="sel-equipo" onchange="actualizarEquipo()">
+                    <option value="">-- Seleccione su Equipo --</option>
+                    <option value="DINAMITA">EQUIPO DINAMITA (Fresnel)</option>
+                    <option value="SIXSEVEN">EQUIPO SIXSEVEN (Fresnel)</option>
+                    <option value="KING_NASIR">EQUIPO KING NASIR (Antena Dish)</option>
+                    <option value="TRALALERO">EQUIPO TRALALEROTRALALA (Fresnel)</option>
+                    <option value="INDEPENDIENTES">INDEPENDIENTES (Fresnel)</option>
+                </select>
+                <select id="sel-alumno" disabled style="margin-top: 5px;">
+                    <option value="">-- Seleccione Operador --</option>
+                </select>
+                <div style="font-size: 0.75rem; color: var(--cyan); margin-top: 5px; text-align: right;" id="lbl-tech">Tecnología Requerida: ESPERANDO...</div>
+            </div>
+
+            <div class="block-group">
+                <h3>2. Módulo de Ensamblaje</h3>
+                <select id="sel-tipo-nodo" onchange="updateUI()">
+                    <option value="perfil">Estructura Base (Polines / Tubos)</option>
+                    <option value="dish">Óptica: Plato Reflector Parabólico</option>
+                    <option value="fresnel_circ">Óptica: Lente Fresnel Circular</option>
+                    <option value="fresnel_rect">Óptica: Lente Fresnel Rectangular</option>
+                    <option value="objetivo">Receptor: Blanco Térmico</option>
+                </select>
+            </div>
+
+            <div class="block-group" id="ui-perfil">
+                <select id="sel-material">
+                    <option value="madera">Perfil Cuadrado (Madera 2x2)</option>
+                    <option value="pvc">Perfil Cilíndrico (Tubo PVC)</option>
+                    <option value="metal">Perfil Cuadrado (Acero PTR)</option>
+                </select>
+                <select id="sel-orientacion">
+                    <option value="Y">Eje Y: PILAR (Vertical)</option>
+                    <option value="X">Eje X: VIGA (Horizontal Transversal)</option>
+                    <option value="Z">Eje Z: VIGA (Horizontal Profundidad)</option>
+                </select>
+                <label>Corte de Material (m): <span id="val-longitud" class="val-badge">1.00</span></label>
+                <input type="range" id="inp-longitud" min="0.05" max="2.5" step="0.05" value="1.0">
+            </div>
+
+            <div class="block-group hidden" id="ui-optica-circ">
+                <label>Apertura / Diámetro (m): <span id="val-dia" class="val-badge">1.00</span></label>
+                <input type="range" id="inp-dia" min="0.05" max="2.0" step="0.05" value="1.0">
+            </div>
+
+            <div class="block-group hidden" id="ui-optica-rect">
+                <label>Ancho (Eje X) (m): <span id="val-ancho" class="val-badge">1.00</span></label>
+                <input type="range" id="inp-ancho" min="0.05" max="2.0" step="0.05" value="1.0">
+                <label>Largo (Eje Z) (m): <span id="val-largo" class="val-badge">1.20</span></label>
+                <input type="range" id="inp-largo" min="0.05" max="2.0" step="0.05" value="1.2">
+            </div>
+
+            <div class="block-group hidden" id="ui-optica-comun">
+                <label>Distancia Focal Intrínseca (m): <span id="val-foco" class="val-badge">0.80</span></label>
+                <input type="range" id="inp-foco" min="0.05" max="2.5" step="0.05" value="0.8">
+                <label>Mecánica TILT (Inclinación): <span id="val-tilt" class="val-badge">0°</span></label>
+                <input type="range" id="inp-tilt" min="-90" max="90" step="5" value="0">
+                <label>Mecánica PAN (Azimut): <span id="val-pan" class="val-badge">0°</span></label>
+                <input type="range" id="inp-pan" min="-180" max="180" step="5" value="0">
+            </div>
+
+            <div class="block-group">
+                <h3>3. Astrofísica</h3>
+                <label>Hora Solar (Playa del Carmen): <span id="val-hora" class="val-badge">12:00</span></label>
+                <input type="range" id="inp-hora" min="8" max="18" step="0.5" value="12">
+            </div>
+
+            <div id="telemetry-board">
+                <div class="tel-line"><span>Coseno de Incidencia:</span><span id="out-align" style="color:var(--yellow);">0 %</span></div>
+                <div class="tel-line"><span>Desfase de Foco (Error):</span><span id="out-error" style="color:var(--red);">0.00 m</span></div>
+                <div class="tel-line"><span>Integridad de Soporte:</span><span id="out-est" style="color:var(--muted);">ESPERANDO</span></div>
+                <div class="tel-line" style="margin-top:8px; border-top:1px solid #222; padding-top:10px;">
+                    <span>Temperatura del Blanco:</span><span id="out-temp" style="color:var(--red); font-weight:bold; font-size:1.2rem;">25 °C</span>
+                </div>
+                <div id="status-box" class="status-badge" style="background:#222; color:#888;">MODO DE ENSAMBLAJE ACTIVO</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-wrapper">
+        <div id="crosshair"><div class="crosshair-dot"></div></div>
+        <div id="action-bar">
+            <button class="action-btn btn-undo" onclick="deshacerPieza()">↩️ DESHACER</button>
+            <button class="action-btn btn-build" onclick="ensamblarPieza()">➕ COLOCAR</button>
+            <button class="action-btn btn-eval" onclick="evaluateSystem()">⚡ PROBAR FÍSICA</button>
+            <button class="action-btn btn-print" onclick="imprimirReporte()">🖨️ REPORTE</button>
+        </div>
+    </div>
+
+    <div id="print-report">
+        <div class="print-header">
+            <h1>REPORTE TÉCNICO DE SIMULACIÓN</h1>
+            <h2>Proyecto: Concentrador Termo-Óptico (Rayo de la Muerte)</h2>
+        </div>
+        
+        <div class="print-section">
+            <h3>DATOS DE LA ESCUADRA</h3>
+            <div class="data-grid">
+                <div class="data-item"><span class="data-label">OPERADOR A CARGO:</span><span class="data-value" id="pr-alumno">N/A</span></div>
+                <div class="data-item"><span class="data-label">EQUIPO:</span><span class="data-value" id="pr-equipo">N/A</span></div>
+                <div class="data-item"><span class="data-label">TECNOLOGÍA ÓPTICA:</span><span class="data-value" id="pr-tech">N/A</span></div>
+            </div>
+        </div>
+
+        <div class="print-section">
+            <h3>PARÁMETROS DE DISEÑO</h3>
+            <div class="data-grid">
+                <div class="data-item"><span class="data-label">DISTANCIA FOCAL NOMINAL (f):</span><span class="data-value" id="pr-foco">N/A</span></div>
+                <div class="data-item"><span class="data-label">HORA SOLAR (ACIMUT):</span><span class="data-value" id="pr-hora">N/A</span></div>
+                <div class="data-item"><span class="data-label">INCLINACIÓN (TILT):</span><span class="data-value" id="pr-tilt">N/A</span></div>
+                <div class="data-item"><span class="data-label">DIMENSIONES ÓPTICAS:</span><span class="data-value" id="pr-dia">N/A</span></div>
+            </div>
+        </div>
+
+        <div class="print-section">
+            <h3>TELEMETRÍA Y RESULTADOS</h3>
+            <div class="data-grid">
+                <div class="data-item"><span class="data-label">ALINEACIÓN SOLAR (COSENO):</span><span class="data-value" id="pr-align">N/A</span></div>
+                <div class="data-item"><span class="data-label">DESFASE AL OBJETIVO (ERROR):</span><span class="data-value" id="pr-error">N/A</span></div>
+                <div class="data-item"><span class="data-label">ESTADO DEL SOPORTE:</span><span class="data-value" id="pr-soporte">N/A</span></div>
+                <div class="data-item"><span class="data-label">TEMPERATURA MÁXIMA ALCANZADA:</span><span class="data-value" id="pr-temp">N/A</span></div>
+            </div>
+        </div>
+
+        <div class="status-box-print" id="pr-status">
+            ESTADO FINAL PENDIENTE DE EVALUACIÓN
+        </div>
+        
+        <div style="margin-top: 40px; border-top: 1px solid #ccc; padding-top: 10px; font-size: 0.8em; color: #666;">
+            Simulador de Ingeniería End-to-End | Ciclo Escolar 2025-2026 | 2A SEC
+        </div>
+    </div>
+
+    <script>
+        // --- BASE DE DATOS DE ALUMNOS (2A SEC) ---
+        const matrizEquipos = {
+            "DINAMITA": { tech_req: ["fresnel_circ", "fresnel_rect"], label: "Fresnel (Refracción)", alumnos: ["ANDRADE MENDOZA LUIS DANIEL", "FERNANDEZ CATTINA DAREN", "JIMENEZ VELAZQUEZ SANTIAGO ANTONIO", "PIMENTEL ALEGRIA CARLOS ROBERTO", "VELASCO AMEZCUA IKER"] },
+            "SIXSEVEN": { tech_req: ["fresnel_circ", "fresnel_rect"], label: "Fresnel (Refracción)", alumnos: ["JIMENEZ VELAZQUEZ ALONDRA SOFIA", "JUAREZ CORTEZ SANTIAGO", "MORENO CHACON FERNANDA NICOLE", "RODRIGUEZ GUTIERREZ NATALIA", "HERNANDEZ VARGAS MIA ANGELINE", "FERNANDEZ CASTRO GUILLERMO"] },
+            "KING_NASIR": { tech_req: ["dish"], label: "Antena Dish (Reflexión)", alumnos: ["MACIAS TERREZAS MATEO", "SALAYA TUN CARLOS EDUARDO", "PARRAL COCA IAN DOMINIC", "TERRAZAS LOPEZ JESUS JAVIER", "YEH ROSADO DAVID ISAAC", "JIMENEZ GALICIA VALERIA JALI"] },
+            "TRALALERO": { tech_req: ["fresnel_circ", "fresnel_rect"], label: "Fresnel (Refracción)", alumnos: ["MARTINEZ MACIAS HECTOR", "MARTINEZ MENDIETA RUBEN", "PAT VAZQUEZ ALEXANDRA VALENTINA", "VERGARA ANCONA XIMENA NICOLE"] },
+            "INDEPENDIENTES": { tech_req: ["fresnel_circ", "fresnel_rect"], label: "Fresnel (Refracción)", alumnos: ["ESTRADA NORIEGA JOSE MARTIN", "REYES TAPIA YOHL IK ´ NAL"] }
+        };
+
+        function actualizarEquipo() {
+            const eqID = document.getElementById('sel-equipo').value;
+            const selAlumno = document.getElementById('sel-alumno');
+            const lblTech = document.getElementById('lbl-tech');
+            
+            selAlumno.innerHTML = '';
+            if(eqID && matrizEquipos[eqID]) {
+                const data = matrizEquipos[eqID];
+                lblTech.textContent = "Tecnología Requerida: " + data.label;
+                selAlumno.disabled = false;
+                data.alumnos.forEach(nombre => {
+                    selAlumno.add(new Option(nombre, nombre));
+                });
+            } else {
+                lblTech.textContent = "Tecnología Requerida: ESPERANDO...";
+                selAlumno.disabled = true;
+                selAlumno.add(new Option("-- Seleccione Operador --", ""));
+            }
+        }
+
+        // --- GESTIÓN DE PANELES DE UI DESACOPLADOS ---
+        function updateUI() {
+            const tipo = document.getElementById('sel-tipo-nodo').value;
+            const uiPerfil = document.getElementById('ui-perfil');
+            const uiOptComun = document.getElementById('ui-optica-comun');
+            const uiOptCirc = document.getElementById('ui-optica-circ');
+            const uiOptRect = document.getElementById('ui-optica-rect');
+
+            // Reset visibilidad
+            uiPerfil.classList.add('hidden');
+            uiOptComun.classList.add('hidden');
+            uiOptCirc.classList.add('hidden');
+            uiOptRect.classList.add('hidden');
+
+            if (tipo === 'perfil') {
+                uiPerfil.classList.remove('hidden');
+            } else if (tipo === 'dish' || tipo === 'fresnel_circ') {
+                uiOptComun.classList.remove('hidden');
+                uiOptCirc.classList.remove('hidden');
+            } else if (tipo === 'fresnel_rect') {
+                uiOptComun.classList.remove('hidden');
+                uiOptRect.classList.remove('hidden');
+            }
+            
+            updateGhostMesh(); 
+            trackGhostMesh();
+        }
+
+        const ui = {
+            tipo: document.getElementById('sel-tipo-nodo'), material: document.getElementById('sel-material'),
+            orientacion: document.getElementById('sel-orientacion'), longitud: document.getElementById('inp-longitud'),
+            dia: document.getElementById('inp-dia'), ancho: document.getElementById('inp-ancho'), 
+            largo: document.getElementById('inp-largo'), foco: document.getElementById('inp-foco'), 
+            tilt: document.getElementById('inp-tilt'), pan: document.getElementById('inp-pan'), 
+            hora: document.getElementById('inp-hora'), equipo: document.getElementById('sel-equipo')
+        };
+
+        function formatHour(val) {
+            const h = Math.floor(val);
+            const m = (val - h) === 0.5 ? '30' : '00';
+            return `${h.toString().padStart(2, '0')}:${m}`;
+        }
+
+        ['longitud', 'dia', 'ancho', 'largo', 'foco', 'tilt', 'pan', 'hora'].forEach(id => {
+            ui[id].addEventListener('input', (e) => {
+                let val = parseFloat(e.target.value);
+                let dStr = val.toFixed(2);
+                if(id === 'hora') dStr = formatHour(val);
+                else if(['tilt', 'pan'].includes(id)) dStr = val + '°';
+                else dStr += ' m';
+                
+                document.getElementById('val-'+id).textContent = dStr;
+                updateGhostMesh();
+                if(id === 'hora') updateSun();
+                trackGhostMesh(); 
+            });
+        });
+        
+        ['material', 'orientacion'].forEach(id => {
+            ui[id].addEventListener('change', () => { updateGhostMesh(); trackGhostMesh(); });
+        });
+
+        // --- MOTOR THREE.JS ---
+        const container = document.getElementById('canvas-wrapper');
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a0a0c);
+        
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(4, 3, 5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2 + 0.05; 
+        controls.addEventListener('change', trackGhostMesh);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+        const sunLight = new THREE.DirectionalLight(0xffeedd, 3.5);
+        sunLight.castShadow = true; 
+        sunLight.shadow.mapSize.width = 2048; sunLight.shadow.mapSize.height = 2048;
+        scene.add(sunLight);
+        
+        const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 16), new THREE.MeshBasicMaterial({color: 0xffaa00}));
+        scene.add(sunSphere);
+
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 1 }));
+        plane.rotation.x = -Math.PI / 2; plane.receiveShadow = true;
+        scene.add(plane);
+        
+        const gridHelper = new THREE.GridHelper(15, 150, 0x333333, 0x222222); 
+        gridHelper.position.y = 0.005; scene.add(gridHelper);
+
+        const mats = {
+            madera: new THREE.MeshStandardMaterial({ color: 0x8b5a2b }),
+            pvc: new THREE.MeshStandardMaterial({ color: 0xd4d4d8 }),
+            metal: new THREE.MeshStandardMaterial({ color: 0x555555, metalness: 0.6 }),
+            target: new THREE.MeshStandardMaterial({ color: 0xef4444 }),
+            dish: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.1, side: THREE.DoubleSide }),
+            fresnel: new THREE.MeshPhysicalMaterial({ color: 0x06b6d4, transmission: 0.9, ior: 1.5, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+        };
+
+        let objects = [plane]; 
+        let structuralBlocks = []; 
+        let placedOptic = null;
+        let placedTarget = null;
+        let rayLinesGroup = new THREE.Group(); scene.add(rayLinesGroup);
+        let historyStack = []; 
+
+        const raycaster = new THREE.Raycaster();
+        const centerPointer = new THREE.Vector2(0, 0); 
+        const GRID_SIZE = 0.05; 
+
+        let ghostMesh = new THREE.Group();
+        scene.add(ghostMesh);
+        let ghostMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.5, wireframe: true });
+
+        // --- SISTEMA DE PIVOTES BASE ABSOLUTOS ---
+        function updateGhostMesh() {
+            while(ghostMesh.children.length > 0) ghostMesh.remove(ghostMesh.children[0]);
+            ghostMesh.position.set(0,0,0);
+            ghostMesh.rotation.set(0,0,0);
+
+            const tipo = ui.tipo.value;
+
+            if(tipo === 'perfil') {
+                const len = parseFloat(ui.longitud.value);
+                const matType = ui.material.value;
+                const orient = ui.orientacion.value;
+                
+                let geo = (matType === 'pvc') ? new THREE.CylinderGeometry(0.025, 0.025, len, 16) : new THREE.BoxGeometry(0.05, len, 0.05); 
+                const mesh = new THREE.Mesh(geo, ghostMat);
+
+                const pivot = new THREE.Group();
+                pivot.add(mesh);
+
+                if(orient === 'X') pivot.rotation.z = -Math.PI / 2;
+                else if(orient === 'Z') pivot.rotation.x = Math.PI / 2;
+                
+                ghostMesh.add(pivot); 
+            } 
+            else if (tipo === 'objetivo') {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.2), ghostMat);
+                ghostMesh.add(mesh); 
+            }
+            else if (['dish', 'fresnel_circ', 'fresnel_rect'].includes(tipo)) {
+                const F = parseFloat(ui.foco.value);
+                const tilt = THREE.MathUtils.degToRad(parseFloat(ui.tilt.value));
+                const pan = THREE.MathUtils.degToRad(parseFloat(ui.pan.value));
+                
+                const group = new THREE.Group();
+                group.rotation.set(tilt, pan, 0, 'YXZ');
+
+                if(tipo === 'dish') {
+                    const D = parseFloat(ui.dia.value);
+                    const pts = [];
+                    for(let i=0; i<=20; i++) {
+                        const r = (i/20)*(D/2);
+                        const y = (r*r)/(4*F);
+                        pts.push(new THREE.Vector2(r,y));
+                    }
+                    const dish = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), ghostMat);
+                    dish.position.y = -((Math.pow(D/2,2))/(4*F))/2; 
+                    group.add(dish);
+                } else if(tipo === 'fresnel_circ') {
+                    const D = parseFloat(ui.dia.value);
+                    const lente = new THREE.Mesh(new THREE.CylinderGeometry(D/2, D/2, 0.02, 32), ghostMat);
+                    lente.rotation.x = Math.PI/2;
+                    group.add(lente);
+                } else if(tipo === 'fresnel_rect') {
+                    const W = parseFloat(ui.ancho.value);
+                    const L = parseFloat(ui.largo.value);
+                    const lente = new THREE.Mesh(new THREE.BoxGeometry(W, 0.02, L), ghostMat);
+                    group.add(lente);
+                }
+                ghostMesh.add(group);
+            }
+        }
+
+        // --- ALGORITMO AABB FLUSH FACE-SNAPPING ---
+        function trackGhostMesh() {
+            raycaster.setFromCamera(centerPointer, camera);
+            const intersects = raycaster.intersectObjects(objects, true);
+
+            if (intersects.length > 0) {
+                const hit = intersects[0];
+                const normal = hit.face.normal.clone();
+                let pos = hit.point.clone();
+
+                if (hit.object !== plane) {
+                    let rootObj = hit.object;
+                    if (rootObj.userData && rootObj.userData.isOptic) rootObj = rootObj.parent;
+                    else if (rootObj.parent && rootObj.parent !== scene && rootObj.parent.type === 'Group') rootObj = rootObj.parent;
+
+                    const hitBox = new THREE.Box3().setFromObject(rootObj);
+                    const hitCenter = hitBox.getCenter(new THREE.Vector3());
+
+                    if (Math.abs(normal.y) > 0.5) { pos.x = hitCenter.x; pos.z = hitCenter.z; } 
+                    else if (Math.abs(normal.x) > 0.5) { pos.y = hitCenter.y; pos.z = hitCenter.z; } 
+                    else if (Math.abs(normal.z) > 0.5) { pos.x = hitCenter.x; pos.y = hitCenter.y; }
+                } else {
+                    pos.x = Math.round(pos.x / GRID_SIZE) * GRID_SIZE;
+                    pos.z = Math.round(pos.z / GRID_SIZE) * GRID_SIZE;
+                }
+
+                // Generar AABB Local Absoluta en (0,0,0) para extraer grosores de anclaje
+                ghostMesh.position.set(0,0,0);
+                ghostMesh.updateMatrixWorld(true);
+                const localBox = new THREE.Box3().setFromObject(ghostMesh);
+
+                if (normal.x > 0.5) pos.x -= localBox.min.x;
+                else if (normal.x < -0.5) pos.x -= localBox.max.x;
+
+                if (normal.y > 0.5) pos.y -= localBox.min.y;
+                else if (normal.y < -0.5) pos.y -= localBox.max.y;
+
+                if (normal.z > 0.5) pos.z -= localBox.min.z;
+                else if (normal.z < -0.5) pos.z -= localBox.max.z;
+
+                if (pos.y + localBox.min.y < 0) { pos.y = -localBox.min.y; }
+
+                ghostMesh.position.copy(pos);
+                ghostMesh.visible = true;
+            } else {
+                ghostMesh.visible = false;
+            }
+        }
+
+        function ensamblarPieza() {
+            if(!ghostMesh.visible) return;
+            const operador = document.getElementById('sel-alumno').value;
+            if(operador === "") {
+                alert("DEBES SELECCIONAR A TU ESCUADRA Y OPERADOR EN EL PASO 1 ANTES DE CONSTRUIR.");
+                return;
+            }
+            
+            const pos = ghostMesh.position.clone();
+            const tipo = ui.tipo.value;
+
+            if(tipo === 'objetivo' && placedTarget) { alert("Solo puedes tener 1 Blanco Térmico."); return; }
+            if(['dish', 'fresnel_circ', 'fresnel_rect'].includes(tipo) && placedOptic) { alert("Solo puedes tener 1 Concentrador Óptico."); return; }
+
+            let finalMesh = new THREE.Group();
+            let hitboxes = [];
+
+            if(tipo === 'perfil') {
+                const len = parseFloat(ui.longitud.value);
+                const matType = ui.material.value;
+                const orient = ui.orientacion.value;
+                
+                let geo = (matType === 'pvc') ? new THREE.CylinderGeometry(0.025, 0.025, len, 16) : new THREE.BoxGeometry(0.05, len, 0.05);
+                const rawMesh = new THREE.Mesh(geo, mats[matType]);
+
+                if(orient === 'X') rawMesh.rotation.z = -Math.PI / 2;
+                else if(orient === 'Z') rawMesh.rotation.x = Math.PI / 2;
+                
+                rawMesh.castShadow = true; rawMesh.receiveShadow = true;
+                finalMesh.add(rawMesh);
+                finalMesh.position.copy(pos);
+                
+                const hitbox = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({visible:false}));
+                hitbox.rotation.copy(rawMesh.rotation);
+                finalMesh.add(hitbox);
+                
+                objects.push(hitbox); 
+                hitboxes.push(hitbox);
+                structuralBlocks.push(finalMesh);
+            }
+            else if(tipo === 'objetivo') {
+                const rawMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.2), mats.target);
+                rawMesh.castShadow = true;
+                
+                finalMesh.add(rawMesh);
+                finalMesh.position.copy(pos);
+                
+                const hitbox = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.2), new THREE.MeshBasicMaterial({visible:false}));
+                finalMesh.add(hitbox);
+                
+                objects.push(hitbox);
+                hitboxes.push(hitbox);
+                placedTarget = { mesh: finalMesh, hitboxes: hitboxes };
+            }
+            else if(['dish', 'fresnel_circ', 'fresnel_rect'].includes(tipo)) {
+                const F = parseFloat(ui.foco.value);
+                const tilt = THREE.MathUtils.degToRad(parseFloat(ui.tilt.value));
+                const pan = THREE.MathUtils.degToRad(parseFloat(ui.pan.value));
+                
+                finalMesh.position.copy(pos);
+                finalMesh.rotation.set(tilt, pan, 0, 'YXZ');
+
+                let visualMesh;
+                let optArea = 0;
+                let hbSize = {x:0, y:0, z:0};
+
+                if(tipo === 'dish') {
+                    const D = parseFloat(ui.dia.value);
+                    const pts = [];
+                    for(let i=0; i<=20; i++) {
+                        const r = (i/20)*(D/2);
+                        const y = (r*r)/(4*F);
+                        pts.push(new THREE.Vector2(r,y));
+                    }
+                    visualMesh = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), mats.dish);
+                    visualMesh.position.y = -((Math.pow(D/2,2))/(4*F))/2;
+                    optArea = Math.PI * Math.pow(D/2, 2);
+                    hbSize = {x: D, y: 0.1, z: D};
+                } else if(tipo === 'fresnel_circ') {
+                    const D = parseFloat(ui.dia.value);
+                    visualMesh = new THREE.Mesh(new THREE.CylinderGeometry(D/2, D/2, 0.02, 32), mats.fresnel);
+                    visualMesh.rotation.x = Math.PI/2;
+                    optArea = Math.PI * Math.pow(D/2, 2);
+                    hbSize = {x: D, y: 0.02, z: D};
+                } else if(tipo === 'fresnel_rect') {
+                    const W = parseFloat(ui.ancho.value);
+                    const L = parseFloat(ui.largo.value);
+                    visualMesh = new THREE.Mesh(new THREE.BoxGeometry(W, 0.02, L), mats.fresnel);
+                    optArea = W * L;
+                    hbSize = {x: W, y: 0.02, z: L};
+                }
+                
+                visualMesh.castShadow = true;
+                finalMesh.add(visualMesh);
+
+                const hitbox = new THREE.Mesh(new THREE.BoxGeometry(hbSize.x, hbSize.y, hbSize.z), new THREE.MeshBasicMaterial({visible:false}));
+                hitbox.userData.isOptic = true;
+                finalMesh.add(hitbox);
+                
+                objects.push(hitbox);
+                hitboxes.push(hitbox);
+                placedOptic = { mesh: finalMesh, hitboxes: hitboxes, F: F, Area: optArea, type: tipo, 
+                                param1: parseFloat(ui.dia.value), param2: parseFloat(ui.ancho.value), param3: parseFloat(ui.largo.value) };
+            }
+
+            scene.add(finalMesh);
+            historyStack.push({ mesh: finalMesh, hitboxes: hitboxes, type: tipo });
+            trackGhostMesh(); 
+        }
+
+        // --- SISTEMA DESHACER (LIFO) ---
+        function deshacerPieza() {
+            if(historyStack.length === 0) return;
+            const lastObj = historyStack.pop();
+            scene.remove(lastObj.mesh);
+            objects = objects.filter(o => !lastObj.hitboxes.includes(o));
+            
+            if(lastObj.type === 'perfil') {
+                structuralBlocks = structuralBlocks.filter(o => o !== lastObj.mesh);
+            } else if(lastObj.type === 'objetivo') {
+                placedTarget = null;
+            } else if(['dish', 'fresnel_circ', 'fresnel_rect'].includes(lastObj.type)) {
+                placedOptic = null;
+            }
+            trackGhostMesh(); 
+        }
+
+        // --- CINEMÁTICA SOLAR ASTRONÓMICA ---
+        function updateSun() {
+            const hora = parseFloat(ui.hora.value);
+            const omega = (hora - 12) * (Math.PI / 12); 
+            const R = 25; 
+            
+            const sunX = Math.sin(omega) * R;
+            const sunY = Math.cos(omega) * R;
+            const declinacionZ = 1.5; 
+            const sunZ = Math.cos(omega) * declinacionZ;
+            
+            sunLight.position.set(sunX, sunY, sunZ);
+            sunSphere.position.set(sunX, sunY, sunZ);
+        }
+
+        // --- FÍSICA Y RAYTRACING ---
+        function evaluateSystem() {
+            while(rayLinesGroup.children.length > 0) rayLinesGroup.remove(rayLinesGroup.children[0]);
+            const statBox = document.getElementById('status-box');
+            const statEst = document.getElementById('out-est');
+            const outTemp = document.getElementById('out-temp');
+            const eqSelectID = document.getElementById('sel-equipo').value;
+
+            if(!placedOptic || !placedTarget) {
+                statBox.textContent = "FALTA ENSAMBLAR LENTE Y/O OBJETIVO"; statBox.style.background = "#b91c1c"; statBox.style.color = "#fff";
+                return;
+            }
+
+            // VALIDACIÓN PEDAGÓGICA (Trampa de Identidad)
+            if(eqSelectID && matrizEquipos[eqSelectID]) {
+                const techReqArr = matrizEquipos[eqSelectID].tech_req;
+                if(!techReqArr.includes(placedOptic.type)) {
+                    statBox.textContent = `VIOLACIÓN DE PROYECTO: TU EQUIPO NO USA ESTA TECNOLOGÍA`; 
+                    statBox.style.background = "var(--red)"; statBox.style.color = "#fff";
+                    outTemp.textContent = "0 °C";
+                    return;
+                }
+            }
+
+            // Cargas y Gravedad
+            const boxLente = new THREE.Box3().setFromObject(placedOptic.mesh);
+            let lenteSoportado = false;
+            let objSoportado = placedTarget.mesh.position.y <= 0.05; 
+
+            structuralBlocks.forEach(block => {
+                const boxSoporte = new THREE.Box3().setFromObject(block);
+                if(boxLente.intersectsBox(boxSoporte)) lenteSoportado = true;
+                const boxTgt = new THREE.Box3().setFromObject(placedTarget.mesh);
+                if(boxTgt.intersectsBox(boxSoporte)) objSoportado = true;
+            });
+
+            if(!lenteSoportado) {
+                statEst.textContent = "COLAPSO: ÓPTICA FLOTANDO"; statEst.style.color = "var(--red)";
+                statBox.textContent = "ERROR: ENSAMBLA PERFILES DE SOPORTE BAJO LA LENTE"; statBox.style.background = "var(--red)";
+                return;
+            }
+            if(!objSoportado) {
+                statEst.textContent = "COLAPSO: RECEPTOR FLOTANDO"; statEst.style.color = "var(--red)";
+                statBox.textContent = "ERROR: CONSTRUYE UNA BASE PARA EL BLANCO TÉRMICO"; statBox.style.background = "var(--red)";
+                return;
+            }
+
+            const sunDir = sunLight.position.clone().normalize().negate();
+            const lenteNormal = new THREE.Vector3(0, 1, 0).applyQuaternion(placedOptic.mesh.quaternion).normalize();
+            
+            const frontVector = placedOptic.type === 'dish' ? lenteNormal : lenteNormal.clone().negate();
+            const alignEff = Math.max(0, frontVector.dot(sunDir.clone().negate()));
+            document.getElementById('out-align').textContent = (alignEff * 100).toFixed(0) + " %";
+
+            if(alignEff < 0.15) {
+                statBox.textContent = "FALLO: LENTE NO ESTÁ MIRANDO AL SOL"; statBox.style.background = "var(--yellow)"; statBox.style.color = "#000";
+                outTemp.textContent = "25 °C";
+                return;
+            }
+
+            const F = placedOptic.F;
+            const posFoco = placedOptic.mesh.position.clone().add(frontVector.clone().multiplyScalar(F));
+
+            // Raycaster Térmico de Colisión Estructural
+            const realBlocks = structuralBlocks.map(group => group.children[0]);
+            const rc = new THREE.Raycaster(placedOptic.mesh.position, frontVector, 0.05, F);
+            const hits = rc.intersectObjects(realBlocks);
+
+            if(hits.length > 0) {
+                statEst.textContent = "FUSIÓN TÉRMICA DE ESTRUCTURA"; statEst.style.color = "var(--red)";
+                statBox.textContent = "CATASTROFE: EL HAZ QUEMÓ UN TUBO DE SOPORTE"; statBox.style.background = "var(--red)"; statBox.style.color = "#fff";
+                outTemp.textContent = "ESTRUCTURA DESTRUIDA";
+                
+                const matFallo = new THREE.LineBasicMaterial({ color: 0xff0000, linewidth: 3 });
+                rayLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([placedOptic.mesh.position, hits[0].point]), matFallo));
+                return;
+            }
+            statEst.textContent = "ANDAMIAJE ESTABLE Y DESPEJADO"; statEst.style.color = "var(--cyan)";
+
+            // Raytracing Adaptativo y Temperatura
+            const dist = placedTarget.mesh.position.distanceTo(posFoco);
+            const matRay = new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.6 });
+            
+            if(placedOptic.type === 'fresnel_rect') {
+                const W = placedOptic.param2; const L = placedOptic.param3;
+                const corners = [
+                    new THREE.Vector3(W/2*0.9, 0, L/2*0.9), new THREE.Vector3(-W/2*0.9, 0, L/2*0.9),
+                    new THREE.Vector3(W/2*0.9, 0, -L/2*0.9), new THREE.Vector3(-W/2*0.9, 0, -L/2*0.9)
+                ];
+                corners.forEach(pLocal => {
+                    const pGlobal = pLocal.applyMatrix4(placedOptic.mesh.matrixWorld);
+                    rayLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pGlobal, posFoco]), matRay));
+                });
+            } else {
+                const R = placedOptic.param1 / 2;
+                for(let i=0; i<8; i++){
+                    const ang = (i/8)*Math.PI*2;
+                    const pLocal = new THREE.Vector3(Math.cos(ang)*(R*0.9), 0, Math.sin(ang)*(R*0.9));
+                    if(placedOptic.type === 'dish') pLocal.y = ((R*R)/(4*F))/2; 
+                    const pGlobal = pLocal.applyMatrix4(placedOptic.mesh.matrixWorld);
+                    rayLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pGlobal, posFoco]), matRay));
+                }
+            }
+
+            document.getElementById('out-error').textContent = dist.toFixed(2) + " m";
+            
+            const tolerancia = 0.15; 
+            if(dist > tolerancia) {
+                statBox.textContent = `PÉRDIDA DE FOTONES: DESFASE DE ${dist.toFixed(2)}m`;
+                statBox.style.background = "var(--yellow)"; statBox.style.color = "#000";
+                outTemp.textContent = "25 °C";
+                placedTarget.mesh.material.color.setHex(0xef4444);
+            } else {
+                const potencia = 1000 * placedOptic.Area * 0.85 * alignEff;
+                const tempK = Math.pow(potencia / (5.67e-8 * 0.9 * (Math.PI * 0.1 * 0.1)), 0.25);
+                let tempC = tempK - 273.15;
+                tempC = tempC * (1 - (dist/tolerancia)); 
+
+                outTemp.textContent = tempC.toFixed(0) + " °C";
+                statBox.textContent = "SISTEMA END-TO-END OPERATIVO: IGNICIÓN LOGRADA";
+                statBox.style.background = "var(--green)"; statBox.style.color = "#000";
+                placedTarget.mesh.material.color.setHex(0xffaa00);
+            }
+        }
+
+        // --- GENERADOR DE REPORTE TÉCNICO (IMPRESIÓN) ---
+        function imprimirReporte() {
+            const operador = document.getElementById('sel-alumno').value;
+            if(operador === "") {
+                alert("Debes seleccionar un equipo y operador para generar el reporte de evaluación.");
+                return;
+            }
+            if(!placedOptic) {
+                alert("Debes ensamblar la óptica y presionar PROBAR FÍSICA antes de imprimir.");
+                return;
+            }
+
+            const eqSelect = document.getElementById('sel-equipo');
+            document.getElementById('pr-alumno').textContent = operador;
+            document.getElementById('pr-equipo').textContent = eqSelect.options[eqSelect.selectedIndex].text;
+            document.getElementById('pr-tech').textContent = document.getElementById('lbl-tech').textContent.replace('Tecnología Requerida: ', '');
+
+            document.getElementById('pr-foco').textContent = document.getElementById('val-foco').textContent;
+            document.getElementById('pr-hora').textContent = document.getElementById('val-hora').textContent;
+            document.getElementById('pr-tilt').textContent = document.getElementById('val-tilt').textContent;
+            
+            const tech = ui.tipo.value;
+            if(placedOptic.type === 'fresnel_rect') {
+                document.getElementById('pr-dia').textContent = ui.ancho.value + " x " + ui.largo.value + " m";
+            } else {
+                document.getElementById('pr-dia').textContent = "Ø " + ui.dia.value + " m";
+            }
+
+            document.getElementById('pr-align').textContent = document.getElementById('out-align').textContent;
+            document.getElementById('pr-error').textContent = document.getElementById('out-error').textContent;
+            document.getElementById('pr-soporte').textContent = document.getElementById('out-est').textContent;
+            document.getElementById('pr-temp').textContent = document.getElementById('out-temp').textContent;
+
+            const statBox = document.getElementById('status-box');
+            const prStatus = document.getElementById('pr-status');
+            prStatus.textContent = statBox.textContent;
+            prStatus.style.borderColor = statBox.style.backgroundColor === 'var(--green)' ? '#000' : '#d33';
+
+            window.print();
+        }
+
+        function animate() { 
+            requestAnimationFrame(animate); 
+            controls.update();
+            renderer.render(scene, camera); 
+        }
+
+        window.addEventListener('resize', () => { 
+            camera.aspect = container.clientWidth / container.clientHeight; 
+            camera.updateProjectionMatrix(); 
+            renderer.setSize(container.clientWidth, container.clientHeight); 
+            trackGhostMesh(); 
+        });
+        
+        updateGhostMesh(); updateSun(); trackGhostMesh(); animate();
+    </script>
+</body>
+</html>
