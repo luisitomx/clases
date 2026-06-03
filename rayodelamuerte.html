@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laboratorio: Rayo de la Muerte V24.0 | 2A SEC</title>
+    <title>Laboratorio: Rayo de la Muerte V25.0 | 2A SEC</title>
     <style>
         :root {
             --bg: #050505; --panel: #111111; --border: #333333;
@@ -102,8 +102,8 @@
     <div id="ui-panel">
         <button id="btn-close-menu" onclick="toggleMenu()">✕</button>
         <div class="header">
-            <h1>RAYO DE LA MUERTE V24.0</h1>
-            <p>Vertex-Snapping Absoluto | Math.Floor Grid | 2A SEC</p>
+            <h1>RAYO DE LA MUERTE V25.0</h1>
+            <p>Física Termodinámica Evaluada | 2A SEC</p>
         </div>
 
         <div class="scroll-container">
@@ -240,7 +240,6 @@
     </div>
 
     <script>
-        // --- CONTROL DE UI RESPONSIVA ---
         function toggleMenu() {
             const panel = document.getElementById('ui-panel');
             const backdrop = document.getElementById('mobile-backdrop');
@@ -252,7 +251,7 @@
                 camera.updateProjectionMatrix(); 
                 renderer.setSize(container.clientWidth, container.clientHeight);
                 trackGhostMesh();
-            }, 350); 
+            }, 350);
         }
 
         const matrizEquipos = {
@@ -297,8 +296,7 @@
                 document.getElementById('ui-optica-comun').classList.remove('hidden');
                 document.getElementById('ui-optica-rect').classList.remove('hidden');
             }
-            updateGhostMesh(); 
-            trackGhostMesh();
+            updateGhostMesh(); trackGhostMesh();
         }
 
         const ui = {
@@ -323,9 +321,7 @@
                 else dStr += ' m';
                 
                 document.getElementById('val-'+id).textContent = dStr;
-                updateGhostMesh();
-                if(id === 'hora') updateSun();
-                trackGhostMesh(); 
+                updateGhostMesh(); if(id === 'hora') updateSun(); trackGhostMesh(); 
             });
         });
         
@@ -341,21 +337,17 @@
         camera.position.set(4, 3, 5);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setPixelRatio(window.devicePixelRatio);
-        renderer.setSize(container.clientWidth, container.clientHeight);
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         container.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true; controls.dampingFactor = 0.05;
-        controls.maxPolarAngle = Math.PI / 2 + 0.05; 
+        controls.enableDamping = true; controls.dampingFactor = 0.05; controls.maxPolarAngle = Math.PI / 2 + 0.05; 
         controls.addEventListener('change', trackGhostMesh);
 
         scene.add(new THREE.AmbientLight(0xffffff, 0.4));
         const sunLight = new THREE.DirectionalLight(0xffeedd, 3.5);
-        sunLight.castShadow = true; 
-        sunLight.shadow.mapSize.width = 2048; sunLight.shadow.mapSize.height = 2048;
+        sunLight.castShadow = true; sunLight.shadow.mapSize.width = 2048; sunLight.shadow.mapSize.height = 2048;
         scene.add(sunLight);
         
         const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 16), new THREE.MeshBasicMaterial({color: 0xffaa00}));
@@ -365,31 +357,21 @@
         plane.rotation.x = -Math.PI / 2; plane.receiveShadow = true;
         scene.add(plane);
         
-        const gridHelper = new THREE.GridHelper(15, 300, 0x333333, 0x222222); // Cuadrícula visual de 5cm
-        gridHelper.position.y = 0.005; scene.add(gridHelper);
+        const gridHelper = new THREE.GridHelper(15, 300, 0x333333, 0x222222); gridHelper.position.y = 0.005; scene.add(gridHelper);
 
         const mats = {
-            madera: new THREE.MeshStandardMaterial({ color: 0x8b5a2b }),
-            pvc: new THREE.MeshStandardMaterial({ color: 0xd4d4d8 }),
-            metal: new THREE.MeshStandardMaterial({ color: 0x555555, metalness: 0.6 }),
-            target: new THREE.MeshStandardMaterial({ color: 0xef4444 }),
+            madera: new THREE.MeshStandardMaterial({ color: 0x8b5a2b }), pvc: new THREE.MeshStandardMaterial({ color: 0xd4d4d8 }),
+            metal: new THREE.MeshStandardMaterial({ color: 0x555555, metalness: 0.6 }), target: new THREE.MeshStandardMaterial({ color: 0xef4444 }),
             dish: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.1, side: THREE.DoubleSide }),
             fresnel: new THREE.MeshPhysicalMaterial({ color: 0x06b6d4, transmission: 0.9, ior: 1.5, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
         };
 
-        let objects = [plane]; 
-        let structuralBlocks = []; 
-        let placedOptic = null;
-        let placedTarget = null;
-        let rayLinesGroup = new THREE.Group(); scene.add(rayLinesGroup);
-        let historyStack = []; 
+        let objects = [plane]; let structuralBlocks = []; let placedOptic = null; let placedTarget = null;
+        let rayLinesGroup = new THREE.Group(); scene.add(rayLinesGroup); let historyStack = []; 
 
-        const raycaster = new THREE.Raycaster();
-        const centerPointer = new THREE.Vector2(0, 0); 
-        const GRID_SIZE = 0.05; 
+        const raycaster = new THREE.Raycaster(); const centerPointer = new THREE.Vector2(0, 0); const GRID_SIZE = 0.05; 
 
-        let ghostMesh = new THREE.Group();
-        scene.add(ghostMesh);
+        let ghostMesh = new THREE.Group(); scene.add(ghostMesh);
         let ghostMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.5, wireframe: true });
 
         // --- ECUACIÓN MAESTRA DE VÉRTICES (Origin = Bottom Left Corner) ---
@@ -401,11 +383,10 @@
             return offset;
         }
 
+        // --- SISTEMA DE PIVOTES FÍSICOS ABSOLUTOS ---
         function updateGhostMesh() {
             while(ghostMesh.children.length > 0) ghostMesh.remove(ghostMesh.children[0]);
-            ghostMesh.position.set(0,0,0);
-            ghostMesh.rotation.set(0,0,0);
-
+            ghostMesh.position.set(0,0,0); ghostMesh.rotation.set(0,0,0);
             const tipo = ui.tipo.value;
 
             if(tipo === 'perfil') {
@@ -414,74 +395,56 @@
                 const orient = ui.orientacion.value;
                 
                 let geo = (matType === 'pvc') ? new THREE.CylinderGeometry(0.025, 0.025, len, 16) : new THREE.BoxGeometry(0.05, len, 0.05); 
-                
                 if(orient === 'X') geo.rotateZ(-Math.PI / 2);
                 else if(orient === 'Z') geo.rotateX(Math.PI / 2);
                 
-                // Forzamos que la coordenada local (0,0,0) sea un vértice exacto
                 alignToVertex(geo);
-                
-                const mesh = new THREE.Mesh(geo, ghostMat);
-                ghostMesh.add(mesh); 
+                ghostMesh.add(new THREE.Mesh(geo, ghostMat)); 
             } 
             else if (tipo === 'objetivo') {
                 let geo = new THREE.BoxGeometry(0.2, 0.05, 0.2);
                 alignToVertex(geo);
-                const mesh = new THREE.Mesh(geo, ghostMat);
-                ghostMesh.add(mesh); 
+                ghostMesh.add(new THREE.Mesh(geo, ghostMat)); 
             }
             else if (['dish', 'fresnel_circ', 'fresnel_rect'].includes(tipo)) {
                 const F = parseFloat(ui.foco.value);
                 const tilt = THREE.MathUtils.degToRad(parseFloat(ui.tilt.value));
                 const pan = THREE.MathUtils.degToRad(parseFloat(ui.pan.value));
-                
-                let geo;
-                let Area = 0;
+                const group = new THREE.Group();
 
+                let geo; let Area = 0;
                 if(tipo === 'dish') {
-                    const D = parseFloat(ui.dia.value);
-                    const pts = [];
+                    const D = parseFloat(ui.dia.value); const pts = [];
                     for(let i=0; i<=20; i++) {
-                        const r = (i/20)*(D/2);
-                        const y = (r*r)/(4*F);
-                        pts.push(new THREE.Vector2(r,y));
+                        const r = (i/20)*(D/2); const y = (r*r)/(4*F); pts.push(new THREE.Vector2(r,y));
                     }
                     geo = new THREE.LatheGeometry(pts, 32);
                     Area = Math.PI * Math.pow(D/2, 2);
                 } else if(tipo === 'fresnel_circ') {
                     const D = parseFloat(ui.dia.value);
-                    // Cilindro por defecto crece en Y. Ya apunta hacia arriba.
-                    geo = new THREE.CylinderGeometry(D/2, D/2, 0.02, 32);
+                    geo = new THREE.CylinderGeometry(D/2, D/2, 0.02, 32); 
+                    geo.rotateX(Math.PI/2);
                     Area = Math.PI * Math.pow(D/2, 2);
                 } else if(tipo === 'fresnel_rect') {
-                    const W = parseFloat(ui.ancho.value);
-                    const L = parseFloat(ui.largo.value);
-                    // Caja por defecto se alinea a los ejes
+                    const W = parseFloat(ui.ancho.value); const L = parseFloat(ui.largo.value);
                     geo = new THREE.BoxGeometry(W, 0.02, L);
                     Area = W * L;
                 }
 
-                // Fijar el vértice a 0,0,0
+                // El Origen Base Absoluto
                 const centerOffset = alignToVertex(geo);
-                
                 const mesh = new THREE.Mesh(geo, ghostMat);
                 
-                // Anclar rotación manual al vértice
+                // Rotación nativa
                 mesh.rotation.set(tilt, pan, 0, 'YXZ');
                 
-                // Nodos de Referencia Focal (Indestructibles por la rotación)
-                const centerNode = new THREE.Object3D();
-                centerNode.position.copy(centerOffset);
-                centerNode.name = "optCenter";
-
-                const focusNode = new THREE.Object3D();
+                // Nodos de Referencia Focales
+                const centerNode = new THREE.Object3D(); centerNode.position.copy(centerOffset); centerNode.name = "optCenter";
+                const focusNode = new THREE.Object3D(); 
                 if(tipo === 'dish') focusNode.position.set(centerOffset.x, F, centerOffset.z);
                 else focusNode.position.set(centerOffset.x, centerOffset.y - F, centerOffset.z);
                 focusNode.name = "optFocus";
-
-                const normNode = new THREE.Object3D();
-                normNode.position.set(centerOffset.x, centerOffset.y + 1, centerOffset.z);
-                normNode.name = "optNorm";
+                const normNode = new THREE.Object3D(); normNode.position.set(centerOffset.x, centerOffset.y + 1, centerOffset.z); normNode.name = "optNorm";
 
                 mesh.add(centerNode); mesh.add(focusNode); mesh.add(normNode);
                 
@@ -492,7 +455,7 @@
             }
         }
 
-        // --- SISTEMA ABSOLUTO DE FLOOR-SNAPPING MUNDIAL ---
+        // --- ALGORITMO INTEGRAL CAD Epsilon-Normal ---
         function trackGhostMesh() {
             raycaster.setFromCamera(centerPointer, camera);
             const intersects = raycaster.intersectObjects(objects, true);
@@ -502,15 +465,14 @@
                 const normalMatrix = new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld);
                 const worldNormal = hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
                 
-                // Sumar epsilon minúsculo para que el punto pase a la celda de aire exterior
+                // Empuje Epsilon para saltar a la celda de aire vecina
                 let pos = hit.point.clone().add(worldNormal.multiplyScalar(0.001));
 
-                // CUANTIZACIÓN EXTREMA: Floor alinea el Vértice a la esquina del Grid
+                // SNAPPING EXACTO (Math.floor garantiza vértices inmaculados)
                 pos.x = Math.floor(pos.x / GRID_SIZE) * GRID_SIZE;
                 pos.y = Math.floor(pos.y / GRID_SIZE) * GRID_SIZE;
                 pos.z = Math.floor(pos.z / GRID_SIZE) * GRID_SIZE;
-
-                // Seguro de enterramiento de plano base
+                
                 if (pos.y < 0) pos.y = 0;
 
                 ghostMesh.position.copy(pos);
@@ -535,8 +497,7 @@
             if(tipo === 'objetivo' && placedTarget) { alert("Solo puedes tener 1 Blanco Térmico."); return; }
             if(['dish', 'fresnel_circ', 'fresnel_rect'].includes(tipo) && placedOptic) { alert("Solo puedes tener 1 Concentrador Óptico."); return; }
 
-            let finalMesh = new THREE.Group();
-            let hitboxes = [];
+            let finalMesh = new THREE.Group(); let hitboxes = [];
 
             if(tipo === 'perfil') {
                 const len = parseFloat(ui.longitud.value);
@@ -552,39 +513,31 @@
                 const rawMesh = new THREE.Mesh(geo, mats[matType]);
                 rawMesh.castShadow = true; rawMesh.receiveShadow = true;
                 
-                finalMesh.add(rawMesh);
-                finalMesh.position.copy(pos);
+                finalMesh.add(rawMesh); finalMesh.position.copy(pos);
                 
                 const hitbox = new THREE.Mesh(geo.clone(), new THREE.MeshBasicMaterial({visible:false}));
                 finalMesh.add(hitbox);
                 
-                objects.push(hitbox); 
-                hitboxes.push(hitbox);
-                structuralBlocks.push(finalMesh);
+                objects.push(hitbox); hitboxes.push(hitbox); structuralBlocks.push(finalMesh);
             }
             else if(tipo === 'objetivo') {
                 let geo = new THREE.BoxGeometry(0.2, 0.05, 0.2);
                 alignToVertex(geo);
-                const rawMesh = new THREE.Mesh(geo, mats.target);
-                rawMesh.castShadow = true;
+                const rawMesh = new THREE.Mesh(geo, mats.target); rawMesh.castShadow = true;
                 
-                finalMesh.add(rawMesh);
-                finalMesh.position.copy(pos);
+                finalMesh.add(rawMesh); finalMesh.position.copy(pos);
                 
                 const hitbox = new THREE.Mesh(geo.clone(), new THREE.MeshBasicMaterial({visible:false}));
                 finalMesh.add(hitbox);
                 
-                objects.push(hitbox);
-                hitboxes.push(hitbox);
+                objects.push(hitbox); hitboxes.push(hitbox);
                 placedTarget = { mesh: finalMesh, hitboxes: hitboxes };
             }
             else if(['dish', 'fresnel_circ', 'fresnel_rect'].includes(tipo)) {
                 const F = parseFloat(ui.foco.value);
                 const tilt = THREE.MathUtils.degToRad(parseFloat(ui.tilt.value));
                 const pan = THREE.MathUtils.degToRad(parseFloat(ui.pan.value));
-                
-                let geo;
-                let Area = ghostMesh.userData.Area;
+                let geo; let Area = ghostMesh.userData.Area;
 
                 if(tipo === 'dish') {
                     const D = parseFloat(ui.dia.value); const pts = [];
@@ -594,50 +547,42 @@
                     geo = new THREE.LatheGeometry(pts, 32);
                 } else if(tipo === 'fresnel_circ') {
                     const D = parseFloat(ui.dia.value);
-                    geo = new THREE.CylinderGeometry(D/2, D/2, 0.02, 32);
+                    geo = new THREE.CylinderGeometry(D/2, D/2, 0.02, 32); geo.rotateX(Math.PI/2);
                 } else if(tipo === 'fresnel_rect') {
                     geo = new THREE.BoxGeometry(parseFloat(ui.ancho.value), 0.02, parseFloat(ui.largo.value));
                 }
 
                 const centerOffset = alignToVertex(geo);
                 const visualMesh = new THREE.Mesh(geo, mats[tipo === 'dish' ? 'dish' : 'fresnel']);
-                
                 visualMesh.rotation.set(tilt, pan, 0, 'YXZ');
                 visualMesh.castShadow = true;
 
-                // Reconstruir Nodos Focales
+                // Nodos Focales
                 const centerNode = new THREE.Object3D(); centerNode.position.copy(centerOffset); centerNode.name = "optCenter";
                 const focusNode = new THREE.Object3D(); 
                 if(tipo === 'dish') focusNode.position.set(centerOffset.x, F, centerOffset.z);
                 else focusNode.position.set(centerOffset.x, centerOffset.y - F, centerOffset.z);
                 focusNode.name = "optFocus";
                 const normNode = new THREE.Object3D(); normNode.position.set(centerOffset.x, centerOffset.y + 1, centerOffset.z); normNode.name = "optNorm";
-
-                visualMesh.add(centerNode); visualMesh.add(focusNode); visualMesh.add(normNode);
                 
-                finalMesh.add(visualMesh);
-                finalMesh.position.copy(pos);
+                visualMesh.add(centerNode); visualMesh.add(focusNode); visualMesh.add(normNode);
+
+                finalMesh.add(visualMesh); finalMesh.position.copy(pos);
 
                 const hitbox = new THREE.Mesh(geo.clone(), new THREE.MeshBasicMaterial({visible:false}));
                 hitbox.rotation.set(tilt, pan, 0, 'YXZ');
-                hitbox.userData.isOptic = true;
-                finalMesh.add(hitbox);
+                hitbox.userData.isOptic = true; finalMesh.add(hitbox);
                 
-                objects.push(hitbox);
-                hitboxes.push(hitbox);
-                placedOptic = { mesh: finalMesh, hitboxes: hitboxes, F: F, Area: Area, type: tipo };
+                objects.push(hitbox); hitboxes.push(hitbox);
+                placedOptic = { mesh: finalMesh, hitboxes: hitboxes, F: F, Area: Area, type: tipo, centerOffset: centerOffset, param1: parseFloat(ui.dia.value), param2: parseFloat(ui.ancho.value), param3: parseFloat(ui.largo.value) };
             }
 
-            scene.add(finalMesh);
-            historyStack.push({ mesh: finalMesh, hitboxes: hitboxes, type: tipo });
-            trackGhostMesh(); 
+            scene.add(finalMesh); historyStack.push({ mesh: finalMesh, hitboxes: hitboxes, type: tipo }); trackGhostMesh(); 
         }
 
-        // --- SISTEMA DESHACER (PILA LIFO) ---
         function deshacerPieza() {
             if(historyStack.length === 0) return;
-            const lastObj = historyStack.pop();
-            scene.remove(lastObj.mesh);
+            const lastObj = historyStack.pop(); scene.remove(lastObj.mesh);
             objects = objects.filter(o => !lastObj.hitboxes.includes(o));
             
             if(lastObj.type === 'perfil') structuralBlocks = structuralBlocks.filter(o => o !== lastObj.mesh);
@@ -647,43 +592,25 @@
         }
 
         function updateSun() {
-            const hora = parseFloat(ui.hora.value);
-            const omega = (hora - 12) * (Math.PI / 12); 
-            const R = 25; 
-            
-            const sunX = Math.sin(omega) * R;
-            const sunY = Math.cos(omega) * R;
-            const sunZ = Math.cos(omega) * 1.5; 
-            
-            sunLight.position.set(sunX, sunY, sunZ);
-            sunSphere.position.set(sunX, sunY, sunZ);
+            const hora = parseFloat(ui.hora.value); const omega = (hora - 12) * (Math.PI / 12); const R = 25; 
+            const sunX = Math.sin(omega) * R; const sunY = Math.cos(omega) * R;
+            const sunZ = Math.cos(omega) * 1.5; sunLight.position.set(sunX, sunY, sunZ); sunSphere.position.set(sunX, sunY, sunZ);
         }
 
-        // --- MOTOR DE FÍSICA TERMODINÁMICA ---
         function evaluateSystem() {
             while(rayLinesGroup.children.length > 0) rayLinesGroup.remove(rayLinesGroup.children[0]);
-            const statBox = document.getElementById('status-box');
-            const statEst = document.getElementById('out-est');
-            const outTemp = document.getElementById('out-temp');
+            const statBox = document.getElementById('status-box'); const statEst = document.getElementById('out-est'); const outTemp = document.getElementById('out-temp');
             const eqSelectID = document.getElementById('sel-equipo').value;
 
-            if(!placedOptic || !placedTarget) {
-                statBox.textContent = "FALTA ENSAMBLAR LENTE Y/O OBJETIVO"; statBox.style.background = "#b91c1c"; statBox.style.color = "#fff";
-                return;
-            }
+            if(!placedOptic || !placedTarget) { statBox.textContent = "FALTA ENSAMBLAR LENTE Y/O OBJETIVO"; statBox.style.background = "#b91c1c"; statBox.style.color = "#fff"; return; }
 
-            // TRAMPA PEDAGÓGICA (Validación de Equipo vs Tecnología)
             if(eqSelectID && matrizEquipos[eqSelectID]) {
-                const techReqArr = matrizEquipos[eqSelectID].tech_req;
-                if(!techReqArr.includes(placedOptic.type)) {
-                    statBox.textContent = `VIOLACIÓN DE PROYECTO: TU EQUIPO NO USA ESTA TECNOLOGÍA`; statBox.style.background = "var(--red)"; statBox.style.color = "#fff"; outTemp.textContent = "0 °C"; return;
+                if(!matrizEquipos[eqSelectID].tech_req.includes(placedOptic.type)) {
+                    statBox.textContent = `VIOLACIÓN DE REGLAS: TU EQUIPO NO USA ESTA ÓPTICA`; statBox.style.background = "var(--red)"; statBox.style.color = "#fff"; outTemp.textContent = "0 °C"; return;
                 }
             }
 
-            // Integridad de Cargas (Colisión de Hitboxes Exactos)
-            const boxLente = new THREE.Box3().setFromObject(placedOptic.mesh);
-            let lenteSoportado = false;
-            let objSoportado = placedTarget.mesh.position.y <= 0.05; 
+            const boxLente = new THREE.Box3().setFromObject(placedOptic.mesh); let lenteSoportado = false; let objSoportado = placedTarget.mesh.position.y <= 0.05; 
 
             structuralBlocks.forEach(block => {
                 const boxSoporte = new THREE.Box3().setFromObject(block);
@@ -692,113 +619,80 @@
                 if(boxTgt.intersectsBox(boxSoporte)) objSoportado = true;
             });
 
-            if(!lenteSoportado) {
-                statEst.textContent = "COLAPSO: ÓPTICA FLOTANDO"; statEst.style.color = "var(--red)";
-                statBox.textContent = "ERROR: ENSAMBLA PERFILES DE SOPORTE BAJO LA LENTE"; statBox.style.background = "var(--red)"; return;
-            }
-            if(!objSoportado) {
-                statEst.textContent = "COLAPSO: RECEPTOR FLOTANDO"; statEst.style.color = "var(--red)";
-                statBox.textContent = "ERROR: CONSTRUYE UNA BASE PARA EL BLANCO TÉRMICO"; statBox.style.background = "var(--red)"; return;
-            }
+            if(!lenteSoportado) { statEst.textContent = "COLAPSO: ÓPTICA FLOTANDO"; statEst.style.color = "var(--red)"; statBox.textContent = "ERROR: ENSAMBLA PERFILES DE SOPORTE BAJO LA LENTE"; statBox.style.background = "var(--red)"; return; }
+            if(!objSoportado) { statEst.textContent = "COLAPSO: RECEPTOR FLOTANDO"; statEst.style.color = "var(--red)"; statBox.textContent = "ERROR: CONSTRUYE UNA BASE PARA EL BLANCO TÉRMICO"; statBox.style.background = "var(--red)"; return; }
 
-            // Extracción de Vectores de Nodos Indestructibles
+            // Lógica Vectorial Termodinámica
             const visualMesh = placedOptic.mesh.children[0];
             const optCenter = new THREE.Vector3(); visualMesh.getObjectByName("optCenter").getWorldPosition(optCenter);
             const optFocus = new THREE.Vector3(); visualMesh.getObjectByName("optFocus").getWorldPosition(optFocus);
             const optNorm = new THREE.Vector3(); visualMesh.getObjectByName("optNorm").getWorldPosition(optNorm);
 
             const sunDir = sunLight.position.clone().normalize().negate();
-            
             const lenteNormal = optNorm.clone().sub(optCenter).normalize();
-            // Dish refleja (usa la normal), Fresnel refracta (normal hacia abajo o invertida según el Sol)
-            const frontVector = placedOptic.type === 'dish' ? lenteNormal : lenteNormal.clone().negate();
-            const focusDir = optFocus.clone().sub(optCenter).normalize();
-
-            const alignEff = Math.max(0, frontVector.dot(sunDir.clone().negate()));
+            
+            // Alineación siempre debe mirar al Sol
+            const alignEff = Math.max(0, lenteNormal.dot(sunDir.clone().negate()));
             document.getElementById('out-align').textContent = (alignEff * 100).toFixed(0) + " %";
 
-            if(alignEff < 0.15) {
-                statBox.textContent = "FALLO: LENTE NO ESTÁ MIRANDO AL SOL"; statBox.style.background = "var(--yellow)"; statBox.style.color = "#000"; outTemp.textContent = "25 °C"; return;
-            }
+            if(alignEff < 0.15) { statBox.textContent = "FALLO: LENTE NO ESTÁ MIRANDO AL SOL"; statBox.style.background = "var(--yellow)"; statBox.style.color = "#000"; outTemp.textContent = "25 °C"; return; }
 
-            // Raycaster Térmico Estructural
-            const realBlocks = structuralBlocks.map(group => group.children[0]);
-            const rc = new THREE.Raycaster(optCenter, focusDir, 0.05, placedOptic.F);
-            const hits = rc.intersectObjects(realBlocks);
+            // Vector de focalización destructiva
+            const focusDir = optFocus.clone().sub(optCenter).normalize();
+            const realBlocks = structuralBlocks.map(g => g.children[0]);
+            const rc = new THREE.Raycaster(optCenter, focusDir, 0.05, placedOptic.F); const hits = rc.intersectObjects(realBlocks);
 
             if(hits.length > 0) {
-                statEst.textContent = "FUSIÓN TÉRMICA DE ESTRUCTURA"; statEst.style.color = "var(--red)";
-                statBox.textContent = "CATASTROFE: EL HAZ QUEMÓ UN TUBO DE SOPORTE"; statBox.style.background = "var(--red)"; statBox.style.color = "#fff"; outTemp.textContent = "ESTRUCTURA DESTRUIDA";
-                
-                const matFallo = new THREE.LineBasicMaterial({ color: 0xff0000, linewidth: 3 });
-                rayLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([optCenter, hits[0].point]), matFallo)); return;
+                statEst.textContent = "FUSIÓN TÉRMICA DE ESTRUCTURA"; statEst.style.color = "var(--red)"; statBox.textContent = "CATASTROFE: HAZ ENTRÓ EN CONTACTO CON EL SOPORTE"; statBox.style.background = "var(--red)"; outTemp.textContent = "ESTRUCTURA DESTRUIDA";
+                const matFallo = new THREE.LineBasicMaterial({ color: 0xff0000, linewidth: 3 }); rayLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([optCenter, hits[0].point]), matFallo)); return;
             }
             statEst.textContent = "ANDAMIAJE ESTABLE Y DESPEJADO"; statEst.style.color = "var(--cyan)";
 
-            // Raytracing Adaptativo y Ley de Stefan-Boltzmann
-            // Dibujamos lineas desde los bordes hacia el foco para el preview visual
-            const matRay = new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.6 });
-            
-            // Calculo de distancia entre el Foco Real y el Centro del Objetivo (extrayendo su Box)
+            // Trazado de visualización
             const tgtBox = new THREE.Box3().setFromObject(placedTarget.mesh);
             const tgtCenter = new THREE.Vector3(); tgtBox.getCenter(tgtCenter);
             const dist = tgtCenter.distanceTo(optFocus);
 
-            // Representación visual genérica del haz
-            const visualR = 0.4;
-            for(let i=0; i<8; i++){
-                const ang = (i/8)*Math.PI*2;
-                const pLocal = new THREE.Vector3(Math.cos(ang)*visualR, 0, Math.sin(ang)*visualR);
-                const pGlobal = pLocal.applyMatrix4(visualMesh.matrixWorld);
-                rayLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pGlobal, optFocus]), matRay));
+            const matRay = new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.6 });
+            const cx = placedOptic.centerOffset.x; const cy = placedOptic.centerOffset.y; const cz = placedOptic.centerOffset.z;
+            
+            if(placedOptic.type === 'fresnel_rect') {
+                const W = placedOptic.param2; const L = placedOptic.param3;
+                const corners = [new THREE.Vector3(cx+W/2*0.9, cy, cz+L/2*0.9), new THREE.Vector3(cx-W/2*0.9, cy, cz+L/2*0.9), new THREE.Vector3(cx+W/2*0.9, cy, cz-L/2*0.9), new THREE.Vector3(cx-W/2*0.9, cy, cz-L/2*0.9)];
+                corners.forEach(pLocal => rayLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pLocal.applyMatrix4(visualMesh.matrixWorld), optFocus]), matRay)));
+            } else {
+                const R = placedOptic.param1 / 2;
+                for(let i=0; i<8; i++){
+                    const ang = (i/8)*Math.PI*2; const pLocal = new THREE.Vector3(cx+Math.cos(ang)*(R*0.9), cy, cz+Math.sin(ang)*(R*0.9));
+                    if(placedOptic.type === 'dish') pLocal.y = cy + (Math.pow(R, 2))/(4*placedOptic.F);
+                    rayLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pLocal.applyMatrix4(visualMesh.matrixWorld), optFocus]), matRay));
+                }
             }
 
             document.getElementById('out-error').textContent = dist.toFixed(2) + " m";
-            
             const tolerancia = 0.15; 
             if(dist > tolerancia) {
-                statBox.textContent = `PÉRDIDA DE FOTONES: DESFASE DE ${dist.toFixed(2)}m`;
-                statBox.style.background = "var(--yellow)"; statBox.style.color = "#000";
-                outTemp.textContent = "25 °C";
-                placedTarget.mesh.children[0].material.color.setHex(0xef4444);
+                statBox.textContent = `PÉRDIDA DE FOTONES: DESFASE DE ${dist.toFixed(2)}m`; statBox.style.background = "var(--yellow)"; statBox.style.color = "#000"; outTemp.textContent = "25 °C"; placedTarget.mesh.children[0].material.color.setHex(0xef4444);
             } else {
                 const potencia = 1000 * placedOptic.Area * 0.85 * alignEff;
                 const tempK = Math.pow(potencia / (5.67e-8 * 0.9 * (Math.PI * 0.1 * 0.1)), 0.25);
-                let tempC = tempK - 273.15;
-                tempC = tempC * (1 - (dist/tolerancia)); 
-
-                outTemp.textContent = tempC.toFixed(0) + " °C";
-                statBox.textContent = "SISTEMA END-TO-END OPERATIVO: IGNICIÓN LOGRADA";
-                statBox.style.background = "var(--green)"; statBox.style.color = "#000";
-                placedTarget.mesh.children[0].material.color.setHex(0xffaa00);
+                let tempC = tempK - 273.15; tempC = tempC * (1 - (dist/tolerancia)); 
+                outTemp.textContent = tempC.toFixed(0) + " °C"; statBox.textContent = "SISTEMA OPERATIVO: IGNICIÓN LOGRADA"; statBox.style.background = "var(--green)"; statBox.style.color = "#000"; placedTarget.mesh.children[0].material.color.setHex(0xffaa00);
             }
         }
 
-        // --- SISTEMA DE IMPRESIÓN (DOM) ---
         function imprimirReporte() {
             const operador = document.getElementById('sel-alumno').value;
             if(operador === "") { alert("DEBES SELECCIONAR A TU ESCUADRA Y OPERADOR EN EL PASO 1 ANTES DE IMPRIMIR."); if(window.innerWidth <= 900) toggleMenu(); return; }
             if(!placedOptic) { alert("Debes ensamblar la óptica y presionar PROBAR FÍSICA antes de imprimir."); return; }
 
             const eqSelect = document.getElementById('sel-equipo');
-            document.getElementById('pr-alumno').textContent = operador;
-            document.getElementById('pr-equipo').textContent = eqSelect.options[eqSelect.selectedIndex].text;
-            document.getElementById('pr-tech').textContent = document.getElementById('sel-tipo-nodo').options[document.getElementById('sel-tipo-nodo').selectedIndex].text;
-
-            document.getElementById('pr-foco').textContent = document.getElementById('val-foco').textContent;
-            document.getElementById('pr-hora').textContent = document.getElementById('val-hora').textContent;
-            document.getElementById('pr-tilt').textContent = document.getElementById('val-tilt').textContent;
+            document.getElementById('pr-alumno').textContent = operador; document.getElementById('pr-equipo').textContent = eqSelect.options[eqSelect.selectedIndex].text; document.getElementById('pr-tech').textContent = document.getElementById('sel-tipo-nodo').options[document.getElementById('sel-tipo-nodo').selectedIndex].text; document.getElementById('pr-foco').textContent = document.getElementById('val-foco').textContent; document.getElementById('pr-hora').textContent = document.getElementById('val-hora').textContent; document.getElementById('pr-tilt').textContent = document.getElementById('val-tilt').textContent;
             
-            if(placedOptic.type === 'fresnel_rect') document.getElementById('pr-dia').textContent = ui.ancho.value + " x " + ui.largo.value + " m";
-            else document.getElementById('pr-dia').textContent = "Ø " + ui.dia.value + " m";
-
-            document.getElementById('pr-align').textContent = document.getElementById('out-align').textContent;
-            document.getElementById('pr-error').textContent = document.getElementById('out-error').textContent;
-            document.getElementById('pr-soporte').textContent = document.getElementById('out-est').textContent;
-            document.getElementById('pr-temp').textContent = document.getElementById('out-temp').textContent;
-
-            const statBox = document.getElementById('status-box'); const prStatus = document.getElementById('pr-status');
-            prStatus.textContent = statBox.textContent; prStatus.style.borderColor = statBox.style.backgroundColor === 'var(--green)' ? '#000' : '#d33';
+            if(placedOptic.type === 'fresnel_rect') document.getElementById('pr-dia').textContent = ui.ancho.value + " x " + ui.largo.value + " m"; else document.getElementById('pr-dia').textContent = "Ø " + ui.dia.value + " m";
+            document.getElementById('pr-align').textContent = document.getElementById('out-align').textContent; document.getElementById('pr-error').textContent = document.getElementById('out-error').textContent; document.getElementById('pr-soporte').textContent = document.getElementById('out-est').textContent; document.getElementById('pr-temp').textContent = document.getElementById('out-temp').textContent;
+            
+            const statBox = document.getElementById('status-box'); const prStatus = document.getElementById('pr-status'); prStatus.textContent = statBox.textContent; prStatus.style.borderColor = statBox.style.backgroundColor === 'var(--green)' ? '#000' : '#d33';
             window.print();
         }
 
