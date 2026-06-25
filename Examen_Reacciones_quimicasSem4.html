@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Evaluación Cuántica y Estructuras de Lewis 3D v5.0</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <style>
+        /* ==========================================================================
+           VARIABLES PARAMÉTRICAS Y DISEÑO DEL HUD
+           ========================================================================== */
+        :root {
+            --bg-color: #020617;
+            --panel-bg: rgba(15, 23, 42, 0.95);
+            --text-main: #f8fafc;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --border-color: #334155;
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        #ui-layer {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        #exam-hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 420px;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 20px;
+            pointer-events: auto;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.7);
+            backdrop-filter: blur(6px);
+        }
+
+        h1 {
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            margin-top: 0;
+            border-bottom: 1px solid var(--accent-cyan);
+            padding-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .station-info { margin-bottom: 15px; font-size: 0.95rem; }
+
+        .equation-display {
+            background-color: #0f172a;
+            padding: 12px;
+            border: 1px dashed var(--accent-yellow);
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            text-align: center;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            color: #e2e8f0;
+        }
+
+        .attempts-counter {
+            color: var(--accent-red);
+            font-weight: bold;
+            font-family: var(--font-mono);
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        .palette-title {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            font-family: var(--font-mono);
+            display: block;
+        }
+
+        .molecule-palette {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-spawn {
+            background-color: #1e293b;
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            padding: 10px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-weight: bold;
+            transition: all 0.2s;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .btn-spawn:hover { background-color: var(--accent-cyan); color: #000; }
+
+        .btn-verify {
+            width: 100%;
+            background-color: var(--accent-green);
+            color: #000;
+            border: none;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            border-radius: 4px;
+        }
+        .btn-verify:hover { background-color: #059669; }
+
+        .instructions {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-top: 15px;
+            border-top: 1px solid #334155;
+            padding-top: 10px;
+            line-height: 1.4;
+        }
+
+        /* ==========================================================================
+           SECCIÓN DE INFORME IMPRESO
+           ========================================================================== */
+        #report-section {
+            display: none;
+            pointer-events: auto;
+            max-width: 900px;
+            margin: 40px auto;
+            background-color: var(--bg-color);
+            padding: 40px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            z-index: 20;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 2px solid var(--accent-cyan);
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+        }
+
+        .results-table { width: 100%; border-collapse: collapse; margin-bottom: 40px; font-family: var(--font-mono); }
+        .results-table th, .results-table td { border: 1px solid #334155; padding: 12px; text-align: left; }
+        .results-table th { background-color: #0f172a; color: var(--accent-cyan); }
+        .status-pass { color: var(--accent-green); font-weight: bold; }
+        .status-fail { color: var(--accent-red); font-weight: bold; }
+
+        .log-entry { margin-bottom: 25px; background-color: #0f172a; padding: 20px; border-left: 4px solid var(--accent-cyan); border-radius: 0 4px 4px 0; }
+        .log-entry label { display: block; margin-bottom: 10px; font-weight: bold; color: var(--accent-yellow); }
+        
+        textarea { 
+            width: 100%; 
+            background-color: #1e293b; 
+            color: var(--text-main); 
+            border: 1px solid #334155; 
+            padding: 15px; 
+            font-family: var(--font-sans); 
+            min-height: 110px; 
+            resize: vertical; 
+            box-sizing: border-box; 
+            border-radius: 4px;
+        }
+
+        .btn-print { display: block; width: 100%; background-color: var(--accent-cyan); color: #000; text-align: center; padding: 15px; font-size: 1.2rem; font-weight: bold; border: none; cursor: pointer; margin-top: 30px; border-radius: 4px; text-transform: uppercase; font-family: var(--font-mono); }
+
+        @media print {
+            body { background-color: white; color: black; }
+            #canvas-container, #exam-hud, .btn-print { display: none !important; }
+            #report-section { display: block; border: none; padding: 0; margin: 0; width: 100%; }
+            .results-table th { background-color: #e2e8f0; color: black; }
+            .results-table th, .results-table td { border: 1px solid black; }
+            .log-entry { background-color: transparent; border-left: 4px solid black; page-break-inside: avoid; }
+            textarea { background-color: transparent; border: 1px solid black; color: black; height: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <div id="exam-hud">
+            <h1>Ensamblador de Lewis y Enlaces 3D</h1>
+            <div class="station-info">
+                <strong>Estación <span id="st-number">1</span> de 10:</strong> <span id="st-title">Cargando Sistema...</span>
+            </div>
+            <div class="equation-display" id="st-equation">
+                ...
+            </div>
+            <div class="attempts-counter" id="st-attempts">
+                Intentos Restantes: 3
+            </div>
+            
+            <span class="palette-title">INYECTOR DE UNIDADES ELEMENTALES:</span>
+            <div class="molecule-palette" id="palette-container"></div>
+            
+            <button class="btn-verify" onclick="verifyAssembly()">Validar Estabilidad Lógica</button>
+            
+            <div class="instructions">
+                <strong>Manual de Operación Cuántica:</strong><br>
+                - Inyecta átomos al espacio de trabajo.<br>
+                - **Arrastra los átomos** para acercarlos. Si la distancia es óptima, se creará un **enlace covalente automático** y los electrones migrarán al centro como par compartido.<br>
+                - Haz **doble-clic** sobre un átomo para desintegrarlo del sistema si te equivocas.
+            </div>
+        </div>
+
+        <div id="report-section">
+            <div class="report-header">
+                <h2>Resultado de Examen Final: Reacciones Químicas</h2>
+                <p>Operador del Sistema: <input type="text" id="student-name-input" placeholder="APELLIDO PATERNO MATERNO NOMBRES" style="background:transparent; border:none; border-bottom:1px solid #ccc; color:inherit; width:350px; font-family:inherit; font-weight: bold; text-transform: uppercase; outline:none;"></p>
+            </div>
+            <h3>I. Auditoría de Ensamblaje Estequiométrico y Enlaces 3D</h3>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Estación y Reacción Química Evaluada</th>
+                        <th>Estado de Estabilidad Estructural</th>
+                        <th>Intentos Consumidos</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+            </table>
+            <h3>II. Bitácoras de Ingeniería Teórica (Justificaciones Analíticas)</h3>
+            <div id="logs-container"></div>
+            <button class="btn-print" onclick="prepareAndPrint()">🖨️ Procesar y Emitir Reporte Final</button>
+        </div>
+    </div>
+
+<script>
+    // ==============================================================================
+    // 1. BASE DE DATOS PARAMÉTRICA (Resolución y validación interna)
+    // ==============================================================================
+    const EXAM_DATA = [
+        { title: "Reducción (Cátodo)", equation: "4H₂O + 4e⁻ → [Productos del Cátodo]", expected: { "H": 8, "O": 4 }, options: ["Atom_H", "Atom_O"] },
+        { title: "Oxidación (Ánodo)", equation: "2H₂O → [Productos del Ánodo]", expected: { "O": 2, "H": 4, "Free_e-": 4 }, options: ["Atom_O", "Atom_H", "Free_e-"] },
+        { title: "Global Electrólisis", equation: "2H₂O → [Productos Diatómicos Globales]", expected: { "H": 4, "O": 2 }, options: ["Atom_H", "Atom_O"] },
+        { title: "Descomposición Térmica", equation: "2NaHCO₃ + Δ → [Productos de Descomposición]", expected: { "Na": 2, "C": 2, "O": 6, "H": 2 }, options: ["Atom_Na", "Atom_C", "Atom_O", "Atom_H"] },
+        { title: "Ácido-Base Brønsted-Lowry", equation: "NH₃ + H₂O ⇌ [Especies Conjugadas]", expected: { "N": 1, "H": 5, "O": 1 }, options: ["Atom_N", "Atom_H", "Atom_O"] },
+        { title: "Autoionización (Kw)", equation: "H₂O + H₂O ⇌ [Iones de Autoionización]", expected: { "O": 2, "H": 4 }, options: ["Atom_O", "Atom_H"] },
+        { title: "Combustión del H2", equation: "2H₂ + O₂ → [Producto de Combustión]", expected: { "O": 2, "H": 4 }, options: ["Atom_H", "Atom_O"] },
+        { title: "Hibridación del Carbono", equation: "Modelado de Orbitales → [Capa sp³, sp², sp]", expected: { "C": 3 }, options: ["Carbon_sp3", "Carbon_sp2", "Carbon_sp"] },
+        { title: "Polimerización de Adición", equation: "n(CH₂=CH₂) → [Estructura del Polímero (n=2)]", expected: { "C": 4, "H": 8 }, options: ["Atom_C", "Atom_H"] },
+        { title: "Condensación Orgánica", equation: "R-COOH + R'-OH → [Éster Nivelado + Subproducto]", expected: { "C": 2, "H": 6, "O": 3 }, options: ["Atom_C", "Atom_O", "Atom_H"] }
+    ];
+
+    const BITACORAS = [
+        "LOG-11: Justifique termo y electroquímicamente por qué el agua pura requiere obligatoriamente de un electrolito para iniciar la electrólisis.",
+        "LOG-12: Detalle mecánicamente la reacción de pitting corrosion (corrosión por picaduras) que destruye el acero inoxidable si se usa NaCl.",
+        "LOG-13: Con base en la transferencia de protones, diferencie las limitaciones del modelo de Arrhenius frente al modelo de Brønsted-Lowry.",
+        "LOG-14: Explique detalladamente el fenómeno de hibridación de orbitales sp3 del carbono y cómo justifica su tetravalencia geométrica.",
+        "LOG-15: Enumere la secuencia jerárquica de pasos dictados por la IUPAC para nombrar un alquino poliramificado que contiene halógenos.",
+        "LOG-16: Contraste las fuerzas intermoleculares operantes en el Propano (alcano gaseoso) frente al Etanol (alcohol líquido a temperatura ambiente).",
+        "LOG-17: Diferencie la dinámica de enlaces químicos de la polimerización por adición frente a la polimerización por condensación.",
+        "LOG-18: Identifique con precisión estructural los grupos funcionales orgánicos que reaccionan para dar origen a un enlace peptídico.",
+        "LOG-19: Explique la resistencia a la degradación química de los termoplásticos (enlaces C-C) frente a los biopolímeros como la celulosa.",
+        "LOG-20: Basándose en su proyecto del generador, contraste la huella de carbono y los productos colaterales de la combustión del H2 vs gasolinas."
+    ];
+
+    const ATOM_CONFIGS = {
+        "H": { valence: 1, radius: 0.45, color: 0xffffff },
+        "O": { valence: 6, radius: 0.70, color: 0xef4444 },
+        "C": { valence: 4, radius: 0.85, color: 0x334155 },
+        "N": { valence: 5, radius: 0.80, color: 0x3b82f6 },
+        "Na": { valence: 1, radius: 0.95, color: 0xa855f7 }
+    };
+
+    // ==============================================================================
+    // 2. VARIABLES DE ENTORNO GRÁFICO
+    // ==============================================================================
+    let scene, camera, renderer, controls, raycaster, mouse;
+    let productsGroup = new THREE.Group();
+    let dynamicBondsGroup = new THREE.Group();
+
+    let isDragging = false, draggedObject = null;
+    let dragPlane = new THREE.Plane(), dragNormal = new THREE.Vector3();
+    let dragIntersection = new THREE.Vector3(), dragOffset = new THREE.Vector3();
+
+    let currentStation = 0, attemptsLeft = 3, studentResults = [], activeAtomsList = [];
+    
+    const matElectron = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+    const matCovalentBond = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.2, metalness: 0.5 });
+    const matOrbital = new THREE.MeshPhysicalMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.3, side: THREE.DoubleSide });
+
+    function init3D() {
+        const container = document.getElementById('canvas-container');
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x020617, 0.012);
+
+        camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 8, 28);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const light = new THREE.DirectionalLight(0xffffff, 1.0);
+        light.position.set(10, 20, 15);
+        scene.add(light);
+
+        const grid = new THREE.GridHelper(50, 50, 0x06b6d4, 0x1e293b);
+        grid.position.y = -6;
+        scene.add(grid);
+
+        scene.add(productsGroup);
+        scene.add(dynamicBondsGroup);
+
+        raycaster = new THREE.Raycaster();
+        mouse = new THREE.Vector2();
+
+        renderer.domElement.addEventListener('pointerdown', onPointerDown, false);
+        renderer.domElement.addEventListener('pointermove', onPointerMove, false);
+        renderer.domElement.addEventListener('pointerup', onPointerUp, false);
+        renderer.domElement.addEventListener('dblclick', onDoubleClick, false);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        loadStation();
+        animate();
+    }
+
+    // ==============================================================================
+    // 3. FACTORÍA ATÓMICA Y CUANTIZACIÓN DE ELECTRONES
+    // ==============================================================================
+    function createAtomNode(symbol, typeStyle = "normal") {
+        const atomGroup = new THREE.Group();
+        const conf = ATOM_CONFIGS[symbol] || ATOM_CONFIGS["H"];
+        
+        const coreGeo = new THREE.SphereGeometry(conf.radius, 32, 32);
+        const coreMat = new THREE.MeshPhysicalMaterial({ 
+            color: conf.color, 
+            roughness: 0.1, 
+            clearcoat: 1.0,
+            metalness: symbol === "Na" ? 0.8 : 0.1
+        });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        atomGroup.add(coreMesh);
+
+        if(typeStyle.includes("sp")) {
+            const lobeGeo = new THREE.SphereGeometry(0.5, 16, 16);
+            const buildLobe = (ry, rz) => {
+                const lobe = new THREE.Mesh(lobeGeo, matOrbital);
+                lobe.scale.set(0.4, 1.6, 0.4);
+                lobe.position.set(0, 1.0, 0);
+                const p = new THREE.Group(); p.rotation.set(0, ry, rz); p.add(lobe);
+                atomGroup.add(p);
+            };
+            if(typeStyle === "sp3") { buildLobe(0,0); buildLobe(Math.PI*0.66, Math.PI*0.5); buildLobe(Math.PI*1.33, -Math.PI*0.5); }
+            if(typeStyle === "sp2") { buildLobe(0,0); buildLobe(Math.PI*0.66, 0); buildLobe(Math.PI*1.33, 0); }
+            if(typeStyle === "sp") { buildLobe(0,0); buildLobe(0, Math.PI); }
+        }
+
+        const eGeo = new THREE.SphereGeometry(0.12, 16, 16);
+        const electronObjectsArray = [];
+        const orbitRadius = conf.radius + 0.6;
+
+        for (let i = 0; i < conf.valence; i++) {
+            const eMesh = new THREE.Mesh(eGeo, matElectron);
+            const phi = (i / conf.valence) * Math.PI * 2;
+            eMesh.position.set(orbitRadius * Math.cos(phi), 0, orbitRadius * Math.sin(phi));
+            
+            eMesh.userData = { 
+                phi: phi, 
+                radius: orbitRadius,
+                isShared: false,
+                initialLocalPos: eMesh.position.clone()
+            };
+            
+            atomGroup.add(eMesh);
+            electronObjectsArray.push(eMesh);
+        }
+
+        atomGroup.userData = { 
+            symbol: symbol, 
+            typeStyle: typeStyle,
+            electrons: electronObjectsArray,
+            orbitRadius: orbitRadius
+        };
+
+        return atomGroup;
+    }
+
+    function createFreeElectronNode() {
+        const eGroup = new THREE.Group();
+        const eGeo = new THREE.SphereGeometry(0.2, 16, 16);
+        const mesh = new THREE.Mesh(eGeo, matElectron);
+        const light = new THREE.PointLight(0xf59e0b, 1.5, 3);
+        eGroup.add(mesh); eGroup.add(light);
+        eGroup.userData = { symbol: "Free_e-", electrons: [] };
+        return eGroup;
+    }
+
+    // ==============================================================================
+    // 4. TRASLACIÓN VECTORIAL (Pointer Drag & Drop)
+    // ==============================================================================
+    function onPointerDown(event) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+        const intersects = raycaster.intersectObjects(productsGroup.children, true);
+
+        if (intersects.length > 0) {
+            controls.enabled = false;
+            isDragging = true;
+            
+            draggedObject = intersects[0].object;
+            while(draggedObject.parent && draggedObject.parent !== productsGroup) {
+                draggedObject = draggedObject.parent;
+            }
+
+            dragNormal.copy(camera.position).sub(draggedObject.position).normalize();
+            dragPlane.setFromNormalAndCoplanarPoint(dragNormal, draggedObject.position);
+
+            if (raycaster.ray.intersectPlane(dragPlane, dragIntersection)) {
+                dragOffset.copy(draggedObject.position).sub(dragIntersection);
+            }
+        }
+    }
+
+    function onPointerMove(event) {
+        if (!isDragging || !draggedObject) return;
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+
+        if (raycaster.ray.intersectPlane(dragPlane, dragIntersection)) {
+            draggedObject.position.copy(dragIntersection).add(dragOffset);
+            draggedObject.position.z = Math.max(-8, Math.min(8, draggedObject.position.z));
+        }
+    }
+
+    function onPointerUp() {
+        isDragging = false; draggedObject = null; controls.enabled = true;
+    }
+
+    function onDoubleClick(event) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+        const intersects = raycaster.intersectObjects(productsGroup.children, true);
+
+        if(intersects.length > 0) {
+            let obj = intersects[0].object;
+            while(obj.parent && obj.parent !== productsGroup) obj = obj.parent;
+            
+            const idx = activeAtomsList.indexOf(obj);
+            if (idx > -1) activeAtomsList.splice(idx, 1);
+            productsGroup.remove(obj);
+        }
+    }
+
+    // ==============================================================================
+    // 5. GESTIÓN DE RECOLECCIÓN DE BASURA (GPU Deep Clean)
+    // ==============================================================================
+    function clearGroupDeep(group) {
+        for (let i = group.children.length - 1; i >= 0; i--) {
+            const obj = group.children[i];
+            obj.traverse(child => {
+                if (child.isMesh) {
+                    if (child.geometry) child.geometry.dispose();
+                    if (child.material) {
+                        if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                        else child.material.dispose();
+                    }
+                }
+            });
+            group.remove(obj);
+        }
+    }
+
+    function loadStation() {
+        if(currentStation >= EXAM_DATA.length) { finishPhaseOne(); return; }
+
+        const data = EXAM_DATA[currentStation];
+        attemptsLeft = 3; activeAtomsList = [];
+        
+        // Purgado absoluto del entorno gráfico (Mitigación total de fugas)
+        clearGroupDeep(productsGroup);
+        clearGroupDeep(dynamicBondsGroup);
+
+        document.getElementById('st-number').textContent = currentStation + 1;
+        document.getElementById('st-title').textContent = data.title;
+        document.getElementById('st-equation').textContent = data.equation;
+        document.getElementById('st-attempts').textContent = `Intentos Restantes: ${attemptsLeft}`;
+
+        const palette = document.getElementById('palette-container');
+        palette.innerHTML = '';
+        data.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-spawn';
+            let label = opt.replace("Atom_", "Átomo ").replace("Free_", "").replace("Carbon_", "Carbono ");
+            btn.textContent = `+ Inyectar ${label}`;
+            btn.onclick = () => spawnAtomUnit(opt);
+            palette.appendChild(btn);
+        });
+    }
+
+    function spawnAtomUnit(optionKey) {
+        let node;
+        if(optionKey === "Free_e-") {
+            node = createFreeElectronNode();
+        } else if(optionKey.includes("Carbon_")) {
+            node = createAtomNode("C", optionKey.replace("Carbon_", ""));
+        } else {
+            node = createAtomNode(optionKey.replace("Atom_", ""));
+        }
+
+        node.position.set(2 + Math.random() * 5, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 4);
+        productsGroup.add(node);
+        activeAtomsList.push(node);
+    }
+
+    // ==============================================================================
+    // 6. CONTROLADOR DE AUDITORÍA ESTEQUIOMÉTRICA (Cero Falsos Negativos)
+    // ==============================================================================
+    function verifyAssembly() {
+        const data = EXAM_DATA[currentStation];
+        
+        let counts = { "Free_e-": 0 };
+        for(let key in ATOM_CONFIGS) counts[key] = 0;
+
+        activeAtomsList.forEach(node => {
+            const sym = node.userData.symbol;
+            if(sym === "Free_e-") counts["Free_e-"]++;
+            else if(counts[sym] !== undefined) counts[sym]++;
+        });
+
+        // Verificación estricta de la conservación de masa y electrones de la ecuación
+        let passed = true;
+        for (let key in data.expected) {
+            if (counts[key] !== data.expected[key]) { passed = false; break; }
+        }
+        for (let key in counts) {
+            if(counts[key] > 0 && data.expected[key] === undefined && key !== "Free_e-") {
+                passed = false; break;
+            }
+        }
+
+        if(passed) {
+            studentResults.push({ station: data.title, status: true, attempts: 3 - attemptsLeft + 1 });
+            currentStation++; loadStation();
+        } else {
+            attemptsLeft--;
+            document.getElementById('st-attempts').textContent = `Intentos Restantes: ${attemptsLeft}`;
+            if(attemptsLeft <= 0) {
+                studentResults.push({ station: data.title, status: false, attempts: 3 });
+                currentStation++; loadStation();
+            }
+        }
+    }
+
+    // ==============================================================================
+    // 7. CLAUSURA Y EMISIÓN FÍSICA
+    // ==============================================================================
+    function finishPhaseOne() {
+        document.getElementById('exam-hud').style.display = 'none';
+        document.getElementById('report-section').style.display = 'block';
+
+        const tbody = document.getElementById('results-body');
+        studentResults.forEach((res, index) => {
+            tbody.innerHTML += `<tr>
+                <td>EQ-${index+1}: ${res.station}</td>
+                <td class="${res.status ? 'status-pass' : 'status-fail'}">${res.status ? 'SISTEMA ESTABLE (Acreditado)' : 'COLAPSO ESTRUCTURAL (Falla)'}</td>
+                <td>${res.attempts}</td>
+            </tr>`;
+        });
+
+        const logsContainer = document.getElementById('logs-container');
+        BITACORAS.forEach(q => {
+            logsContainer.innerHTML += `<div class="log-entry">
+                <label>${q}</label>
+                <textarea placeholder="Escriba los fundamentos analíticos de forma exhaustiva..."></textarea>
+            </div>`;
+        });
+
+        camera.position.set(0, 12, 38);
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.5;
+    }
+
+    function prepareAndPrint() {
+        const name = document.getElementById('student-name-input').value;
+        if(name.trim() === '') {
+            alert('REGISTRO REQUERIDO: Firme el reporte con el identificador del operador.');
+            document.getElementById('student-name-input').focus();
+            return;
+        }
+        document.querySelectorAll('textarea').forEach(ta => {
+            ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 10) + 'px';
+        });
+        window.print();
+    }
+
+    // ==============================================================================
+    // 8. RENDER LOOP (Dinámica de Enlaces y Espín Periférico)
+    // ==============================================================================
+    function animate() {
+        requestAnimationFrame(animate);
+        const time = Date.now() * 0.0015;
+
+        // Reset continuo de banderas de compartición iónica
+        activeAtomsList.forEach(node => {
+            if(node.userData.electrons) {
+                node.userData.electrons.forEach(e => e.userData.isShared = false);
+            }
+        });
+
+        while(dynamicBondsGroup.children.length > 0) dynamicBondsGroup.remove(dynamicBondsGroup.children[0]);
+
+        // Análisis matricial de vecindad nuclear O(N²) para enlaces automáticos
+        for (let i = 0; i < activeAtomsList.length; i++) {
+            for (let j = i + 1; j < activeAtomsList.length; j++) {
+                const atomA = activeAtomsList[i];
+                const atomB = activeAtomsList[j];
+
+                if(atomA.userData.symbol === "Free_e-" || atomB.userData.symbol === "Free_e-") continue;
+
+                const dist = atomA.position.distanceTo(atomB.position);
+
+                if (dist < 2.8) {
+                    const bondGeo = new THREE.CylinderGeometry(0.08, 0.08, dist, 16);
+                    const bondMesh = new THREE.Mesh(bondGeo, matCovalentBond);
+                    bondMesh.position.copy(atomA.position).lerp(atomB.position, 0.5);
+                    bondMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), atomB.position.clone().sub(atomA.position).normalize());
+                    dynamicBondsGroup.add(bondMesh);
+
+                    const eA = atomA.userData.electrons.find(e => !e.userData.isShared);
+                    const eB = atomB.userData.electrons.find(e => !e.userData.isShared);
+
+                    if (eA) {
+                        eA.userData.isShared = true;
+                        eA.position.copy(atomA.worldToLocal(atomA.position.clone().lerp(atomB.position, 0.35)));
+                    }
+                    if (eB) {
+                        eB.userData.isShared = true;
+                        eB.position.copy(atomB.worldToLocal(atomA.position.clone().lerp(atomB.position, 0.65)));
+                    }
+                }
+            }
+        }
+
+        // Animación de los electrones periféricos no compartidos (Órbitas basales)
+        activeAtomsList.forEach(node => {
+            if(node.userData.electrons) {
+                node.userData.electrons.forEach(e => {
+                    if(!e.userData.isShared) {
+                        const data = e.userData;
+                        const currentPhi = data.phi + time * 1.5;
+                        e.position.set(data.radius * Math.cos(currentPhi), Math.sin(currentPhi*2)*0.2, data.radius * Math.sin(currentPhi));
+                    }
+                });
+            }
+            if(node !== draggedObject) node.rotation.y += 0.004;
+        });
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    window.onload = init3D;
+</script>
+</body>
+</html>
