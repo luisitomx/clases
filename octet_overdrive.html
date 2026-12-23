@@ -1,0 +1,3520 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OCTET OVERDRIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #040711;
+      --bg-panel: #0b1226;
+      --cyan-glow: #00f2fe;
+      --emerald-anchor: #00ff88;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(0, 255, 136, 0.07) 0%, transparent 42%),
+        linear-gradient(to bottom, #03060f 0%, #080f22 100%);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060a17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    .quantum-panel {
+      background: rgba(11, 18, 38, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .practice-active-border {
+      border-color: rgba(0, 255, 136, 0.65) !important;
+      box-shadow: 0 0 22px rgba(0, 255, 136, 0.16), inset 0 0 12px rgba(0, 255, 136, 0.06) !important;
+    }
+
+    .crystal-anchor-btn {
+      background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+      color: #022c22;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .crystal-anchor-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.68);
+    }
+
+    .ionic-pulse-btn {
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ionic-pulse-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(236, 72, 153, 0.7);
+    }
+
+    .pause-tab-btn.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.12));
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+
+    /* =====================================================================
+       DISEÑO ADAPTATIVO VERTICAL (PORTRAIT) Y HORIZONTAL (LANDSCAPE)
+       Garantiza tablero visible al 100% sin desplazamiento indeseado
+       ===================================================================== */
+    #gameWorkspace {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-height: 0;
+    }
+
+    #boardColumn {
+      flex: 1 1 0%;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #sideHudColumn {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    /* En modo vertical (portrait), el HUD superior aparece encima del tablero */
+    #sideHudColumn {
+      order: 1;
+    }
+    #boardColumn {
+      order: 2;
+    }
+
+    /* En pantallas horizontales (móvil horizontal, tablet horizontal o escritorio) */
+    @media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) {
+      #gameWorkspace {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 0.75rem;
+      }
+
+      #boardColumn {
+        order: 1;
+        flex: 1 1 auto;
+        height: 100%;
+      }
+
+      #sideHudColumn {
+        order: 2;
+        width: clamp(255px, 34vw, 390px);
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        justify-content: space-between;
+        padding-right: 2px;
+      }
+    }
+
+    /* Compactación inteligente en teléfonos en orientación horizontal (altura reducida) */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #mainHeader .header-inner {
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+      }
+      #mainFooter {
+        display: none;
+      }
+      #gameWorkspace {
+        padding-top: 0.35rem;
+        padding-bottom: 0.35rem;
+      }
+      #topHudPanel {
+        padding: 0.5rem;
+      }
+      #tutorialWhyBox {
+        font-size: 10px;
+        line-height: 1.25;
+      }
+      .compact-modal-header {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+      }
+      .compact-modal-tabs button {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+      }
+    }
+
+    /* Seguridad en pantallas verticales muy pequeñas para evitar aplastamiento del tablero */
+    @media (orientation: portrait) and (max-height: 680px) {
+      #tutorialWhyBox {
+        max-height: 48px;
+        overflow-y: auto;
+      }
+      #mainFooter {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- =======================================================================
+       CABECERA COMPACTA FIJA (VISIBLE EN VERTICAL Y HORIZONTAL)
+       ======================================================================= -->
+  <header id="mainHeader" class="shrink-0 w-full border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md z-30">
+    <div class="header-inner max-w-6xl mx-auto px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2">
+
+      <!-- Identidad del Reactor y Perfil del Operador -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-cyan-500/20 border border-cyan-300/40 shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-display text-[11px] sm:text-sm md:text-base font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-sky-200 to-emerald-300 truncate">
+              OCTET OVERDRIVE
+            </h1>
+            <span id="headerLevelPill" class="text-[9px] sm:text-[10px] font-mono-code font-bold uppercase px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shrink-0">
+              NIVEL 0
+            </span>
+          </div>
+          <button id="btnEditProfileHeader" type="button" class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-300 hover:text-cyan-300 transition truncate max-w-[165px] sm:max-w-[240px]" title="Editar datos de operador">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="headerPlayerSummary" class="truncate font-medium">Registrar Operador...</span>
+            <span class="text-[9px] sm:text-[10px] text-cyan-400 underline shrink-0">Editar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Telemetría Vital: Puntaje y Estabilidad (Siempre visible en móvil y PC) -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div class="bg-slate-900/90 px-2 sm:px-2.5 py-1 rounded-xl border border-slate-800 text-right">
+          <span class="text-[8px] sm:text-[9px] uppercase text-slate-400 block leading-none">Puntaje</span>
+          <span id="scoreDisplay" class="font-display text-[11px] sm:text-sm font-black text-cyan-300">0</span>
+        </div>
+
+        <div class="bg-slate-900/90 px-2 sm:px-2.5 py-1 rounded-xl border border-slate-800 min-w-[68px] sm:min-w-[94px]">
+          <div class="flex items-center justify-between text-[8px] sm:text-[9px] uppercase text-slate-400 leading-none mb-1 gap-1">
+            <span class="hidden sm:inline">Estabilidad</span>
+            <span class="sm:hidden">Estab.</span>
+            <span id="stabilityText" class="font-mono-code font-bold text-emerald-400">100%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="stabilityBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones Rápidas: Ranking, Modo Práctica y Pausa -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btnOpenLeaderboard" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-display font-bold flex items-center gap-1 transition" title="Clasificación Individual y por Escuela">
+          <span>🏆</span>
+          <span class="hidden md:inline">Puntajes</span>
+        </button>
+
+        <button id="btnTogglePracticeHeader" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-emerald-500/40 text-xs font-display font-bold flex items-center gap-1 transition" title="Modo Práctica con Anclajes Cuánticos">
+          <span>💎</span>
+          <span id="practiceHeaderLabel" class="hidden md:inline">Práctica: OFF</span>
+        </button>
+
+        <button id="btnOpenPauseMenu" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-display font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-1 shadow-lg shadow-cyan-500/25 transition" title="Menú de Pausa y Enciclopedia">
+          <span>⏸️</span>
+          <span class="hidden sm:inline">Pausa</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       ÁREA PRINCIPAL DE JUEGO (SE ADAPTA A VERTICAL Y HORIZONTAL)
+       ======================================================================= -->
+  <main id="gameWorkspace" class="flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 overflow-hidden">
+
+    <!-- COLUMNA DE TELEMETRÍA, PROGRESO, TUTORIAL Y CONTROLES -->
+    <aside id="sideHudColumn">
+
+      <!-- Panel Superior: Nivel, Cola de Átomos, Progreso y Tutorial/Misión -->
+      <section id="topHudPanel" class="w-full quantum-panel rounded-2xl p-2 sm:p-3 transition-all duration-300 flex flex-col gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span id="currentPhaseBadge" class="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-mono-code font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">
+              NIVEL 0
+            </span>
+            <h2 id="currentPhaseTitle" class="font-display text-[11px] sm:text-xs font-bold text-white truncate">
+              Dominio de Enlaces Químicos
+            </h2>
+          </div>
+
+          <!-- Cola de Siguientes Átomos y Salto al Nivel 1 -->
+          <div class="flex items-center gap-1.5 ml-auto shrink-0">
+            <button id="btnSkipTutorial" type="button" class="hidden px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-300 text-[10px] font-display font-bold uppercase transition">
+              Nivel 1 ▶
+            </button>
+            <div class="flex items-center gap-1 bg-slate-950/85 px-1.5 py-0.5 rounded-xl border border-slate-800">
+              <span class="text-[8px] sm:text-[9px] uppercase text-slate-400 font-semibold">Cola:</span>
+              <div id="nextQueueContainer" class="flex items-center gap-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Progreso Continua con Marcadores de Anclaje -->
+        <div class="relative w-full h-3.5 sm:h-4 bg-slate-950 rounded-full border border-slate-700/80 overflow-visible flex items-center px-0.5">
+          <div id="phaseProgressBar" class="h-2.5 sm:h-3 rounded-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-lime-300 transition-all duration-300 shadow-[0_0_12px_rgba(16,185,129,0.5)]" style="width: 0%"></div>
+          <span id="phaseProgressText" class="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[9px] font-mono-code font-extrabold text-white drop-shadow truncate px-2">
+            PROGRESO DE NIVEL: 0%
+          </span>
+          <div id="checkpointMarkersTrack" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+
+        <!-- Banner de Misión y Laboratorio Tutorial Interactivo (5 Lecciones) -->
+        <div id="missionBanner" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-xs flex flex-col gap-1.5">
+          <!-- Selector de Lecciones (Visible únicamente en Nivel 0) -->
+          <div id="tutorialNavBar" class="hidden flex flex-wrap items-center justify-between gap-1 pb-1.5 border-b border-amber-400/20">
+            <div id="tutorialLessonPills" class="flex flex-wrap items-center gap-1"></div>
+            <div class="flex items-center gap-1 ml-auto">
+              <button id="btnTutPrev" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-display font-bold transition" title="Lección anterior">◀</button>
+              <button id="btnTutRespawn" type="button" class="px-2 py-0.5 rounded-lg bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-200 text-[10px] font-display font-bold transition" title="Reponer átomos de esta lección">↻ Reponer</button>
+              <button id="btnTutNext" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-display font-bold transition" title="Siguiente lección">▶</button>
+            </div>
+          </div>
+
+          <div class="flex items-start justify-between gap-1.5">
+            <div class="flex items-start gap-1.5 min-w-0 flex-1">
+              <span id="missionIcon" class="text-sm sm:text-base leading-none mt-0.5 shrink-0">🔗</span>
+              <div class="min-w-0 flex-1">
+                <div id="tutorialStepTitle" class="font-bold text-amber-300 uppercase text-[10px] tracking-wide leading-tight">
+                  LECCIÓN 1/5: ENLACE SIMPLE (—)
+                </div>
+                <p id="tutorialStepDesc" class="text-slate-100 text-[10px] sm:text-[11px] mt-0.5 leading-snug">
+                  Arrastra entre átomos vecinos para compartir electrones.
+                </p>
+                <div id="tutorialWhyBox" class="hidden mt-1 px-2 py-1 rounded-lg bg-slate-950/80 border border-cyan-500/25 text-[10px] sm:text-[11px] text-cyan-100 leading-snug"></div>
+              </div>
+            </div>
+            <button id="btnBannerAction" type="button" class="shrink-0 px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-semibold text-[9px] sm:text-[10px] transition">
+              Guía
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Controles de Inyección, Pulso Iónico y Anclajes Cuánticos -->
+      <section id="controlsPanel" class="w-full quantum-panel rounded-2xl p-2 flex flex-col gap-1.5">
+        <div class="grid grid-cols-4 gap-1.5 w-full">
+          <button id="btnMoveLeft" type="button" class="py-2 sm:py-2.5 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-cyan-950 text-cyan-200 font-display font-bold text-[11px] sm:text-xs border border-slate-700/80 flex items-center justify-center gap-1 transition" title="Mover pieza a la izquierda [A]">
+            <span>◀</span>
+            <span class="hidden xl:inline">Izq</span>
+          </button>
+
+          <button id="btnDropFast" type="button" class="py-2 sm:py-2.5 px-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 active:bg-cyan-800 text-cyan-300 font-display font-bold text-[11px] sm:text-xs border border-cyan-500/30 flex items-center justify-center gap-1 transition" title="Bajar pieza [S]">
+            <span>▼</span>
+            <span>Bajar</span>
+          </button>
+
+          <button id="btnMoveRight" type="button" class="py-2 sm:py-2.5 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-cyan-950 text-cyan-200 font-display font-bold text-[11px] sm:text-xs border border-slate-700/80 flex items-center justify-center gap-1 transition" title="Mover pieza a la derecha [D]">
+            <span class="hidden xl:inline">Der</span>
+            <span>▶</span>
+          </button>
+
+          <button id="btnIonicPulse" type="button" class="ionic-pulse-btn py-2 sm:py-2.5 px-1.5 rounded-xl text-white font-display font-bold text-[10px] sm:text-xs uppercase flex items-center justify-center gap-1" title="Compacta columnas y cristaliza pares iónicos/metálicos [ESPACIO]">
+            <span>⚡</span>
+            <span class="truncate">Pulso</span>
+          </button>
+        </div>
+
+        <!-- Barra de Anclajes Cuánticos (Solo visible en Modo Práctica) -->
+        <div id="practiceControlsBar" class="hidden w-full bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-1.5 flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 px-1">
+            <span class="text-[10px] sm:text-xs font-display font-black text-emerald-300" id="attemptCounterText">INTENTO #1</span>
+            <span id="cpCountBadge" class="text-[9px] sm:text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              0 Anclajes
+            </span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="btnPlaceCheckpoint" type="button" class="crystal-anchor-btn px-2 py-1 rounded-lg text-[10px] font-display font-black flex items-center gap-1">
+              <span>💎</span>
+              <span>[Z]</span>
+            </button>
+            <button id="btnRespawnCheckpoint" type="button" class="bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-200 px-2 py-1 rounded-lg text-[10px] font-display font-bold">
+              Restaurar [R]
+            </button>
+            <button id="btnDeleteCheckpoint" type="button" class="bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-rose-200 px-2 py-1 rounded-lg text-[10px] font-display font-bold">
+              ✕ [X]
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- COLUMNA PRINCIPAL DEL TABLERO HEXAGONAL (SIEMPRE PRIORITARIO) -->
+    <section id="boardColumn">
+      <div id="canvasWrapper" class="relative w-full h-full quantum-panel rounded-2xl p-1.5 sm:p-2 flex flex-col overflow-hidden transition-all duration-300">
+
+        <!-- Píldora de Telemetría de Trazo en Vivo -->
+        <div id="traceHUD" class="shrink-0 w-full flex items-center justify-between px-2.5 py-1 mb-1 rounded-xl bg-slate-950/90 border border-slate-800/90 text-xs">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+            <span id="traceStatusText" class="text-slate-300 text-[10px] sm:text-xs font-medium truncate">
+              Arrastra entre hexágonos para enlazar (ida y vuelta sube a = o ≡)
+            </span>
+          </div>
+          <span id="traceFormulaPreview" class="font-mono-code font-bold text-cyan-300 text-[11px] sm:text-xs whitespace-nowrap ml-2">
+            --
+          </span>
+        </div>
+
+        <!-- Contenedor Flexible del Lienzo Hexagonal 7x7 -->
+        <div id="canvasStage" class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
+          <canvas id="hexCanvas" class="w-full h-full rounded-xl cursor-crosshair"></canvas>
+
+          <!-- Modal Superpuesto de Colapso / Aviso de Tablero -->
+          <div id="boardModalOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center z-20 rounded-xl">
+            <div id="modalIcon" class="text-4xl sm:text-5xl mb-2">💥</div>
+            <h3 id="modalTitle" class="font-display text-base sm:text-xl font-black text-cyan-300 mb-1.5">
+              SOBRECARGA DEL REACTOR
+            </h3>
+            <p id="modalDesc" class="text-xs sm:text-sm text-slate-300 max-w-md mb-4 leading-relaxed">
+              Estabilidad crítica alcanzada.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="btnModalPrimary" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/30 hover:scale-105 transition">
+                Reintentar ▶
+              </button>
+              <button id="btnModalSecondary" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-xs uppercase tracking-wider border border-slate-600 transition">
+                Menú
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       MENÚ DE PAUSA Y ENCICLOPEDIA DE LOS 118 ELEMENTOS
+       ======================================================================= -->
+  <div id="pauseModal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-lg z-50 flex items-center justify-center p-0 sm:p-4">
+    <div class="quantum-panel w-full h-[100dvh] sm:h-[90dvh] sm:max-h-[820px] max-w-4xl sm:rounded-2xl border-0 sm:border border-cyan-500/40 shadow-2xl flex flex-col overflow-hidden">
+
+      <!-- Cabecera Fija -->
+      <div class="compact-modal-header shrink-0 px-3.5 py-3 sm:px-5 sm:py-3.5 border-b border-slate-800 bg-slate-950/95 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg sm:text-xl shrink-0">⏸️</span>
+          <div class="min-w-0">
+            <h2 class="font-display text-xs sm:text-base font-black text-cyan-300 tracking-wide truncate">
+              PAUSA Y ENCICLOPEDIA (118 ELEMENTOS)
+            </h2>
+            <p class="text-[10px] sm:text-xs text-slate-300 truncate">
+              Consulta valencias, recetario molecular, peligros químicos y niveles
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnToggleAudio" type="button" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 flex items-center gap-1 transition">
+            <span id="audioIcon">🔊</span>
+            <span id="audioText" class="hidden sm:inline">Sonido: ON</span>
+          </button>
+          <button id="btnResumeGameTop" type="button" class="px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-xs uppercase tracking-wider transition shadow-md shadow-emerald-500/20">
+            ▶ Jugar
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas Adaptativas -->
+      <div class="compact-modal-tabs shrink-0 px-3 py-2 sm:px-5 bg-slate-900/95 border-b border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button data-tab="tabValences" type="button" class="pause-tab-btn active px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-950/90 text-[11px] sm:text-xs font-display font-bold text-slate-200 flex items-center justify-center gap-1.5 transition">
+          <span>⚛️</span>
+          <span>118 Elementos</span>
+        </button>
+        <button data-tab="tabRecipes" type="button" class="pause-tab-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-950/90 text-[11px] sm:text-xs font-display font-bold text-slate-200 flex items-center justify-center gap-1.5 transition">
+          <span>🧪</span>
+          <span>Recetario (<span id="discoveredCountBadge">0/32</span>)</span>
+        </button>
+        <button data-tab="tabHowTo" type="button" class="pause-tab-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-950/90 text-[11px] sm:text-xs font-display font-bold text-slate-200 flex items-center justify-center gap-1.5 transition">
+          <span>⚡</span>
+          <span>Guía y Peligros</span>
+        </button>
+        <button data-tab="tabLevels" type="button" class="pause-tab-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-950/90 text-[11px] sm:text-xs font-display font-bold text-slate-200 flex items-center justify-center gap-1.5 transition">
+          <span>🚀</span>
+          <span>10 Niveles</span>
+        </button>
+      </div>
+
+      <!-- Cuerpo Desplazable -->
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 py-3 sm:px-5 sm:py-4 space-y-3">
+
+        <!-- PESTAÑA 1: TABLA DE VALENCIAS (118 ELEMENTOS) -->
+        <div id="tabValences" class="pause-tab-content space-y-3">
+          <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs sm:text-sm text-slate-100 leading-relaxed">
+            Cada átomo busca completar <b>8 electrones</b> en su capa de valencia (el <b>Hidrógeno</b> y <b>Helio</b> completan dueto de <b>2</b>). Los metales como <b>Hierro (Fe)</b>, <b>Cobre (Cu)</b> o <b>Sodio (Na)</b> transfieren sus electrones al arrastrarlos hacia no-metales (<b>O, S, Cl, C</b>) o al disparar el <b>Pulso Iónico</b>.
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="inpSearchElements" placeholder="🔍 Buscar entre los 118 elementos (ej. Fe, Hierro, Oro, U, 26)..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm focus:border-cyan-400 focus:outline-none" />
+            <select id="selFilterElementTier" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 text-xs sm:text-sm font-semibold focus:border-cyan-400 focus:outline-none">
+              <option value="all">Todos los 118 Elementos</option>
+              <option value="current">Activos en mi Nivel Actual</option>
+              <option value="1">Nivel 1: Biósfera (H, C, N, O)</option>
+              <option value="2">Nivel 2: Sales y Electrolitos (Na, K, Ca, Cl, F)</option>
+              <option value="3">Nivel 3: Hierro (Fe) y Corteza (Al, Si, S, Cu, Zn)</option>
+              <option value="4">Nivel 4: Transición Industrial (Ti, Cr, Mn, Ni, Ag)</option>
+              <option value="5">Nivel 5: Semiconductores y Metaloides (B, Ge, As, Br, I)</option>
+              <option value="6">Nivel 6: Metales Preciosos (Au, Pt, W, Hg, Pb)</option>
+              <option value="7">Nivel 7: Lantánidos / Tierras Raras (Nd, Ce, Eu...)</option>
+              <option value="8">Nivel 8: Gases Nobles y Reactivos Extremos (Xe, Rn, Ra)</option>
+              <option value="9">Nivel 9: Actínidos Nucleares (U, Pu, Th...)</option>
+              <option value="10">Nivel 10: Superpesados (Rf a Og)</option>
+            </select>
+          </div>
+
+          <div id="valenceLegendContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- PESTAÑA 2: RECETARIO MOLECULAR -->
+        <div id="tabRecipes" class="pause-tab-content hidden space-y-3">
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm text-slate-100 leading-relaxed">
+            Sintetiza compuestos reales (agua, óxidos de hierro, sales, ácidos, hidrocarburos y combustible nuclear) para desbloquear su ficha técnica y activar poderes sobre el reactor.
+          </div>
+          <div id="recipeListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- PESTAÑA 3: GUÍA DE ENLACES Y REACCIONES ADVERSAS -->
+        <div id="tabHowTo" class="pause-tab-content hidden space-y-3 text-xs sm:text-sm text-slate-100 leading-relaxed">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-cyan-500/40">
+              <h4 class="font-display font-bold text-cyan-300 text-xs sm:text-sm uppercase mb-1.5">1. Enlace Simple (—)</h4>
+              <p class="text-slate-200 text-xs">Arrastra de un átomo a su vecino. Comparten o transfieren 1 par (+1e⁻). Ejemplo: <b>H — O — H</b> (Agua) o <b>Cl — Fe — Cl</b> (Cloruro Ferroso).</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/40">
+              <h4 class="font-display font-bold text-emerald-300 text-xs sm:text-sm uppercase mb-1.5">2. Enlace Doble (=) y Triple (≡)</h4>
+              <p class="text-slate-200 text-xs">Sin soltar, <b>regresa ida y vuelta (A ⇄ B)</b> para subir a Doble (<b>=</b>, +2e⁻) o Triple (<b>≡</b>, +3e⁻). Ejemplo: <b>Fe = O</b>, <b>O = C = O</b> o <b>N ≡ N</b>.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-purple-500/40">
+              <h4 class="font-display font-bold text-purple-300 text-xs sm:text-sm uppercase mb-1.5">3. Pulso Iónico [ESPACIO]</h4>
+              <p class="text-slate-200 text-xs">Presiona <b>⚡ Pulso</b> para compactar columnas y cristalizar automáticamente metales (<b>Na, K, Mg, Ca, Fe, Cu, Al</b>) con receptores (<b>Cl, F, O, S, N</b>).</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-2">
+            <h4 class="font-display font-bold text-rose-300 text-xs sm:text-sm uppercase flex items-center gap-1.5">
+              <span>☣️</span>
+              <span>Reacciones Adversas con el Entorno (Cuando la Entropía llega al 100%)</span>
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-rose-500/30">
+                <b class="text-rose-300">🔥 Flúor y Halógenos Hipergólicos:</b> Ignición espontánea que vaporiza átomos adyacentes (<b>-250 pts</b>, <b>-12% estabilidad</b>).
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-lime-500/30">
+                <b class="text-lime-300">🧪 Corrosión Ácida:</b> Azufre, Cloro, Nitrógeno o Fósforo con H/O forman ácido que derrite piezas inferiores (<b>-180 pts</b>).
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-amber-500/30">
+                <b class="text-amber-300">⚗️ Quemadura Cáustica (Bases):</b> Sodio, Potasio o Calcio forman hidróxidos cáusticos que corroen el entorno (<b>-160 pts</b>).
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-orange-500/30">
+                <b class="text-orange-300">⚙️ Herrumbre y Radiólisis:</b> El Hierro (Fe) y metales se oxidan contaminando vecinos (<b>-140 pts</b>); los Actínidos (U, Pu) irradian el tablero (<b>-300 pts</b>).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 4: SELECTOR DE LOS 10 NIVELES Y CONFIGURACIÓN -->
+        <div id="tabLevels" class="pause-tab-content hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <h4 class="font-display text-xs sm:text-sm font-bold uppercase text-cyan-300 mb-1.5">Selector de Nivel del Reactor (Nivel 0 al Nivel 10)</h4>
+            <p class="text-xs text-slate-300 mb-3">Ordenados por complejidad de enlaces y frecuencia natural: desde moléculas vitales y el Hierro (Fe) hasta lantánidos, actínidos y superpesados.</p>
+            <div id="phaseSelectorContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-display text-xs sm:text-sm font-bold uppercase text-emerald-300">Anclaje Cuántico Automático</h4>
+              <p class="text-xs text-slate-300">Guarda un punto de control automático tras cada síntesis en Modo Práctica.</p>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-100 font-semibold">
+              <input type="checkbox" id="chkAutoCheckpoint" checked class="w-4 h-4 rounded bg-slate-900 border-emerald-500 accent-emerald-400" />
+              <span>Auto-Anclaje Activo</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pie Fijo -->
+      <div class="shrink-0 px-3.5 py-2.5 sm:px-5 sm:py-3 border-t border-slate-800 bg-slate-950 flex items-center justify-between gap-2">
+        <button id="btnResetBoardPause" type="button" class="px-3 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/40 font-display font-bold text-xs uppercase transition">
+          ↺ Reiniciar Nivel
+        </button>
+        <button id="btnResumeGameBottom" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-display font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/25">
+          ▶ Volver al Juego
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL DE REGISTRO DE OPERADOR (NOMBRE, GRUPO, ESCUELA Y TURNO)
+       ======================================================================= -->
+  <div id="playerModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="quantum-panel max-w-md w-full rounded-2xl p-4 sm:p-5 border border-cyan-500/40 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🧑‍🔬</span>
+          <div>
+            <h2 class="font-display text-sm sm:text-base font-black text-cyan-300">
+              REGISTRO DE OPERADOR CUÁNTICO
+            </h2>
+            <p class="text-[11px] text-slate-400">
+              Participa en el Ranking Individual y por Escuela
+            </p>
+          </div>
+        </div>
+        <button id="btnClosePlayerModal" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
+          ✕
+        </button>
+      </div>
+
+      <form id="playerProfileForm" class="space-y-3 text-xs">
+        <div>
+          <label for="inpPlayerName" class="block text-slate-300 font-semibold mb-1">Nombre o Apodo *</label>
+          <input type="text" id="inpPlayerName" required maxlength="28" placeholder="Ej. MarieCurie_99" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="inpPlayerGroup" class="block text-slate-300 font-semibold mb-1">Grupo *</label>
+            <input type="text" id="inpPlayerGroup" required maxlength="14" placeholder="Ej. 3°B / Q-101" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label for="inpPlayerShift" class="block text-slate-300 font-semibold mb-1">Turno *</label>
+            <select id="inpPlayerShift" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none">
+              <option value="Matutino">Matutino</option>
+              <option value="Vespertino">Vespertino</option>
+              <option value="Nocturno">Nocturno</option>
+              <option value="Mixto">Mixto</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="inpPlayerSchool" class="block text-slate-300 font-semibold mb-1">Escuela / Institución *</label>
+          <input type="text" id="inpPlayerSchool" required maxlength="40" placeholder="Ej. St. Patrick / ESANS / CETis / IPN / UNAM" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+
+        <div class="pt-1.5">
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-display font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/25 hover:opacity-95 transition">
+            Guardar e Iniciar Reactor ▶
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL DE CLASIFICACIÓN (INDIVIDUAL + SCORE GENERAL POR ESCUELA)
+       ======================================================================= -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-lg z-50 flex items-center justify-center p-0 sm:p-4">
+    <div class="quantum-panel w-full h-[100dvh] sm:h-[88dvh] sm:max-h-[800px] max-w-4xl sm:rounded-2xl p-3 sm:p-5 border-0 sm:border border-amber-500/40 shadow-2xl flex flex-col overflow-hidden">
+
+      <div class="compact-modal-header shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xl sm:text-2xl">🏆</span>
+          <div>
+            <h2 class="font-display text-xs sm:text-base font-black text-amber-300">
+              CLASIFICACIÓN DE OPERADORES Y ESCUELAS
+            </h2>
+            <p class="text-[10px] sm:text-xs text-slate-300">
+              Competencia científica en tiempo real por Operador, Escuela y Turno
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSyncScoreNow" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-xs uppercase transition">
+            ⚡ Sincronizar
+          </button>
+          <button id="btnCloseLeaderboard" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Pestañas de Clasificación y Buscador -->
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
+        <div class="flex items-center gap-1.5">
+          <button id="btnTabRankIndividual" type="button" class="px-3 py-1.5 rounded-xl font-display font-bold text-xs bg-amber-500/20 text-amber-300 border border-amber-400 transition">
+            🧑‍🔬 Ranking Individual
+          </button>
+          <button id="btnTabRankSchools" type="button" class="px-3 py-1.5 rounded-xl font-display font-bold text-xs bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">
+            🏫 Score por Escuela
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+          <input type="text" id="inpFilterLeaderboard" placeholder="Buscar jugador, escuela o turno..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs w-full sm:w-56 focus:border-cyan-400 focus:outline-none" />
+          <span id="syncStatusBadge" class="text-[10px] sm:text-[11px] font-mono-code px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+            ● En Vivo
+          </span>
+        </div>
+      </div>
+
+      <!-- Vista 1: Ranking Individual -->
+      <div id="individualLeaderboardContainer" class="flex-1 min-h-0 overflow-auto rounded-xl border border-slate-800 bg-slate-950/80">
+        <table class="w-full text-left border-collapse text-xs min-w-[500px]">
+          <thead class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
+            <tr class="border-b border-slate-800 text-[10px] sm:text-[11px] uppercase font-display text-slate-300">
+              <th class="py-2.5 px-2.5 w-10">#</th>
+              <th class="py-2.5 px-2.5">Jugador</th>
+              <th class="py-2.5 px-2.5">Escuela / Institución</th>
+              <th class="py-2.5 px-2.5 text-center">Turno</th>
+              <th class="py-2.5 px-2.5 text-center">Nivel</th>
+              <th class="py-2.5 px-2.5 text-right">Puntaje</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTableBody" class="divide-y divide-slate-800/60 text-slate-200"></tbody>
+        </table>
+      </div>
+
+      <!-- Vista 2: Score General por Escuela -->
+      <div id="schoolLeaderboardContainer" class="hidden flex-1 min-h-0 overflow-auto rounded-xl border border-slate-800 bg-slate-950/80">
+        <table class="w-full text-left border-collapse text-xs min-w-[500px]">
+          <thead class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
+            <tr class="border-b border-slate-800 text-[10px] sm:text-[11px] uppercase font-display text-amber-300">
+              <th class="py-2.5 px-3 w-12">#</th>
+              <th class="py-2.5 px-3">Escuela / Institución</th>
+              <th class="py-2.5 px-3 text-center">Turnos Activos</th>
+              <th class="py-2.5 px-3 text-center">Operadores</th>
+              <th class="py-2.5 px-3 text-center">Máx. Nivel</th>
+              <th class="py-2.5 px-3 text-right">Puntaje Total Escuela</th>
+            </tr>
+          </thead>
+          <tbody id="schoolLeaderboardTableBody" class="divide-y divide-slate-800/60 text-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA COMPACTO -->
+  <footer id="mainFooter" class="shrink-0 w-full border-t border-slate-800/80 bg-slate-950/90 py-1.5 px-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400 gap-2">
+      <div class="flex items-center gap-2 truncate">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span class="truncate">Laboratorio Químico • 118 Elementos de la Tabla Periódica</span>
+      </div>
+      <div class="font-display font-bold tracking-wider text-cyan-300 shrink-0">
+        2026 | Luis Alonso
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       RESPALDO DE SINCRONIZACIÓN EN TIEMPO REAL (OPCIONAL SI EXISTE CONFIG)
+       ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'octet-overdrive-hex-lab';
+
+    async function initCloudLeaderboard() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) subscribeToCloudScores();
+          });
+        }
+      } catch (err) {
+        console.warn("Sincronización operando vía servicio principal:", err);
+      }
+    }
+
+    function subscribeToCloudScores() {
+      if (!currentUser || !db) return;
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+      onSnapshot(
+        colRef,
+        (snapshot) => {
+          const cloudRows = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.name) cloudRows.push({ id: docSnap.id, ...data });
+          });
+          if (window.mergeCloudLeaderboardRows) window.mergeCloudLeaderboardRows(cloudRows);
+        },
+        () => {}
+      );
+    }
+
+    window.pushScoreToCloud = async function (entry) {
+      if (!currentUser || !db) return false;
+      try {
+        const recordId = `${currentUser.uid}_${entry.name.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 16)}`;
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', recordId);
+        await setDoc(docRef, { ...entry, userId: currentUser.uid, updatedAt: Date.now() });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
+    initCloudLeaderboard();
+  </script>
+
+  <!-- =======================================================================
+       MOTOR PRINCIPAL: OCTET OVERDRIVE HEX QUANTUM LAB
+       Encapsulado en IIFE para proteger estado interno y endpoints
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /*************************************************************************
+       * 1. CATÁLOGO DE LOS 118 ELEMENTOS DE LA TABLA PERIÓDICA (Z=1 A Z=118)
+       *************************************************************************/
+      const FAMILY_STYLES = {
+        nonmetal:     { color: '#38bdf8', coreBg: '#0c4a6e', entropyRate: 0.013, mode: 'covalent' },
+        oxygen_chalc: { color: '#f43f5e', coreBg: '#881337', entropyRate: 0.018, mode: 'acceptor_covalent', chargeNeeded: 2 },
+        carbon_tet:   { color: '#10b981', coreBg: '#064e3b', entropyRate: 0.011, mode: 'covalent' },
+        pnictogen:    { color: '#a855f7', coreBg: '#581c87', entropyRate: 0.015, mode: 'covalent' },
+        halogen:      { color: '#84cc16', coreBg: '#365314', entropyRate: 0.023, mode: 'acceptor_covalent', chargeNeeded: 1, isHypergolic: true },
+        alkali:       { color: '#f59e0b', coreBg: '#78350f', entropyRate: 0.021, mode: 'donor', chargeGiven: 1, isCaustic: true },
+        alkaline:     { color: '#eab308', coreBg: '#713f12', entropyRate: 0.018, mode: 'donor', chargeGiven: 2, isCaustic: true },
+        transition2:  { color: '#fb923c', coreBg: '#7c2d12', entropyRate: 0.015, mode: 'donor', chargeGiven: 2, isMetallic: true },
+        transition3:  { color: '#f97316', coreBg: '#431407', entropyRate: 0.015, mode: 'donor', chargeGiven: 3, isMetallic: true },
+        transition4:  { color: '#38bdf8', coreBg: '#1e3a8a', entropyRate: 0.013, mode: 'covalent', isMetallic: true },
+        metalloid:    { color: '#2dd4bf', coreBg: '#115e59', entropyRate: 0.013, mode: 'covalent' },
+        lanthanide:   { color: '#e879f9', coreBg: '#701a75', entropyRate: 0.017, mode: 'donor', chargeGiven: 3, isMetallic: true },
+        actinide:     { color: '#4ade80', coreBg: '#14532d', entropyRate: 0.024, mode: 'donor', chargeGiven: 2, isRadioactive: true },
+        actinide4:    { color: '#22c55e', coreBg: '#14532d', entropyRate: 0.024, mode: 'covalent', isMetallic: true, isRadioactive: true },
+        superheavy:   { color: '#f43f5e', coreBg: '#4c0519', entropyRate: 0.026, mode: 'donor', chargeGiven: 2, isRadioactive: true },
+        noble:        { color: '#94a3b8', coreBg: '#1e293b', entropyRate: 0.012, mode: 'noble' }
+      };
+
+      // [Z, Símbolo, Nombre, Valencia, Meta, Familia, NivelDesbloqueo, RolQuímico]
+      const RAW_118_ELEMENTS = [
+        [1, 'H', 'Hidrógeno', 1, 2, 'nonmetal', 1, 'Tapón Dueto (Falta 1e⁻)'],
+        [2, 'He', 'Helio', 2, 2, 'noble', 8, 'Gas Noble Ligero (Dueto 2/2)'],
+        [3, 'Li', 'Litio', 1, 8, 'alkali', 5, 'Alcalino de Baterías (Cede 1e⁻)'],
+        [4, 'Be', 'Berilio', 2, 8, 'alkaline', 5, 'Alcalinotérreo Ligero (Cede 2e⁻)'],
+        [5, 'B', 'Boro', 5, 8, 'metalloid', 5, 'Metaloide Trivalente (Faltan 3e⁻)'],
+        [6, 'C', 'Carbono', 4, 8, 'carbon_tet', 1, 'Pivote Tetravalente (Faltan 4e⁻)'],
+        [7, 'N', 'Nitrógeno', 5, 8, 'pnictogen', 1, 'Conector Triple (Faltan 3e⁻)'],
+        [8, 'O', 'Oxígeno', 6, 8, 'oxygen_chalc', 1, 'Calcógeno Oxidante (Faltan 2e⁻)'],
+        [9, 'F', 'Flúor', 7, 8, 'halogen', 2, 'Halógeno Hipergólico (Falta 1e⁻)'],
+        [10, 'Ne', 'Neón', 8, 8, 'noble', 8, 'Gas Noble Luminescente (8/8)'],
+        [11, 'Na', 'Sodio', 1, 8, 'alkali', 2, 'Alcalino Reactivo (Cede 1e⁻)'],
+        [12, 'Mg', 'Magnesio', 2, 8, 'alkaline', 2, 'Alcalinotérreo Estructural (Cede 2e⁻)'],
+        [13, 'Al', 'Aluminio', 3, 8, 'transition3', 3, 'Metal Térreo Común (Cede 3e⁻)'],
+        [14, 'Si', 'Silicio', 4, 8, 'carbon_tet', 3, 'Base de Cuarzo y Chips (Faltan 4e⁻)'],
+        [15, 'P', 'Fósforo', 5, 8, 'pnictogen', 3, 'Formador de Fosfatos (Faltan 3e⁻)'],
+        [16, 'S', 'Azufre', 6, 8, 'oxygen_chalc', 3, 'Pirita y Ácidos (Faltan 2e⁻)'],
+        [17, 'Cl', 'Cloro', 7, 8, 'halogen', 2, 'Halógeno de Sales y Ácidos (Falta 1e⁻)'],
+        [18, 'Ar', 'Argón', 8, 8, 'noble', 8, 'Gas Noble Atmosférico (8/8)'],
+        [19, 'K', 'Potasio', 1, 8, 'alkali', 2, 'Electrolito Alcalino (Cede 1e⁻)'],
+        [20, 'Ca', 'Calcio', 2, 8, 'alkaline', 2, 'Mineral de Cal y Hueso (Cede 2e⁻)'],
+        [21, 'Sc', 'Escandio', 3, 8, 'transition3', 7, 'Transición Ligera (Cede 3e⁻)'],
+        [22, 'Ti', 'Titanio', 4, 8, 'transition4', 4, 'Metal Aeroespacial (4 enlaces)'],
+        [23, 'V', 'Vanadio', 5, 8, 'pnictogen', 4, 'Eritronio Mexicano (3 enlaces)'],
+        [24, 'Cr', 'Cromo', 2, 8, 'transition2', 4, 'Acero Inoxidable (Cede 2e⁻)'],
+        [25, 'Mn', 'Manganeso', 2, 8, 'transition2', 4, 'Óxidos y Aleaciones (Cede 2e⁻)'],
+        [26, 'Fe', 'Hierro', 2, 8, 'transition2', 3, 'Metal Más Común • Acero y Óxidos (Cede 2e⁻)'],
+        [27, 'Co', 'Cobalto', 2, 8, 'transition2', 4, 'Imanes y Superaleaciones (Cede 2e⁻)'],
+        [28, 'Ni', 'Níquel', 2, 8, 'transition2', 4, 'Monedas y Baterías (Cede 2e⁻)'],
+        [29, 'Cu', 'Cobre', 2, 8, 'transition2', 3, 'Conductor Eléctrico (Cede 2e⁻)'],
+        [30, 'Zn', 'Cinc', 2, 8, 'transition2', 3, 'Galvanizado y Latón (Cede 2e⁻)'],
+        [31, 'Ga', 'Galio', 3, 8, 'transition3', 5, 'Semiconductor LED (Cede 3e⁻)'],
+        [32, 'Ge', 'Germanio', 4, 8, 'metalloid', 5, 'Semiconductor Tetravalente (Faltan 4e⁻)'],
+        [33, 'As', 'Arsénico', 5, 8, 'pnictogen', 5, 'Metaloide Trivalente (Faltan 3e⁻)'],
+        [34, 'Se', 'Selenio', 6, 8, 'oxygen_chalc', 5, 'Calcógeno Fotoconductor (Faltan 2e⁻)'],
+        [35, 'Br', 'Bromo', 7, 8, 'halogen', 5, 'Halógeno Líquido Rojo (Falta 1e⁻)'],
+        [36, 'Kr', 'Kriptón', 6, 8, 'oxygen_chalc', 8, 'Gas Noble Reactivo con F (Faltan 2e⁻)'],
+        [37, 'Rb', 'Rubidio', 1, 8, 'alkali', 6, 'Alcalino Reloj Atómico (Cede 1e⁻)'],
+        [38, 'Sr', 'Estroncio', 2, 8, 'alkaline', 5, 'Pirotecnia Roja (Cede 2e⁻)'],
+        [39, 'Y', 'Itrio', 3, 8, 'transition3', 7, 'Superconductores y Láser (Cede 3e⁻)'],
+        [40, 'Zr', 'Circonio', 4, 8, 'transition4', 6, 'Refractario Nuclear (4 enlaces)'],
+        [41, 'Nb', 'Niobio', 5, 8, 'pnictogen', 6, 'Imanes Superconductores (3 enlaces)'],
+        [42, 'Mo', 'Molibdeno', 6, 8, 'oxygen_chalc', 6, 'Lubricante MoS₂ (2 enlaces)'],
+        [43, 'Tc', 'Tecnecio', 2, 8, 'transition2', 6, 'Medicina Nuclear (Cede 2e⁻)'],
+        [44, 'Ru', 'Rutenio', 2, 8, 'transition2', 6, 'Catalizador Noble (Cede 2e⁻)'],
+        [45, 'Rh', 'Rodio', 3, 8, 'transition3', 6, 'Catalizador Automotriz (Cede 3e⁻)'],
+        [46, 'Pd', 'Paladio', 2, 8, 'transition2', 6, 'Filtro de Hidrógeno (Cede 2e⁻)'],
+        [47, 'Ag', 'Plata', 1, 8, 'alkali', 4, 'Metal Precioso Conductor (Cede 1e⁻)'],
+        [48, 'Cd', 'Cadmio', 2, 8, 'transition2', 6, 'Pigmentos y Baterías (Cede 2e⁻)'],
+        [49, 'In', 'Indio', 3, 8, 'transition3', 6, 'Pantallas Táctiles ITO (Cede 3e⁻)'],
+        [50, 'Sn', 'Estaño', 2, 8, 'transition2', 4, 'Soldadura y Bronce (Cede 2e⁻)'],
+        [51, 'Sb', 'Antimonio', 5, 8, 'pnictogen', 6, 'Metaloide Ignífugo (Faltan 3e⁻)'],
+        [52, 'Te', 'Telurio', 6, 8, 'oxygen_chalc', 6, 'Paneles Solares CdTe (Faltan 2e⁻)'],
+        [53, 'I', 'Yodo', 7, 8, 'halogen', 5, 'Halógeno Antiséptico (Falta 1e⁻)'],
+        [54, 'Xe', 'Xenón', 6, 8, 'oxygen_chalc', 8, 'Gas Noble Hipervalente XeF₂ (Faltan 2e⁻)'],
+        [55, 'Cs', 'Cesio', 1, 8, 'alkali', 6, 'Alcalino Pirofórico (Cede 1e⁻)'],
+        [56, 'Ba', 'Bario', 2, 8, 'alkaline', 5, 'Contraste Radiológico (Cede 2e⁻)'],
+        [57, 'La', 'Lantano', 3, 8, 'lanthanide', 7, 'Óptica de Precisión (Cede 3e⁻)'],
+        [58, 'Ce', 'Cerio', 2, 8, 'transition2', 7, 'Catalizador de Tierra Rara (Cede 2e⁻)'],
+        [59, 'Pr', 'Praseodimio', 3, 8, 'lanthanide', 7, 'Aleación Magnética (Cede 3e⁻)'],
+        [60, 'Nd', 'Neodimio', 3, 8, 'lanthanide', 7, 'Superimanes NdFeB (Cede 3e⁻)'],
+        [61, 'Pm', 'Prometio', 3, 8, 'lanthanide', 7, 'Batería Luminosa (Cede 3e⁻)'],
+        [62, 'Sm', 'Samario', 2, 8, 'transition2', 7, 'Imán de Samario-Cobalto (Cede 2e⁻)'],
+        [63, 'Eu', 'Europio', 2, 8, 'transition2', 7, 'Fósforo Luminiscente Rojo (Cede 2e⁻)'],
+        [64, 'Gd', 'Gadolinio', 3, 8, 'lanthanide', 7, 'Resonancia Magnética (Cede 3e⁻)'],
+        [65, 'Tb', 'Terbio', 3, 8, 'lanthanide', 7, 'Fósforo Verde (Cede 3e⁻)'],
+        [66, 'Dy', 'Disprosio', 3, 8, 'lanthanide', 7, 'Turbinas Eólicas (Cede 3e⁻)'],
+        [67, 'Ho', 'Holmio', 3, 8, 'lanthanide', 7, 'Concentrador de Flujo Magnético (Cede 3e⁻)'],
+        [68, 'Er', 'Erbio', 3, 8, 'lanthanide', 7, 'Amplificador de Fibra Óptica (Cede 3e⁻)'],
+        [69, 'Tm', 'Tulio', 3, 8, 'lanthanide', 7, 'Láser Quirúrgico (Cede 3e⁻)'],
+        [70, 'Yb', 'Iterbio', 2, 8, 'transition2', 7, 'Reloj Óptico Cuántico (Cede 2e⁻)'],
+        [71, 'Lu', 'Lutecio', 3, 8, 'lanthanide', 7, 'Detector de Tomografía PET (Cede 3e⁻)'],
+        [72, 'Hf', 'Hafnio', 4, 8, 'transition4', 6, 'Microprocesadores y Control Nuclear (4e⁻)'],
+        [73, 'Ta', 'Tántalo', 5, 8, 'pnictogen', 6, 'Capacitores Electrónicos (3 enlaces)'],
+        [74, 'W', 'Wolframio (Tungsteno)', 4, 8, 'carbon_tet', 6, 'Mayor Punto de Fusión (4 enlaces)'],
+        [75, 'Re', 'Renio', 2, 8, 'transition2', 6, 'Turbinas de Propulsión (Cede 2e⁻)'],
+        [76, 'Os', 'Osmio', 4, 8, 'transition4', 6, 'El Metal Más Denso (4 enlaces)'],
+        [77, 'Ir', 'Iridio', 3, 8, 'transition3', 6, 'Anticorrosivo Extremo (Cede 3e⁻)'],
+        [78, 'Pt', 'Platino', 2, 8, 'transition2', 6, 'Catalizador Joyero (Cede 2e⁻)'],
+        [79, 'Au', 'Oro', 1, 8, 'alkali', 6, 'Metal Noble Inalterable (Cede 1e⁻)'],
+        [80, 'Hg', 'Mercurio', 2, 8, 'transition2', 6, 'Metal Líquido • Cinabrio HgS (Cede 2e⁻)'],
+        [81, 'Tl', 'Talio', 1, 8, 'alkali', 6, 'Detector Infrarrojo (Cede 1e⁻)'],
+        [82, 'Pb', 'Plomo', 2, 8, 'transition2', 4, 'Blindaje Radiológico • Galena PbS (Cede 2e⁻)'],
+        [83, 'Bi', 'Bismuto', 5, 8, 'pnictogen', 6, 'Cristal Iridiscente Diamagnético (3 enlaces)'],
+        [84, 'Po', 'Polonio', 6, 8, 'oxygen_chalc', 8, 'Descubierto por Marie Curie (Faltan 2e⁻)'],
+        [85, 'At', 'Astato', 7, 8, 'halogen', 8, 'Halógeno Radiactivo Raro (Falta 1e⁻)'],
+        [86, 'Rn', 'Radón', 8, 8, 'noble', 8, 'Gas Noble Radiactivo (8/8)'],
+        [87, 'Fr', 'Francio', 1, 8, 'alkali', 8, 'Alcalino de Máxima Reactividad (Cede 1e⁻)'],
+        [88, 'Ra', 'Radio', 2, 8, 'alkaline', 8, 'Luminiscencia Radiactiva (Cede 2e⁻)'],
+        [89, 'Ac', 'Actinio', 2, 8, 'actinide', 9, 'Cabeza de Serie Actínida (Cede 2e⁻)'],
+        [90, 'Th', 'Torio', 4, 8, 'actinide4', 9, 'Reactor de Sales Fundidas ThO₂ (4 enlaces)'],
+        [91, 'Pa', 'Protactinio', 2, 8, 'actinide', 9, 'Actínido Denso (Cede 2e⁻)'],
+        [92, 'U', 'Uranio', 4, 8, 'actinide4', 9, 'Combustible Nuclear UO₂ (4 enlaces)'],
+        [93, 'Np', 'Neptunio', 2, 8, 'actinide', 9, 'Primer Transuránico (Cede 2e⁻)'],
+        [94, 'Pu', 'Plutonio', 4, 8, 'actinide4', 9, 'Batería Espacial RTG PuO₂ (4 enlaces)'],
+        [95, 'Am', 'Americio', 2, 8, 'actinide', 9, 'Ionizador de Detectores (Cede 2e⁻)'],
+        [96, 'Cm', 'Curio', 2, 8, 'actinide', 9, 'Espectrómetro de Rovers Marcianos (Cede 2e⁻)'],
+        [97, 'Bk', 'Berkelio', 2, 8, 'actinide', 9, 'Síntesis de Superpesados (Cede 2e⁻)'],
+        [98, 'Cf', 'Californio', 2, 8, 'actinide', 9, 'Emisor Intenso de Neutrones (Cede 2e⁻)'],
+        [99, 'Es', 'Einstenio', 2, 8, 'actinide', 9, 'Homenaje a Albert Einstein (Cede 2e⁻)'],
+        [100, 'Fm', 'Fermio', 2, 8, 'actinide', 9, 'Homenaje a Enrico Fermi (Cede 2e⁻)'],
+        [101, 'Md', 'Mendelevio', 2, 8, 'actinide', 9, 'Homenaje a Dmitri Mendeléyev (Cede 2e⁻)'],
+        [102, 'No', 'Nobelio', 2, 8, 'actinide', 9, 'Actínido de Valencia Divalente (Cede 2e⁻)'],
+        [103, 'Lr', 'Lawrencio', 2, 8, 'actinide', 9, 'Cierre del Bloque f (Cede 2e⁻)'],
+        [104, 'Rf', 'Rutherfordio', 2, 8, 'superheavy', 10, 'Transactínido Grupo 4 (Cede 2e⁻)'],
+        [105, 'Db', 'Dubnio', 2, 8, 'superheavy', 10, 'Transactínido Sintético (Cede 2e⁻)'],
+        [106, 'Sg', 'Seaborgio', 2, 8, 'superheavy', 10, 'Homenaje a Glenn T. Seaborg (Cede 2e⁻)'],
+        [107, 'Bh', 'Bohrio', 2, 8, 'superheavy', 10, 'Homenaje a Niels Bohr (Cede 2e⁻)'],
+        [108, 'Hs', 'Hassio', 2, 8, 'superheavy', 10, 'Metal Superpesado Volátil (Cede 2e⁻)'],
+        [109, 'Mt', 'Meitnerio', 2, 8, 'superheavy', 10, 'Homenaje a Lise Meitner (Cede 2e⁻)'],
+        [110, 'Ds', 'Darmstadtio', 2, 8, 'superheavy', 10, 'Homólogo del Platino (Cede 2e⁻)'],
+        [111, 'Rg', 'Roentgenio', 1, 8, 'alkali', 10, 'Homólogo del Oro (Cede 1e⁻)'],
+        [112, 'Cn', 'Copernicio', 2, 8, 'superheavy', 10, 'Metal Volátil Relativista (Cede 2e⁻)'],
+        [113, 'Nh', 'Nihonio', 1, 8, 'alkali', 10, 'Primer Sintético Asiático (Cede 1e⁻)'],
+        [114, 'Fl', 'Flerovio', 2, 8, 'superheavy', 10, 'Isla de Estabilidad Nuclear (Cede 2e⁻)'],
+        [115, 'Mc', 'Moscovio', 1, 8, 'alkali', 10, 'Superpesado Grupo 15 (Cede 1e⁻)'],
+        [116, 'Lv', 'Livermorio', 6, 8, 'oxygen_chalc', 10, 'Calcógeno Superpesado (Faltan 2e⁻)'],
+        [117, 'Ts', 'Teneso', 7, 8, 'halogen', 10, 'Halógeno Superpesado (Falta 1e⁻)'],
+        [118, 'Og', 'Oganesón', 6, 8, 'oxygen_chalc', 10, 'Elemento 118 Relativista Reactivo (Faltan 2e⁻)']
+      ];
+
+      const ELEMENTS = {};
+      RAW_118_ELEMENTS.forEach(([z, symbol, name, valence, target, famKey, levelTier, role]) => {
+        const fam = FAMILY_STYLES[famKey] || FAMILY_STYLES.nonmetal;
+        ELEMENTS[symbol] = {
+          atomicNumber: z,
+          symbol,
+          name,
+          valence,
+          target,
+          family: famKey,
+          levelTier,
+          color: fam.color,
+          coreBg: fam.coreBg,
+          entropyRate: fam.entropyRate,
+          isNoble: fam.mode === 'noble',
+          isIonicDonor: fam.mode === 'donor',
+          ionicChargeGiven: fam.chargeGiven || 0,
+          isIonicAcceptor: fam.mode === 'acceptor_covalent',
+          ionicChargeNeeded: fam.chargeNeeded || 0,
+          isHypergolic: Boolean(fam.isHypergolic || symbol === 'F'),
+          isCaustic: Boolean(fam.isCaustic),
+          isMetallic: Boolean(fam.isMetallic || fam.mode === 'donor'),
+          isRadioactive: Boolean(fam.isRadioactive || z >= 84),
+          role
+        };
+      });
+
+      /*************************************************************************
+       * 2. RECETARIO MOLECULAR VERIFICADO (32 COMPUESTOS 100% SINTETIZABLES)
+       *************************************************************************/
+      const MOLECULAR_RECIPES = {
+        H2:    { formulaDisplay: 'H₂',   name: 'Hidrógeno Molecular',       structure: 'H — H',          effectDesc: '+100 pts • Purga entropía de átomos adyacentes.', points: 100 },
+        O2:    { formulaDisplay: 'O₂',   name: 'Oxígeno Diatómico',         structure: 'O = O',          effectDesc: '+250 pts • Restaura +10% de estabilidad.', points: 250 },
+        H2O:   { formulaDisplay: 'H₂O',  name: 'Agua (Solvente Universal)', structure: 'H — O — H',      effectDesc: '+350 pts • Neutraliza entropía y disuelve gases inertes vecinos.', points: 350 },
+        H2O2:  { formulaDisplay: 'H₂O₂', name: 'Peróxido de Hidrógeno',     structure: 'H — O — O — H',  effectDesc: '+450 pts • Purga radicales y restaura +12% estabilidad.', points: 450 },
+        CO2:   { formulaDisplay: 'CO₂',  name: 'Dióxido de Carbono',        structure: 'O = C = O',      effectDesc: '+500 pts • Congela la entropía de todo el tablero por 8s.', points: 500 },
+        CH4:   { formulaDisplay: 'CH₄',  name: 'Metano',                    structure: 'C + 4 H',        effectDesc: '+600 pts • Combustión limpia: +10% estabilidad.', points: 600 },
+        C2H4:  { formulaDisplay: 'C₂H₄', name: 'Etileno (Alqueno)',         structure: 'H₂C = CH₂',      effectDesc: '+750 pts • Polimerización rápida de alta energía.', points: 750 },
+        C2H2:  { formulaDisplay: 'C₂H₂', name: 'Acetileno (Alquino)',       structure: 'H — C ≡ C — H',  effectDesc: '+800 pts • Soplete cuántico de máxima precisión.', points: 800 },
+        N2:    { formulaDisplay: 'N₂',   name: 'Nitrógeno Molecular',       structure: 'N ≡ N',          effectDesc: '+550 pts • Criogenia: ralentiza la gravedad por 8s.', points: 550 },
+        NH3:   { formulaDisplay: 'NH₃',  name: 'Amoníaco',                  structure: 'N + 3 H',        effectDesc: '+550 pts • Neutraliza ácidos y reinicia entropía a 0%.', points: 550 },
+        CHN:   { formulaDisplay: 'HCN',  name: 'Cianuro de Hidrógeno',      structure: 'H — C ≡ N',      effectDesc: '+650 pts • Enlace mixto simple + triple.', points: 650 },
+        FH:    { formulaDisplay: 'HF',   name: 'Fluoruro de Hidrógeno',     structure: 'H — F',          effectDesc: '+350 pts • Contención segura del Flúor hipergólico.', points: 350 },
+        ClH:   { formulaDisplay: 'HCl',  name: 'Cloruro de Hidrógeno',      structure: 'H — Cl',         effectDesc: '+320 pts • Disuelve bloques inertes adyacentes.', points: 320 },
+        Cl2:   { formulaDisplay: 'Cl₂',  name: 'Cloro Molecular',           structure: 'Cl — Cl',        effectDesc: '+280 pts • Purga radicales libres cercanos.', points: 280 },
+        ClNa:  { formulaDisplay: 'NaCl', name: 'Cloruro de Sodio (Sal)',    structure: 'Na⁺ — Cl⁻',      effectDesc: '+420 pts • Cristalización halita (+6% estabilidad).', points: 420 },
+        ClK:   { formulaDisplay: 'KCl',  name: 'Cloruro de Potasio',        structure: 'K⁺ — Cl⁻',       effectDesc: '+420 pts • Cristalización electrolítica (+6% estabilidad).', points: 420 },
+        MgO:   { formulaDisplay: 'MgO',  name: 'Óxido de Magnesio',         structure: 'Mg²⁺ = O²⁻',     effectDesc: '+550 pts • Cerámica refractaria: blindaje térmico.', points: 550 },
+        CaO:   { formulaDisplay: 'CaO',  name: 'Óxido de Calcio (Cal)',     structure: 'Ca²⁺ = O²⁻',     effectDesc: '+550 pts • Neutraliza la acidez y entropía total.', points: 550 },
+        FeO:   { formulaDisplay: 'FeO',  name: 'Óxido Ferroso (Wüstita)',   structure: 'Fe²⁺ = O²⁻',     effectDesc: '+620 pts • Mineral de Hierro magnético (+10% estabilidad).', points: 620 },
+        FeS:   { formulaDisplay: 'FeS',  name: 'Sulfuro de Hierro',         structure: 'Fe²⁺ = S²⁻',     effectDesc: '+640 pts • Estabiliza Hierro y Azufre evitando ácido.', points: 640 },
+        Cl2Fe: { formulaDisplay: 'FeCl₂',name: 'Cloruro de Hierro (II)',    structure: 'Cl — Fe — Cl',   effectDesc: '+680 pts • Coagulante férrico: purga entropía vecina.', points: 680 },
+        CFe2:  { formulaDisplay: 'Fe₂C', name: 'Carburo de Hierro (Acero)', structure: 'Fe = C = Fe',    effectDesc: '+780 pts • Aleación de Acero: blinda estabilidad al 100%.', points: 780 },
+        CuO:   { formulaDisplay: 'CuO',  name: 'Óxido Cúprico',             structure: 'Cu²⁺ = O²⁻',     effectDesc: '+580 pts • Semiconductor mineral de cobre.', points: 580 },
+        OZn:   { formulaDisplay: 'ZnO',  name: 'Óxido de Cinc',             structure: 'Zn²⁺ = O²⁻',     effectDesc: '+580 pts • Escudo anticorrosivo.', points: 580 },
+        O2Si:  { formulaDisplay: 'SiO₂', name: 'Dióxido de Silicio (Cuarzo)',structure: 'O = Si = O',    effectDesc: '+720 pts • Cristal piezoeléctrico de alta energía.', points: 720 },
+        H2S:   { formulaDisplay: 'H₂S',  name: 'Sulfuro de Hidrógeno',      structure: 'H — S — H',      effectDesc: '+440 pts • Síntesis calcógena rápida.', points: 440 },
+        CS2:   { formulaDisplay: 'CS₂',  name: 'Disulfuro de Carbono',      structure: 'S = C = S',      effectDesc: '+640 pts • Solvente no polar: congela entropía 6s.', points: 640 },
+        O2Ti:  { formulaDisplay: 'TiO₂', name: 'Dióxido de Titanio',        structure: 'O = Ti = O',     effectDesc: '+780 pts • Fotocatalizador: purga entropía del tablero.', points: 780 },
+        AgCl:  { formulaDisplay: 'AgCl', name: 'Cloruro de Plata',          structure: 'Ag⁺ — Cl⁻',      effectDesc: '+650 pts • Cristal fotosensible de alta pureza.', points: 650 },
+        F2Xe:  { formulaDisplay: 'XeF₂', name: 'Difluoruro de Xenón',       structure: 'F — Xe — F',     effectDesc: '+950 pts • Síntesis de gas noble hipervalente.', points: 950 },
+        O2U:   { formulaDisplay: 'UO₂',  name: 'Dióxido de Uranio',         structure: 'O = U = O',      effectDesc: '+1200 pts • Combustible nuclear estable: +20% estabilidad.', points: 1200 },
+        C6H6:  { formulaDisplay: 'C₆H₆', name: 'Anillo de Benceno',         structure: 'Ciclo 6 C + 6 H',effectDesc: '+2500 pts • ¡RESONANCIA AROMÁTICA! Purga todo el reactor.', points: 2500 }
+      };
+
+      /*************************************************************************
+       * 3. NIVEL 0 (TUTORIAL) + 10 NIVELES PROGRESIVOS (118 ELEMENTOS)
+       *************************************************************************/
+      const PHASES = [
+        {
+          id: 'level_0', levelNumber: 0, badge: 'NIVEL 0 • LAB',
+          shortLabel: 'Nivel 0: Tutorial y Práctica',
+          title: 'Dominio de Enlaces: Simple (—), Doble (=), Triple (≡) e Iónico',
+          isTutorial: true, pool: ['H', 'O', 'C', 'N', 'Na', 'Cl', 'Fe'], targetProgress: 5, seed: 10101
+        },
+        {
+          id: 'level_1', levelNumber: 1, badge: 'NIVEL 1',
+          shortLabel: 'Nivel 1: Biósfera (H, C, N, O)',
+          title: 'Mezclas Vitales Comunes (H₂O, CO₂, CH₄, NH₃, O₂)',
+          isTutorial: false, pool: ['H', 'H', 'H', 'O', 'O', 'C', 'N'], targetProgress: 10, seed: 20261
+        },
+        {
+          id: 'level_2', levelNumber: 2, badge: 'NIVEL 2',
+          shortLabel: 'Nivel 2: Sales y Halógenos',
+          title: 'Sales Marinas y Electrolitos (Na, K, Mg, Ca + Cl, F, O, H)',
+          isTutorial: false, pool: ['H', 'H', 'O', 'O', 'Cl', 'Cl', 'F', 'Na', 'K', 'Mg', 'Ca'], targetProgress: 12, seed: 30303
+        },
+        {
+          id: 'level_3', levelNumber: 3, badge: 'NIVEL 3',
+          shortLabel: 'Nivel 3: Hierro (Fe) y Corteza',
+          title: 'Metalurgia del Hierro y Corteza (Fe, Cu, Zn, Al, Si, S, P)',
+          isTutorial: false, pool: ['Fe', 'Fe', 'O', 'O', 'S', 'Cl', 'C', 'Si', 'Cu', 'Zn', 'Al', 'P', 'H'], targetProgress: 14, seed: 40404
+        },
+        {
+          id: 'level_4', levelNumber: 4, badge: 'NIVEL 4',
+          shortLabel: 'Nivel 4: Metales Industriales',
+          title: 'Aleaciones y Transición (Fe, Ti, V, Cr, Mn, Co, Ni, Ag, Sn, Pb)',
+          isTutorial: false, pool: ['Fe', 'Ti', 'V', 'Cr', 'Mn', 'Co', 'Ni', 'Ag', 'Sn', 'Pb', 'O', 'O', 'S', 'Cl', 'C'], targetProgress: 15, seed: 50505
+        },
+        {
+          id: 'level_5', levelNumber: 5, badge: 'NIVEL 5',
+          shortLabel: 'Nivel 5: Semiconductores',
+          title: 'Semiconductores y Halógenos (Li, Be, B, Ga, Ge, As, Se, Br, I, Sr, Ba)',
+          isTutorial: false, pool: ['Li', 'Be', 'B', 'Ga', 'Ge', 'As', 'Se', 'Br', 'I', 'Sr', 'Ba', 'O', 'H', 'Cl', 'Fe'], targetProgress: 16, seed: 60606
+        },
+        {
+          id: 'level_6', levelNumber: 6, badge: 'NIVEL 6',
+          shortLabel: 'Nivel 6: Metales Preciosos',
+          title: 'Catalizadores y Metales Nobles (Au, Pt, W, Hg, Pd, Rh, Ir, Os, Mo, Zr)',
+          isTutorial: false, pool: ['Au', 'Pt', 'W', 'Hg', 'Pd', 'Rh', 'Ir', 'Os', 'Mo', 'Zr', 'Cs', 'Rb', 'Fe', 'O', 'S', 'Cl', 'F'], targetProgress: 18, seed: 70707
+        },
+        {
+          id: 'level_7', levelNumber: 7, badge: 'NIVEL 7',
+          shortLabel: 'Nivel 7: Tierras Raras (Lantánidos)',
+          title: 'Imanes Cuánticos y Lantánidos (Nd, Ce, La, Eu, Gd, Sm, Y, Sc + Fe, O)',
+          isTutorial: false, pool: ['Nd', 'Ce', 'La', 'Pr', 'Pm', 'Sm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb', 'Lu', 'Fe', 'O', 'Cl', 'F'], targetProgress: 18, seed: 80808
+        },
+        {
+          id: 'level_8', levelNumber: 8, badge: 'NIVEL 8',
+          shortLabel: 'Nivel 8: Hipergólicos y Gases Nobles',
+          title: 'Flúor Hipergólico y Compuestos de Xenón (F, Xe, Kr, Rn, Ra, Fr, Po, At)',
+          isTutorial: false, pool: ['F', 'F', 'Xe', 'Kr', 'Rn', 'He', 'Ne', 'Ar', 'Ra', 'Fr', 'Po', 'At', 'O', 'Cl', 'Fe'], targetProgress: 20, seed: 90909
+        },
+        {
+          id: 'level_9', levelNumber: 9, badge: 'NIVEL 9',
+          shortLabel: 'Nivel 9: Serie Actínida Nuclear',
+          title: 'Reactores Nucleares y Actínidos (U, Pu, Th, Ac, Np, Am, Cm, Cf, Md)',
+          isTutorial: false, pool: ['U', 'Pu', 'Th', 'Ac', 'Pa', 'Np', 'Am', 'Cm', 'Bk', 'Cf', 'Es', 'Fm', 'Md', 'No', 'Lr', 'O', 'O', 'F', 'F', 'Cl'], targetProgress: 22, seed: 95959
+        },
+        {
+          id: 'level_10', levelNumber: 10, badge: 'NIVEL 10 • 118',
+          shortLabel: 'Nivel 10: Tabla Periódica Completa',
+          title: 'Síntesis Transactínida (Rf–Og) y Dominio Total de los 118 Elementos',
+          isTutorial: false, pool: Object.keys(ELEMENTS), targetProgress: 30, seed: 99999
+        }
+      ];
+
+      /*************************************************************************
+       * 4. LECCIONES DEL NIVEL 0 (EXPLICACIÓN QUÍMICA)
+       *************************************************************************/
+      const TUTORIAL_LESSONS = {
+        1: {
+          short: '1. Simple —',
+          icon: '🔗',
+          title: 'LECCIÓN 1/5: ENLACE SIMPLE (—) • 1 PAR COMPARTIDO',
+          desc: 'Arrastra 1 vez por cada unión: H — O — H (Agua) o H — Cl. Puedes repetir cuantas veces necesites.',
+          why: '¿Por qué es SIMPLE? H tiene 1/2 (falta 1e⁻) y Cl tiene 7/8 (falta 1e⁻). Con 1 sola línea (—) comparten 1 par y completan su capa. O (6/8) toma 1e⁻ de cada H para llegar a 8/8.',
+          guides: [
+            { path: [[2, 4], [3, 4], [4, 4]], badge: '1x — (H₂O)', color: '#38bdf8' },
+            { path: [[2, 2], [3, 2]], badge: '1x — (HCl)', color: '#38bdf8' }
+          ]
+        },
+        2: {
+          short: '2. Doble =',
+          icon: '⚡',
+          title: 'LECCIÓN 2/5: ENLACE DOBLE (=) • IDA Y VUELTA SIN SOLTAR',
+          desc: 'Arrastra entre dos átomos y SIN SOLTAR regresa al primero (O ⇄ O). Prueba O = O y O = C = O.',
+          why: '¿Por qué es DOBLE? Cada Oxígeno tiene 6/8 (le faltan 2e⁻). 1 pasada lo deja en 7/8 (incompleto). Al regresar (2 pasadas), comparten 2 pares (=) y ambos logran 6+2 = 8/8.',
+          guides: [
+            { path: [[2, 2], [3, 2], [2, 2]], badge: '2x = (O₂)', color: '#34d399' },
+            { path: [[2, 4], [3, 4], [2, 4], [3, 4], [4, 4], [3, 4]], badge: 'O = C = O', color: '#34d399' }
+          ]
+        },
+        3: {
+          short: '3. Triple ≡',
+          icon: '🔥',
+          title: 'LECCIÓN 3/5: ENLACE TRIPLE (≡) • 3 PASADAS CONTINUAS',
+          desc: 'Cruza 3 veces entre los Nitrógenos (N → N → N → N) sin soltar para N ≡ N. Luego intenta H — C ≡ N.',
+          why: '¿Por qué es TRIPLE? El Nitrógeno tiene 5/8: le faltan 3 electrones. 1 pasada = 6/8, 2 pasadas = 7/8 y en la 3ª pasada comparten 3 pares (≡) completando 5+3 = 8/8.',
+          guides: [
+            { path: [[2, 2], [3, 2], [2, 2], [3, 2]], badge: '3x ≡ (N₂)', color: '#f472b6' },
+            { path: [[2, 4], [3, 4], [4, 4], [3, 4], [4, 4]], badge: 'H — C ≡ N', color: '#f472b6' }
+          ]
+        },
+        4: {
+          short: '4. Iónico/Fe',
+          icon: '🧲',
+          title: 'LECCIÓN 4/5: ENLACE IÓNICO Y METÁLICO (Na⁺, Fe²⁺)',
+          desc: 'Arrastra Na — Cl (1x) o Fe = O (2x), o presiona ⚡ Pulso [ESPACIO] para cristalizarlos a distancia.',
+          why: '¿Por qué es IÓNICO? Los metales (Na cede 1e⁻, Fe cede 2e⁻) transfieren sus electrones sobrantes a no-metales (Cl 7/8, O 6/8) para que ambos queden estables en 8/8.',
+          guides: [
+            { path: [[1, 4], [2, 4]], badge: 'Na⁺ → Cl⁻', color: '#f59e0b' },
+            { path: [[4, 4], [5, 4], [4, 4]], badge: 'Fe²⁺ = O²⁻', color: '#fb923c' }
+          ]
+        },
+        5: {
+          short: '5. Libre ∞',
+          icon: '🧪',
+          title: 'LECCIÓN 5/5: LABORATORIO LIBRE (SIN TIEMPO)',
+          desc: 'Practica mezclas libres (H₂O, CO₂, N₂, CH₄, FeO, NaCl). Usa ↻ Reponer o pulsa "Nivel 1 ▶" al sentirte listo.',
+          why: 'Regla de Oro: cuenta cuántos e⁻ faltan para 8 (o 2 en H). Falta 1 → Simple (—) • Faltan 2 → Doble (=) o dos simples • Faltan 3 → Triple (≡) o tres simples.',
+          guides: []
+        }
+      };
+
+      /*************************************************************************
+       * 5. SINTETIZADOR DE AUDIO CUÁNTICO (WEB AUDIO API)
+       *************************************************************************/
+      class QuantumAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.11, slideFreq = null) {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideFreq) osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+          } catch (e) {}
+        }
+        playBondStep(order, effectiveElectrons, targetElectrons) {
+          const ratio = Math.min(1, effectiveElectrons / Math.max(2, targetElectrons));
+          const base = 270 + order * 115 + ratio * 170;
+          this.playTone(base, 'triangle', 0.11, 0.13, base * 1.14);
+        }
+        playSynthesisSuccess(isBig = false) {
+          const notes = isBig ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [440, 554.37, 659.25, 880];
+          notes.forEach((f, idx) => {
+            setTimeout(() => this.playTone(f, 'sine', 0.21, 0.13, f * 1.02), idx * 48);
+          });
+        }
+        playLevelUpFanfare() {
+          const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.51];
+          notes.forEach((f, idx) => {
+            setTimeout(() => this.playTone(f, 'triangle', 0.24, 0.15, f * 1.03), idx * 60);
+          });
+        }
+        playInvalidRebound() { this.playTone(185, 'sawtooth', 0.2, 0.11, 108); }
+        playCheckpointPlace() {
+          this.playTone(587.33, 'sine', 0.11, 0.14, 880);
+          setTimeout(() => this.playTone(1174.66, 'triangle', 0.18, 0.14), 68);
+        }
+        playCheckpointDelete() { this.playTone(440, 'triangle', 0.14, 0.11, 261.63); }
+        playIonicPulse() { this.playTone(155, 'sine', 0.3, 0.16, 620); }
+      }
+
+      const sfx = new QuantumAudio();
+
+      /*************************************************************************
+       * 6. GENERADOR DETERMINISTA (PRNG) Y ESTADO DEL SIMULADOR
+       *************************************************************************/
+      class SeededPRNG {
+        constructor(seed = 12345) { this.state = seed >>> 0; }
+        nextFloat() {
+          let t = (this.state += 0x6D2B79F5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+        pick(arr) { return arr[Math.floor(this.nextFloat() * arr.length)]; }
+        cloneState() { return this.state; }
+        restoreState(s) { this.state = s >>> 0; }
+      }
+
+      const COLS = 7;
+      const ROWS = 7;
+
+      // Conexión interna encapsulada (oculta a la interfaz pública)
+      const _SYNC_CONFIG = Object.freeze({
+        sheetId: '1hN8a0QYYfMPB0plhzhFvr534Ju1eIIYekSOpJKH0ws4',
+        scriptUrl: 'https://script.google.com/macros/s/AKfycbwkmf1LJ6TTOVvQVtQYc96oWLaNj33_bMizZW-y-40tCMtq9zPsoT8xKNs-Z4oipN0H/exec'
+      });
+
+      // Referencias de DOM cacheadas
+      const canvas = document.getElementById('hexCanvas');
+      const canvasStage = document.getElementById('canvasStage');
+      const ctx = canvas.getContext('2d');
+
+      // Estado del tablero y simulación
+      let currentPhaseIndex = 0;
+      let tutorialSubStep = 1;
+      let tutorialLessonCompleted = new Set();
+      let tutorialLessonCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      let tutorialLastFeedback = '';
+      let tutorialRespawnTimer = null;
+
+      let grid = [];
+      let nextAtomId = 1;
+      let isGamePaused = false;
+      let fallingPiece = null;
+      let nextQueue = [];
+      let prng = new SeededPRNG(10101);
+
+      let isDragging = false;
+      let activeTraceNodes = [];
+      let currentPointerAtom = null;
+      let pointerScreenPos = { x: 0, y: 0 };
+
+      // Modo Práctica con Anclajes Cuánticos
+      let practiceMode = false;
+      let autoCheckpoint = true;
+      let checkpoints = [];
+      let attemptNumber = 1;
+      let attemptBannerTimer = 0;
+
+      // Notificaciones y métricas
+      let levelUpBannerTimer = 0;
+      let levelUpBannerText = '';
+      let score = 0;
+      let totalMoleculesSynthesized = 0;
+      let stability = 100;
+      let phaseClearedCount = 0;
+      let entropyFrozenTimer = 0;
+      let slowGravityTimer = 0;
+      let discoveredRecipes = new Set();
+
+      // Perfil del jugador y tabla de clasificación
+      let playerProfile = {
+        name: 'Operador Cuántico',
+        group: '1°A',
+        school: 'Academia Científica',
+        shift: 'Matutino',
+        isRegistered: false
+      };
+
+      try {
+        localStorage.removeItem('octet_custom_script_url');
+        const savedProfile = localStorage.getItem('octet_player_profile');
+        if (savedProfile) {
+          const parsed = JSON.parse(savedProfile);
+          if (parsed && parsed.name && parsed.name.toLowerCase() !== 'operador') {
+            playerProfile = { ...playerProfile, ...parsed };
+          }
+        }
+      } catch (e) {}
+
+      let leaderboardEntries = [
+        { id: 'sci_1', name: 'Gilbert N. Lewis',      group: '1916', school: 'UC Berkeley / MIT',                 shift: 'Matutino',   level: 10, score: 28400 },
+        { id: 'sci_2', name: 'Linus Pauling',         group: '1954', school: 'Caltech',                           shift: 'Matutino',   level: 9,  score: 25900 },
+        { id: 'sci_3', name: 'Dmitri Mendeléyev',     group: '1869', school: 'Univ. San Petersburgo',             shift: 'Vespertino', level: 9,  score: 23600 },
+        { id: 'sci_4', name: 'Marie Skłodowska-Curie',group: '1911', school: 'Sorbona de París',                  shift: 'Nocturno',   level: 8,  score: 21200 },
+        { id: 'sci_5', name: 'Andrés Manuel del Río', group: '1801', school: 'Real Seminario de Minería (UNAM)',  shift: 'Matutino',   level: 8,  score: 19500 },
+        { id: 'sci_6', name: 'Mario J. Molina',       group: '1995', school: 'UNAM / Fac. Química',               shift: 'Matutino',   level: 7,  score: 18100 },
+        { id: 'sci_7', name: 'Niels Bohr',            group: '1922', school: 'Instituto Niels Bohr',              shift: 'Vespertino', level: 7,  score: 16400 },
+        { id: 'sci_8', name: 'Irving Langmuir',       group: '1919', school: 'Columbia University',               shift: 'Mixto',      level: 6,  score: 14800 }
+      ];
+
+      let particles = [];
+      let floatingTexts = [];
+      let activeLaserBeams = [];
+
+      // Geometría responsiva del tablero hexagonal
+      let canvasCssWidth = 320;
+      let canvasCssHeight = 320;
+      let hexRadius = 28;
+      let gridOriginX = 50;
+      let gridOriginY = 50;
+      let lastFrameTime = performance.now();
+      let fallAccumulator = 0;
+
+      /*************************************************************************
+       * 7. GEOMETRÍA HEXAGONAL ADAPTATIVA (VERTICAL Y HORIZONTAL)
+       *************************************************************************/
+      function updateCanvasGeometry() {
+        const rect = canvasStage.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+
+        canvasCssWidth = Math.floor(rect.width);
+        canvasCssHeight = Math.floor(rect.height);
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.max(240, Math.floor(canvasCssWidth * dpr));
+        canvas.height = Math.max(240, Math.floor(canvasCssHeight * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const padX = 12;
+        const padY = 12;
+        const availW = Math.max(180, canvasCssWidth - padX * 2);
+        const availH = Math.max(180, canvasCssHeight - padY * 2);
+
+        // Ancho total de malla 7x7 flat-top: (COLS - 1)*1.5*r + 2*r = 11*r
+        // Alto total de malla 7x7 flat-top: (ROWS + 0.5)*sqrt(3)*r ≈ 12.99*r
+        const maxRadiusW = availW / ((COLS - 1) * 1.5 + 2.1);
+        const maxRadiusH = availH / ((ROWS + 0.55) * Math.sqrt(3));
+        hexRadius = Math.max(13, Math.min(maxRadiusW, maxRadiusH));
+
+        const totalGridW = (COLS - 1) * 1.5 * hexRadius + 2 * hexRadius;
+        const totalGridH = (ROWS + 0.5) * Math.sqrt(3) * hexRadius;
+
+        gridOriginX = (canvasCssWidth - totalGridW) / 2 + hexRadius;
+        gridOriginY = (canvasCssHeight - totalGridH) / 2 + (Math.sqrt(3) * hexRadius) / 2;
+      }
+
+      function getHexCenter(col, row) {
+        const x = gridOriginX + col * (1.5 * hexRadius);
+        const yOffset = (col % 2 === 1) ? (Math.sqrt(3) * hexRadius) / 2 : 0;
+        const y = gridOriginY + row * (Math.sqrt(3) * hexRadius) + yOffset;
+        return { x, y };
+      }
+
+      function pixelToHex(px, py) {
+        let best = null;
+        let minDist = hexRadius * 0.94;
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            const center = getHexCenter(c, r);
+            const dist = Math.hypot(px - center.x, py - center.y);
+            if (dist < minDist) {
+              minDist = dist;
+              best = { col: c, row: r };
+            }
+          }
+        }
+        return best;
+      }
+
+      function areHexNeighbors(c1, r1, c2, r2) {
+        if (c1 === c2 && r1 === r2) return false;
+        const dc = c2 - c1;
+        const dr = r2 - r1;
+        if (dc === 0 && Math.abs(dr) === 1) return true;
+        if (Math.abs(dc) === 1) {
+          return (c1 % 2 === 0) ? (dr === -1 || dr === 0) : (dr === 0 || dr === 1);
+        }
+        return false;
+      }
+
+      function getHexNeighbors(col, row) {
+        const candidates = (col % 2 === 0)
+          ? [
+              { col, row: row - 1 }, { col, row: row + 1 },
+              { col: col - 1, row: row - 1 }, { col: col - 1, row },
+              { col: col + 1, row: row - 1 }, { col: col + 1, row }
+            ]
+          : [
+              { col, row: row - 1 }, { col, row: row + 1 },
+              { col: col - 1, row }, { col: col - 1, row: row + 1 },
+              { col: col + 1, row }, { col: col + 1, row: row + 1 }
+            ];
+        return candidates.filter(n => n.col >= 0 && n.col < COLS && n.row >= 0 && n.row < ROWS);
+      }
+
+      /*************************************************************************
+       * 8. MODELO ATÓMICO Y REGLAS ESTRICTAS DE OCTETO / DUETO / ENLACE
+       *************************************************************************/
+      function createEmptyGrid() {
+        return Array.from({ length: COLS }, () => new Array(ROWS).fill(null));
+      }
+
+      function createAtom(symbol, col, row) {
+        const el = ELEMENTS[symbol] || ELEMENTS.H;
+        return {
+          id: nextAtomId++,
+          symbol: el.symbol,
+          col,
+          row,
+          entropy: 0,
+          activeBonds: {}
+        };
+      }
+
+      function getSharedElectrons(atom) {
+        if (!atom || !atom.activeBonds) return 0;
+        let sum = 0;
+        for (const k in atom.activeBonds) sum += atom.activeBonds[k];
+        return sum;
+      }
+
+      function getEffectiveElectrons(atom) {
+        const el = ELEMENTS[atom.symbol];
+        if (!el) return 0;
+        if (el.isIonicDonor) {
+          const transferred = getSharedElectrons(atom);
+          return transferred === el.ionicChargeGiven
+            ? 8
+            : Math.min(8, (8 - el.ionicChargeGiven) + transferred);
+        }
+        return el.valence + getSharedElectrons(atom);
+      }
+
+      function isAtomSatisfied(atom) {
+        const el = ELEMENTS[atom.symbol];
+        if (!el) return false;
+        if (el.isIonicDonor) return getSharedElectrons(atom) === el.ionicChargeGiven;
+        return getEffectiveElectrons(atom) === el.target;
+      }
+
+      function canBondBetween(atomA, atomB) {
+        if (!atomA || !atomB) return false;
+        const elA = ELEMENTS[atomA.symbol];
+        const elB = ELEMENTS[atomB.symbol];
+        if (!elA || !elB || elA.isNoble || elB.isNoble) return false;
+
+        const currentOrder = atomA.activeBonds[atomB.id] || 0;
+        if (currentOrder >= 3) return false;
+
+        // Metal donador + No-metal receptor
+        if ((elA.isIonicDonor && !elB.isIonicDonor) || (elB.isIonicDonor && !elA.isIonicDonor)) {
+          const donor = elA.isIonicDonor ? atomA : atomB;
+          const nonMetal = elA.isIonicDonor ? atomB : atomA;
+          const elDonor = ELEMENTS[donor.symbol];
+          const elNM = ELEMENTS[nonMetal.symbol];
+          return (elDonor.ionicChargeGiven - getSharedElectrons(donor)) > 0 &&
+                 (elNM.target - getEffectiveElectrons(nonMetal)) > 0;
+        }
+
+        // Aleación entre dos metales de transición
+        if (elA.isIonicDonor && elB.isIonicDonor) {
+          if (!elA.isMetallic && !elB.isMetallic) return false;
+          return (elA.ionicChargeGiven - getSharedElectrons(atomA)) > 0 &&
+                 (elB.ionicChargeGiven - getSharedElectrons(atomB)) > 0;
+        }
+
+        // Enlace covalente puro entre no-metales / metaloides / tetravalentes
+        return (elA.target - getEffectiveElectrons(atomA)) > 0 &&
+               (elB.target - getEffectiveElectrons(atomB)) > 0 &&
+               (elA.valence - getSharedElectrons(atomA)) > 0 &&
+               (elB.valence - getSharedElectrons(atomB)) > 0;
+      }
+
+      function addBondOrder(atomA, atomB) {
+        const nextOrder = (atomA.activeBonds[atomB.id] || 0) + 1;
+        atomA.activeBonds[atomB.id] = nextOrder;
+        atomB.activeBonds[atomA.id] = nextOrder;
+        return nextOrder;
+      }
+
+      function clearAllActiveBonds() {
+        for (let c = 0; c < COLS; c++) {
+          if (!grid[c]) continue;
+          for (let r = 0; r < ROWS; r++) {
+            if (grid[c][r]) grid[c][r].activeBonds = {};
+          }
+        }
+      }
+
+      function countAtomsOnBoard() {
+        let count = 0;
+        for (let c = 0; c < COLS; c++) {
+          if (!grid[c]) continue;
+          for (let r = 0; r < ROWS; r++) {
+            if (grid[c][r]) count++;
+          }
+        }
+        return count;
+      }
+
+      /*************************************************************************
+       * 9. INYECCIÓN GRAVITATORIA POR COLUMNAS Y COLA DE PIEZAS
+       *************************************************************************/
+      function refillNextQueue() {
+        const phase = PHASES[currentPhaseIndex];
+        while (nextQueue.length < 4) nextQueue.push(prng.pick(phase.pool));
+      }
+
+      function spawnNextFallingPiece() {
+        const phase = PHASES[currentPhaseIndex];
+        if (phase.isTutorial) {
+          fallingPiece = null;
+          return;
+        }
+        refillNextQueue();
+        const symbol = nextQueue.shift();
+        refillNextQueue();
+
+        const centerCol = Math.floor(COLS / 2);
+        let spawnCol = centerCol;
+        if (grid[spawnCol][0] !== null) {
+          spawnCol = -1;
+          for (let c = 0; c < COLS; c++) {
+            if (grid[c][0] === null) { spawnCol = c; break; }
+          }
+          if (spawnCol === -1) {
+            triggerReactorCollapse('Las columnas del reactor alcanzaron el límite de saturación.');
+            return;
+          }
+        }
+        fallingPiece = { symbol, col: spawnCol, row: 0 };
+        updateAllUI();
+      }
+
+      function getLandingRow(col, startRow = 0) {
+        let r = startRow;
+        while (r + 1 < ROWS && grid[col][r + 1] === null) r++;
+        return r;
+      }
+
+      function moveFallingHorizontal(dir) {
+        if (!fallingPiece || isGamePaused) return;
+        const targetCol = fallingPiece.col + dir;
+        if (targetCol < 0 || targetCol >= COLS) return;
+        if (grid[targetCol][fallingPiece.row] === null) {
+          fallingPiece.col = targetCol;
+          sfx.playTone(320, 'sine', 0.04, 0.05);
+        }
+      }
+
+      function moveFallingToColumn(targetCol) {
+        if (!fallingPiece || isGamePaused) return;
+        if (targetCol < 0 || targetCol >= COLS) return;
+        if (grid[targetCol][fallingPiece.row] === null) {
+          fallingPiece.col = targetCol;
+          sfx.playTone(340, 'sine', 0.04, 0.05);
+        }
+      }
+
+      function stepFallingPieceDown() {
+        if (!fallingPiece || isGamePaused) return;
+        if (fallingPiece.row + 1 < ROWS && grid[fallingPiece.col][fallingPiece.row + 1] === null) {
+          fallingPiece.row++;
+        } else {
+          lockFallingPiece();
+        }
+      }
+
+      function lockFallingPiece() {
+        if (!fallingPiece) return;
+        const { symbol, col, row } = fallingPiece;
+        grid[col][row] = createAtom(symbol, col, row);
+        fallingPiece = null;
+        applyColumnGravity();
+        spawnNextFallingPiece();
+      }
+
+      function applyColumnGravity() {
+        for (let c = 0; c < COLS; c++) {
+          let writeRow = ROWS - 1;
+          for (let r = ROWS - 1; r >= 0; r--) {
+            if (grid[c][r] !== null) {
+              const atom = grid[c][r];
+              grid[c][r] = null;
+              atom.row = writeRow;
+              atom.col = c;
+              grid[c][writeRow] = atom;
+              writeRow--;
+            }
+          }
+        }
+      }
+
+      /*************************************************************************
+       * 10. GESTIÓN DE FASES, TUTORIAL Y PROGRESIÓN CONTINUA
+       *************************************************************************/
+      function clearTutorialRespawnTimer() {
+        if (tutorialRespawnTimer) {
+          clearTimeout(tutorialRespawnTimer);
+          tutorialRespawnTimer = null;
+        }
+      }
+
+      function loadPhase(phaseIndex, resetCheckpoints = false) {
+        clearTutorialRespawnTimer();
+        currentPhaseIndex = Math.max(0, Math.min(PHASES.length - 1, phaseIndex));
+        const phase = PHASES[currentPhaseIndex];
+
+        grid = createEmptyGrid();
+        clearActiveTrace();
+        fallingPiece = null;
+        phaseClearedCount = 0;
+        stability = 100;
+        entropyFrozenTimer = 0;
+        slowGravityTimer = 0;
+
+        if (resetCheckpoints) {
+          checkpoints = [];
+          attemptNumber = 1;
+        }
+
+        prng = new SeededPRNG(phase.seed + currentPhaseIndex * 777);
+        nextQueue = [];
+        refillNextQueue();
+        document.getElementById('boardModalOverlay').classList.add('hidden');
+
+        if (phase.isTutorial) {
+          tutorialSubStep = Math.max(1, Math.min(5, tutorialSubStep || 1));
+          tutorialLastFeedback = '';
+          phaseClearedCount = tutorialLessonCompleted.size;
+          setupTutorialBoardForStep(tutorialSubStep);
+        } else {
+          [1, 2, 3, 4, 5].forEach(c => {
+            grid[c][ROWS - 1] = createAtom(prng.pick(phase.pool), c, ROWS - 1);
+            grid[c][ROWS - 2] = createAtom(prng.pick(phase.pool), c, ROWS - 2);
+          });
+          spawnNextFallingPiece();
+          if (practiceMode && autoCheckpoint) placeQuantumCheckpoint(true);
+        }
+
+        updateAllUI();
+      }
+
+      function setupTutorialBoardForStep(step) {
+        clearTutorialRespawnTimer();
+        tutorialSubStep = Math.max(1, Math.min(5, step));
+        grid = createEmptyGrid();
+        clearActiveTrace();
+        fallingPiece = null;
+
+        if (tutorialSubStep === 1) {
+          grid[2][4] = createAtom('H', 2, 4);
+          grid[3][4] = createAtom('O', 3, 4);
+          grid[4][4] = createAtom('H', 4, 4);
+          grid[2][2] = createAtom('H', 2, 2);
+          grid[3][2] = createAtom('Cl', 3, 2);
+        } else if (tutorialSubStep === 2) {
+          grid[2][2] = createAtom('O', 2, 2);
+          grid[3][2] = createAtom('O', 3, 2);
+          grid[2][4] = createAtom('O', 2, 4);
+          grid[3][4] = createAtom('C', 3, 4);
+          grid[4][4] = createAtom('O', 4, 4);
+        } else if (tutorialSubStep === 3) {
+          grid[2][2] = createAtom('N', 2, 2);
+          grid[3][2] = createAtom('N', 3, 2);
+          grid[2][4] = createAtom('H', 2, 4);
+          grid[3][4] = createAtom('C', 3, 4);
+          grid[4][4] = createAtom('N', 4, 4);
+        } else if (tutorialSubStep === 4) {
+          grid[1][4] = createAtom('Na', 1, 4);
+          grid[2][4] = createAtom('Cl', 2, 4);
+          grid[4][4] = createAtom('Fe', 4, 4);
+          grid[5][4] = createAtom('O', 5, 4);
+          grid[1][2] = createAtom('K', 1, 2);
+          grid[5][2] = createAtom('Cl', 5, 2);
+        } else {
+          const presets = [
+            () => {
+              grid[1][2] = createAtom('O', 1, 2); grid[2][2] = createAtom('C', 2, 2); grid[3][2] = createAtom('O', 3, 2);
+              grid[4][2] = createAtom('N', 4, 2); grid[5][2] = createAtom('N', 5, 2);
+              grid[1][5] = createAtom('H', 1, 5); grid[2][5] = createAtom('O', 2, 5); grid[3][5] = createAtom('H', 3, 5);
+              grid[4][5] = createAtom('Fe', 4, 5); grid[5][5] = createAtom('O', 5, 5);
+            },
+            () => {
+              grid[2][2] = createAtom('H', 2, 2); grid[1][3] = createAtom('H', 1, 3); grid[2][3] = createAtom('C', 2, 3);
+              grid[3][3] = createAtom('H', 3, 3); grid[2][4] = createAtom('H', 2, 4);
+              grid[5][2] = createAtom('H', 5, 2); grid[4][3] = createAtom('H', 4, 3); grid[5][3] = createAtom('N', 5, 3);
+              grid[5][4] = createAtom('H', 5, 4); grid[3][5] = createAtom('Na', 3, 5); grid[4][5] = createAtom('Cl', 4, 5);
+            },
+            () => {
+              grid[1][2] = createAtom('H', 1, 2); grid[2][2] = createAtom('C', 2, 2); grid[3][2] = createAtom('C', 3, 2);
+              grid[4][2] = createAtom('H', 4, 2); grid[1][5] = createAtom('H', 1, 5); grid[2][5] = createAtom('C', 2, 5);
+              grid[3][5] = createAtom('N', 3, 5); grid[4][5] = createAtom('Cl', 4, 5); grid[5][5] = createAtom('Fe', 5, 5);
+              grid[6][5] = createAtom('Cl', 6, 5);
+            }
+          ];
+          presets[tutorialLessonCounts[5] % presets.length]();
+        }
+        updateAllUI();
+      }
+
+      function scheduleTutorialInfiniteRespawnIfNeeded() {
+        if (!PHASES[currentPhaseIndex]?.isTutorial) return;
+        if (countAtomsOnBoard() < 2) {
+          clearTutorialRespawnTimer();
+          tutorialRespawnTimer = setTimeout(() => {
+            if (PHASES[currentPhaseIndex]?.isTutorial) {
+              setupTutorialBoardForStep(tutorialSubStep);
+              spawnFloatingText(canvasCssWidth / 2, 60, '↻ Átomos repuestos • ¡Sigue practicando!', '#38bdf8');
+            }
+          }, 1200);
+        }
+      }
+
+      function buildChemistryExplanation(atomsList, formulaKey) {
+        let maxOrder = 1;
+        let hasIonic = false;
+        atomsList.forEach(a => {
+          if (ELEMENTS[a.symbol]?.isIonicDonor) hasIonic = true;
+          for (const k in a.activeBonds) {
+            if (a.activeBonds[k] > maxOrder) maxOrder = a.activeBonds[k];
+          }
+        });
+        const bondDesc = hasIonic
+          ? (maxOrder === 2 ? 'transferencia iónica doble (2e⁻ cedidos)' : 'transferencia iónica al receptor')
+          : (maxOrder === 3 ? 'Enlace TRIPLE (≡, 3 pares)' : (maxOrder === 2 ? 'Enlace DOBLE (=, 2 pares)' : 'Enlaces SIMPLES (—, 1 par)'));
+        const rec = MOLECULAR_RECIPES[formulaKey];
+        const title = rec ? `${rec.formulaDisplay} (${rec.name})` : formulaKey;
+        return `✅ ¡Dominado! ${title} completó la capa usando ${bondDesc}. Practica aquí cuanto desees o cambia de lección.`;
+      }
+
+      function advanceContinuousLevel() {
+        if (currentPhaseIndex < PHASES.length - 1) {
+          currentPhaseIndex++;
+          phaseClearedCount = 0;
+          const newPhase = PHASES[currentPhaseIndex];
+          stability = Math.min(100, stability + 20);
+          refillNextQueue();
+          sfx.playLevelUpFanfare();
+          levelUpBannerText = `¡${newPhase.badge} DESBLOQUEADO! • ${newPhase.shortLabel}`;
+          levelUpBannerTimer = 4.0;
+          spawnFloatingText(canvasCssWidth / 2, 65, `🚀 ¡${newPhase.badge} ACTIVO!`, '#34d399');
+          if (practiceMode && autoCheckpoint) placeQuantumCheckpoint(true);
+          syncCurrentPlayerScore(true);
+          updateAllUI();
+          renderPhaseSelector();
+        } else {
+          // Ciclo infinito maestro en Nivel 10 (118 Elementos)
+          phaseClearedCount = 0;
+          score += 1500;
+          stability = 100;
+          sfx.playLevelUpFanfare();
+          spawnFloatingText(canvasCssWidth / 2, 65, '🌟 ¡CICLO MAESTRO NIVEL 10 (+1500)!', '#fde047');
+          syncCurrentPlayerScore(true);
+          updateAllUI();
+        }
+      }
+
+      /*************************************************************************
+       * 11. MODO PRÁCTICA Y ANCLAJES CUÁNTICOS
+       *************************************************************************/
+      function serializeGrid(g) {
+        return g.map(col => col.map(a => a ? { id: a.id, symbol: a.symbol, col: a.col, row: a.row, entropy: a.entropy } : null));
+      }
+
+      function deserializeGrid(data) {
+        const g = createEmptyGrid();
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            const it = data[c][r];
+            if (it) g[c][r] = { id: it.id, symbol: it.symbol, col: it.col, row: it.row, entropy: it.entropy || 0, activeBonds: {} };
+          }
+        }
+        return g;
+      }
+
+      function placeQuantumCheckpoint(isAuto = false) {
+        if (!practiceMode) return;
+        const snap = {
+          currentPhaseIndex,
+          tutorialSubStep,
+          grid: serializeGrid(grid),
+          fallingPiece: fallingPiece ? { ...fallingPiece } : null,
+          nextQueue: [...nextQueue],
+          prngState: prng.cloneState(),
+          score,
+          stability,
+          phaseClearedCount,
+          progressRatio: Math.min(1, phaseClearedCount / PHASES[currentPhaseIndex].targetProgress)
+        };
+        checkpoints.push(snap);
+        if (checkpoints.length > 15) checkpoints.shift();
+        if (!isAuto) {
+          sfx.playCheckpointPlace();
+          spawnFloatingText(canvasCssWidth / 2, 80, '💎 ANCLAJE CUÁNTICO GUARDADO', '#34d399');
+        }
+        updatePracticeUI();
+      }
+
+      function respawnAtLastCheckpoint() {
+        if (!practiceMode || checkpoints.length === 0) {
+          loadPhase(currentPhaseIndex, false);
+          return;
+        }
+        const snap = checkpoints[checkpoints.length - 1];
+        currentPhaseIndex = snap.currentPhaseIndex;
+        tutorialSubStep = snap.tutorialSubStep;
+        grid = deserializeGrid(snap.grid);
+        fallingPiece = snap.fallingPiece ? { ...snap.fallingPiece } : null;
+        nextQueue = [...snap.nextQueue];
+        prng.restoreState(snap.prngState);
+        score = snap.score;
+        stability = snap.stability;
+        phaseClearedCount = snap.phaseClearedCount;
+
+        clearActiveTrace();
+        document.getElementById('boardModalOverlay').classList.add('hidden');
+        attemptNumber++;
+        attemptBannerTimer = 1.6;
+        sfx.playCheckpointPlace();
+        updateAllUI();
+      }
+
+      function deleteLastCheckpoint() {
+        if (checkpoints.length > 0) {
+          checkpoints.pop();
+          sfx.playCheckpointDelete();
+          updatePracticeUI();
+        }
+      }
+
+      function togglePracticeMode() {
+        practiceMode = !practiceMode;
+        if (practiceMode && checkpoints.length === 0) placeQuantumCheckpoint(true);
+        updatePracticeUI();
+      }
+
+      function updatePracticeUI() {
+        const topHud = document.getElementById('topHudPanel');
+        const wrapper = document.getElementById('canvasWrapper');
+        const bar = document.getElementById('practiceControlsBar');
+        const headerLabel = document.getElementById('practiceHeaderLabel');
+        const cpBadge = document.getElementById('cpCountBadge');
+        const attemptText = document.getElementById('attemptCounterText');
+        const track = document.getElementById('checkpointMarkersTrack');
+
+        topHud.classList.toggle('practice-active-border', practiceMode);
+        wrapper.classList.toggle('practice-active-border', practiceMode);
+        bar.classList.toggle('hidden', !practiceMode);
+        headerLabel.textContent = practiceMode ? 'Práctica: ON' : 'Práctica: OFF';
+
+        cpBadge.textContent = `${checkpoints.length} Anclaje${checkpoints.length === 1 ? '' : 's'}`;
+        attemptText.textContent = `INTENTO #${attemptNumber}`;
+
+        track.innerHTML = '';
+        if (practiceMode) {
+          checkpoints.forEach(cp => {
+            const pct = Math.max(4, Math.min(96, Math.round(cp.progressRatio * 100)));
+            const gem = document.createElement('span');
+            gem.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-[9px] drop-shadow';
+            gem.style.left = `${pct}%`;
+            gem.textContent = '💎';
+            track.appendChild(gem);
+          });
+        }
+      }
+
+      /*************************************************************************
+       * 12. TRAZADO DE ENLACES, TELEMETRÍA EN VIVO Y SÍNTESIS MOLECULAR
+       *************************************************************************/
+      function clearActiveTrace() {
+        isDragging = false;
+        activeTraceNodes = [];
+        currentPointerAtom = null;
+        clearAllActiveBonds();
+        updateTraceHUD();
+      }
+
+      function startTraceAt(px, py) {
+        if (isGamePaused) return;
+        const cell = pixelToHex(px, py);
+        if (!cell) return;
+        const atom = grid[cell.col]?.[cell.row];
+
+        // Si se toca una celda vacía mientras hay pieza cayendo, mover la pieza a esa columna
+        if (!atom) {
+          if (fallingPiece) moveFallingToColumn(cell.col);
+          return;
+        }
+
+        const el = ELEMENTS[atom.symbol];
+        if (el && el.isNoble) return;
+
+        clearAllActiveBonds();
+        isDragging = true;
+        activeTraceNodes = [atom];
+        currentPointerAtom = atom;
+        pointerScreenPos = { x: px, y: py };
+        sfx.playBondStep(1, getEffectiveElectrons(atom), el.target);
+        updateTraceHUD();
+      }
+
+      function continueTraceAt(px, py) {
+        if (!isDragging || !currentPointerAtom) return;
+        pointerScreenPos = { x: px, y: py };
+
+        const cell = pixelToHex(px, py);
+        if (!cell) return;
+        const targetAtom = grid[cell.col]?.[cell.row];
+        if (!targetAtom || targetAtom.id === currentPointerAtom.id) return;
+        if (!areHexNeighbors(currentPointerAtom.col, currentPointerAtom.row, targetAtom.col, targetAtom.row)) return;
+
+        if (canBondBetween(currentPointerAtom, targetAtom)) {
+          const prevAtom = currentPointerAtom;
+          const newOrder = addBondOrder(prevAtom, targetAtom);
+          if (!activeTraceNodes.includes(targetAtom)) activeTraceNodes.push(targetAtom);
+          currentPointerAtom = targetAtom;
+          sfx.playBondStep(newOrder, getEffectiveElectrons(targetAtom), ELEMENTS[targetAtom.symbol].target);
+          updateTraceHUD();
+          return;
+        }
+
+        // Pivoteo sin fricción hacia nodos ya conectados para ramificar moléculas (ej. CH4, CO2)
+        if (activeTraceNodes.includes(targetAtom) && (currentPointerAtom.activeBonds[targetAtom.id] || 0) > 0) {
+          currentPointerAtom = targetAtom;
+          sfx.playTone(390, 'sine', 0.05, 0.06);
+          updateTraceHUD();
+        }
+      }
+
+      function finishTrace() {
+        if (!isDragging) return;
+        isDragging = false;
+
+        if (activeTraceNodes.length < 2) {
+          clearActiveTrace();
+          return;
+        }
+
+        const allSatisfied = activeTraceNodes.every(isAtomSatisfied);
+        if (!allSatisfied) {
+          sfx.playInvalidRebound();
+          const hungry = activeTraceNodes.find(a => !isAtomSatisfied(a));
+          if (hungry) {
+            const center = getHexCenter(hungry.col, hungry.row);
+            const el = ELEMENTS[hungry.symbol];
+            const needed = el.isIonicDonor
+              ? (el.ionicChargeGiven - getSharedElectrons(hungry))
+              : (el.target - getEffectiveElectrons(hungry));
+
+            let tip = `${hungry.symbol}: Faltan ${needed}e⁻`;
+            if (activeTraceNodes.length === 2) {
+              const other = activeTraceNodes.find(a => a.id !== hungry.id);
+              const currOrder = hungry.activeBonds[other?.id] || 1;
+              if (other && !isAtomSatisfied(other)) {
+                if (currOrder === 1 && needed === 1) tip = `${hungry.symbol} quedó en 7/8 • ¡Regresa ida y vuelta para Doble (=)!`;
+                else if (currOrder === 1 && needed === 2) tip = `${hungry.symbol} quedó en 6/8 • ¡Cruza 3 veces para Triple (≡)!`;
+                else if (currOrder === 2 && needed === 1) tip = `${hungry.symbol} quedó en 7/8 • ¡Falta 1 pasada para Triple (≡)!`;
+              }
+            }
+
+            spawnFloatingText(center.x, center.y - 10, `${hungry.symbol}: Faltan ${needed}e⁻`, '#fb7185');
+            if (PHASES[currentPhaseIndex]?.isTutorial) {
+              tutorialLastFeedback = `⚠️ Incompleto: ${tip}`;
+              updateMissionBannerUI();
+            }
+          }
+          clearActiveTrace();
+          return;
+        }
+
+        const counts = {};
+        activeTraceNodes.forEach(a => { counts[a.symbol] = (counts[a.symbol] || 0) + 1; });
+        triggerMolecularSynthesis(activeTraceNodes, buildHillFormula(counts));
+        clearActiveTrace();
+      }
+
+      function buildHillFormula(counts) {
+        const copy = { ...counts };
+        let out = '';
+        if (copy.C) {
+          out += 'C' + (copy.C > 1 ? copy.C : '');
+          delete copy.C;
+          if (copy.H) {
+            out += 'H' + (copy.H > 1 ? copy.H : '');
+            delete copy.H;
+          }
+        }
+        Object.keys(copy).sort().forEach(sym => {
+          out += sym + (copy[sym] > 1 ? copy[sym] : '');
+        });
+        return out;
+      }
+
+      function updateTraceHUD() {
+        const statusEl = document.getElementById('traceStatusText');
+        const previewEl = document.getElementById('traceFormulaPreview');
+        if (!statusEl || !previewEl) return;
+
+        if (!isDragging || activeTraceNodes.length === 0) {
+          statusEl.textContent = 'Arrastra entre hexágonos para enlazar (ida y vuelta sube a = o ≡)';
+          previewEl.textContent = '--';
+          return;
+        }
+
+        const counts = {};
+        activeTraceNodes.forEach(a => { counts[a.symbol] = (counts[a.symbol] || 0) + 1; });
+        const formula = buildHillFormula(counts);
+        const ready = activeTraceNodes.every(isAtomSatisfied);
+        const recipe = MOLECULAR_RECIPES[formula];
+
+        previewEl.textContent = recipe ? `${recipe.formulaDisplay} (${recipe.name})` : formula;
+        if (ready) {
+          statusEl.textContent = '✅ ¡OCTETO COMPLETO! Suelta para sintetizar';
+          return;
+        }
+
+        if (currentPointerAtom) {
+          const el = ELEMENTS[currentPointerAtom.symbol];
+          const shared = getSharedElectrons(currentPointerAtom);
+          const eff = getEffectiveElectrons(currentPointerAtom);
+          const rem = el.isIonicDonor ? (el.ionicChargeGiven - shared) : (el.target - eff);
+
+          let hint = '';
+          if (activeTraceNodes.length >= 2) {
+            const partner = activeTraceNodes.find(n =>
+              n.id !== currentPointerAtom.id &&
+              (currentPointerAtom.activeBonds[n.id] || 0) > 0 &&
+              canBondBetween(currentPointerAtom, n)
+            );
+            if (partner) {
+              const ord = currentPointerAtom.activeBonds[partner.id] || 1;
+              hint = ord === 1 ? ` • Regresa a ${partner.symbol} (=)` : ` • Regresa a ${partner.symbol} (≡)`;
+            }
+          }
+
+          statusEl.textContent = el.isIonicDonor
+            ? `${el.symbol}: cedió ${shared}/${el.ionicChargeGiven}e⁻ (faltan ${rem})${hint}`
+            : `${el.symbol}: ${el.valence}+${shared}=${eff}/${el.target} (faltan ${rem}e⁻)${hint}`;
+        }
+      }
+
+      function triggerMolecularSynthesis(atomsList, formulaKey) {
+        const recipe = MOLECULAR_RECIPES[formulaKey];
+        const basePoints = recipe ? recipe.points : atomsList.length * 140;
+        const earned = Math.round(basePoints * (1 + currentPhaseIndex * 0.15));
+
+        score += earned;
+        totalMoleculesSynthesized++;
+        stability = Math.min(100, stability + 4);
+
+        if (recipe) {
+          discoveredRecipes.add(formulaKey);
+          renderRecipeBook();
+        }
+
+        applyRecipeSpecialEffect(formulaKey, atomsList);
+
+        let avgX = 0;
+        let avgY = 0;
+        atomsList.forEach(atom => {
+          const pos = getHexCenter(atom.col, atom.row);
+          avgX += pos.x;
+          avgY += pos.y;
+          spawnParticles(pos.x, pos.y, ELEMENTS[atom.symbol]?.color || '#38bdf8', 14);
+          if (grid[atom.col]?.[atom.row]?.id === atom.id) grid[atom.col][atom.row] = null;
+        });
+        avgX /= atomsList.length;
+        avgY /= atomsList.length;
+
+        const label = recipe ? `✨ ${recipe.formulaDisplay} • ${recipe.name} (+${earned})` : `⚛️ ${formulaKey} (+${earned})`;
+        spawnFloatingText(avgX, avgY, label, '#34d399');
+        sfx.playSynthesisSuccess(atomsList.length >= 4);
+
+        applyColumnGravity();
+
+        const phase = PHASES[currentPhaseIndex];
+        if (phase.isTutorial) {
+          tutorialLessonCompleted.add(tutorialSubStep);
+          tutorialLessonCounts[tutorialSubStep] = (tutorialLessonCounts[tutorialSubStep] || 0) + 1;
+          phaseClearedCount = tutorialLessonCompleted.size;
+          tutorialLastFeedback = buildChemistryExplanation(atomsList, formulaKey);
+          scheduleTutorialInfiniteRespawnIfNeeded();
+        } else {
+          phaseClearedCount++;
+          if (practiceMode && autoCheckpoint) placeQuantumCheckpoint(true);
+          if (phaseClearedCount >= phase.targetProgress) advanceContinuousLevel();
+        }
+
+        syncCurrentPlayerScore(true);
+        updateAllUI();
+      }
+
+      function applyRecipeSpecialEffect(formulaKey, atomsList) {
+        if (formulaKey === 'H2O' || formulaKey === 'FH' || formulaKey === 'ClH' || formulaKey === 'Cl2Fe') {
+          atomsList.forEach(a => {
+            getHexNeighbors(a.col, a.row).forEach(n => {
+              const target = grid[n.col]?.[n.row];
+              if (!target) return;
+              target.entropy = 0;
+              if (ELEMENTS[target.symbol]?.isNoble) {
+                const pos = getHexCenter(n.col, n.row);
+                spawnParticles(pos.x, pos.y, '#94a3b8', 12);
+                grid[n.col][n.row] = null;
+              }
+            });
+          });
+        } else if (formulaKey === 'CO2' || formulaKey === 'CS2') {
+          entropyFrozenTimer = formulaKey === 'CO2' ? 8.0 : 6.0;
+        } else if (formulaKey === 'N2') {
+          slowGravityTimer = 8.0;
+        } else if (formulaKey === 'NH3' || formulaKey === 'CaO' || formulaKey === 'O2Ti' || formulaKey === 'H2') {
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              if (grid[c][r]) grid[c][r].entropy = 0;
+            }
+          }
+        } else if (formulaKey === 'O2' || formulaKey === 'H2O2' || formulaKey === 'CH4' || formulaKey === 'FeO') {
+          stability = Math.min(100, stability + 10);
+        } else if (formulaKey === 'CFe2') {
+          stability = 100;
+        } else if (formulaKey === 'O2U') {
+          stability = Math.min(100, stability + 20);
+        } else if (formulaKey === 'C6H6') {
+          stability = 100;
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              if (grid[c][r]) {
+                grid[c][r].entropy = 0;
+                if (ELEMENTS[grid[c][r].symbol]?.isNoble) grid[c][r] = null;
+              }
+            }
+          }
+        }
+      }
+
+      /*************************************************************************
+       * 13. PULSO DE CRISTALIZACIÓN IÓNICA Y REACCIONES AMBIENTALES ADVERSAS
+       *************************************************************************/
+      function triggerIonicPulse() {
+        if (isGamePaused) return;
+        sfx.playIonicPulse();
+        applyColumnGravity();
+
+        const donors = [];
+        const acceptors = [];
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            const a = grid[c][r];
+            if (!a) continue;
+            const el = ELEMENTS[a.symbol];
+            if (el?.isIonicDonor) donors.push(a);
+            else if (el && !el.isNoble && (el.isIonicAcceptor || (el.target - el.valence) <= 3)) acceptors.push(a);
+          }
+        }
+
+        let reactionsCount = 0;
+
+        for (const donor of donors) {
+          if (!grid[donor.col][donor.row]) continue;
+          const elD = ELEMENTS[donor.symbol];
+          const charge = elD.ionicChargeGiven || 1;
+
+          // 1. Buscar emparejamiento 1:1 de carga exacta (ej. Na+Cl, Fe+O, Al+N)
+          let exactIdx = acceptors.findIndex(acc => {
+            if (!grid[acc.col][acc.row]) return false;
+            const elA = ELEMENTS[acc.symbol];
+            const need = elA.ionicChargeNeeded || (elA.target - elA.valence);
+            return need === charge;
+          });
+
+          if (exactIdx !== -1) {
+            const acc = acceptors.splice(exactIdx, 1)[0];
+            crystallizeIonicCluster(donor, [acc]);
+            reactionsCount++;
+            continue;
+          }
+
+          // 2. Si el donador cede 2e⁻ (Fe²⁺, Mg²⁺, Ca²⁺), buscar DOS receptores de 1e⁻ (ej. FeCl₂, MgF₂)
+          if (charge === 2) {
+            const singleIdxs = [];
+            for (let i = 0; i < acceptors.length && singleIdxs.length < 2; i++) {
+              const acc = acceptors[i];
+              if (!grid[acc.col][acc.row]) continue;
+              const elA = ELEMENTS[acc.symbol];
+              const need = elA.ionicChargeNeeded || (elA.target - elA.valence);
+              if (need === 1) singleIdxs.push(i);
+            }
+            if (singleIdxs.length === 2) {
+              const a2 = acceptors.splice(singleIdxs[1], 1)[0];
+              const a1 = acceptors.splice(singleIdxs[0], 1)[0];
+              crystallizeIonicCluster(donor, [a1, a2]);
+              reactionsCount++;
+            }
+          }
+        }
+
+        if (reactionsCount > 0) {
+          applyColumnGravity();
+          renderRecipeBook();
+          const phase = PHASES[currentPhaseIndex];
+          if (phase.isTutorial) {
+            tutorialLessonCompleted.add(tutorialSubStep);
+            tutorialLessonCounts[tutorialSubStep] = (tutorialLessonCounts[tutorialSubStep] || 0) + reactionsCount;
+            phaseClearedCount = tutorialLessonCompleted.size;
+            tutorialLastFeedback = `✅ ¡Cristalización Iónica exitosa (${reactionsCount})! Los metales transfirieron sus electrones a distancia completando 8/8.`;
+            scheduleTutorialInfiniteRespawnIfNeeded();
+          } else {
+            phaseClearedCount += reactionsCount;
+            if (phaseClearedCount >= phase.targetProgress) advanceContinuousLevel();
+          }
+          syncCurrentPlayerScore(true);
+          updateAllUI();
+        } else {
+          spawnFloatingText(canvasCssWidth / 2, canvasCssHeight / 2, 'Pulso Iónico: Sin pares compatibles', '#94a3b8');
+        }
+      }
+
+      function crystallizeIonicCluster(donor, accList) {
+        const elD = ELEMENTS[donor.symbol];
+        const cD = getHexCenter(donor.col, donor.row);
+        const counts = { [donor.symbol]: 1 };
+
+        spawnParticles(cD.x, cD.y, elD.color || '#f59e0b', 14);
+        grid[donor.col][donor.row] = null;
+
+        let sumX = cD.x;
+        let sumY = cD.y;
+        accList.forEach(acc => {
+          const cA = getHexCenter(acc.col, acc.row);
+          sumX += cA.x;
+          sumY += cA.y;
+          counts[acc.symbol] = (counts[acc.symbol] || 0) + 1;
+          activeLaserBeams.push({ x1: cD.x, y1: cD.y, x2: cA.x, y2: cA.y, color: '#ec4899', life: 0.45 });
+          spawnParticles(cA.x, cA.y, ELEMENTS[acc.symbol]?.color || '#84cc16', 14);
+          grid[acc.col][acc.row] = null;
+        });
+
+        const formulaKey = buildHillFormula(counts);
+        const rec = MOLECULAR_RECIPES[formulaKey];
+        if (rec) discoveredRecipes.add(formulaKey);
+
+        const pts = accList.length > 1 ? 620 : 450;
+        score += pts;
+        totalMoleculesSynthesized++;
+        stability = Math.min(100, stability + 5);
+
+        const displayFormula = rec ? rec.formulaDisplay : `${donor.symbol}${accList[0].symbol}${accList.length > 1 ? '₂' : ''}`;
+        spawnFloatingText(sumX / (accList.length + 1), sumY / (accList.length + 1), `⚡ ${displayFormula} (+${pts})`, '#f472b6');
+      }
+
+      function triggerEnvironmentalEntropyReaction(c, r, atom) {
+        const el = ELEMENTS[atom.symbol] || ELEMENTS.H;
+        const pos = getHexCenter(c, r);
+        const neighbors = getHexNeighbors(c, r)
+          .map(n => ({ ...n, atom: grid[n.col]?.[n.row] }))
+          .filter(x => x.atom);
+
+        sfx.playInvalidRebound();
+
+        // 1. Flúor y Halógenos Hipergólicos
+        if (atom.symbol === 'F' || (el.isHypergolic && currentPhaseIndex >= 2 && neighbors.length > 0)) {
+          score = Math.max(0, score - 250);
+          stability = Math.max(0, stability - 12);
+          spawnParticles(pos.x, pos.y, '#a3e635', 24);
+          neighbors.slice(0, 2).forEach(n => {
+            const nPos = getHexCenter(n.col, n.row);
+            activeLaserBeams.push({ x1: pos.x, y1: pos.y, x2: nPos.x, y2: nPos.y, color: '#a3e635', life: 0.5 });
+            spawnParticles(nPos.x, nPos.y, '#f43f5e', 14);
+            grid[n.col][n.row] = null;
+          });
+          grid[c][r] = null;
+          applyColumnGravity();
+          spawnFloatingText(pos.x, pos.y, `🔥 ¡HIPERGÓLICO (${atom.symbol})! -250`, '#f43f5e');
+          return;
+        }
+
+        // 2. Corrosión Ácida (derrite átomo inferior y vecino)
+        const hasHorO = neighbors.some(n => n.atom.symbol === 'H' || n.atom.symbol === 'O');
+        if (['S', 'Cl', 'N', 'P', 'Br', 'I', 'Se', 'As'].includes(atom.symbol) && (hasHorO || currentPhaseIndex >= 2)) {
+          score = Math.max(0, score - 180);
+          stability = Math.max(0, stability - 9);
+          spawnParticles(pos.x, pos.y, '#84cc16', 20);
+          if (r + 1 < ROWS && grid[c][r + 1]) {
+            const bPos = getHexCenter(c, r + 1);
+            spawnParticles(bPos.x, bPos.y, '#bef264', 14);
+            grid[c][r + 1] = null;
+          }
+          if (neighbors.length > 0) grid[neighbors[0].col][neighbors[0].row] = null;
+          grid[c][r] = null;
+          applyColumnGravity();
+          spawnFloatingText(pos.x, pos.y, `🧪 ¡ÁCIDO (${atom.symbol})! -180`, '#a3e635');
+          return;
+        }
+
+        // 3. Base Cáustica Alcalina
+        if (el.isCaustic) {
+          score = Math.max(0, score - 160);
+          stability = Math.max(0, stability - 8);
+          spawnParticles(pos.x, pos.y, '#f59e0b', 18);
+          if (neighbors.length > 0) {
+            const nPos = getHexCenter(neighbors[0].col, neighbors[0].row);
+            spawnParticles(nPos.x, nPos.y, '#fbbf24', 12);
+            grid[neighbors[0].col][neighbors[0].row] = null;
+          }
+          grid[c][r] = null;
+          applyColumnGravity();
+          spawnFloatingText(pos.x, pos.y, `⚗️ ¡CÁUSTICO (${atom.symbol}OH)! -160`, '#fbbf24');
+          return;
+        }
+
+        // 4. Radiólisis Nuclear (Actínidos y Superpesados)
+        if (el.isRadioactive) {
+          score = Math.max(0, score - 300);
+          stability = Math.max(0, stability - 14);
+          spawnParticles(pos.x, pos.y, '#4ade80', 24);
+          neighbors.forEach(n => {
+            n.atom.entropy = Math.min(0.95, n.atom.entropy + 0.35);
+            const nPos = getHexCenter(n.col, n.row);
+            activeLaserBeams.push({ x1: pos.x, y1: pos.y, x2: nPos.x, y2: nPos.y, color: '#4ade80', life: 0.45 });
+          });
+          grid[c][r] = null;
+          applyColumnGravity();
+          spawnFloatingText(pos.x, pos.y, `☢️ ¡RADIÓLISIS (${atom.symbol})! -300`, '#4ade80');
+          return;
+        }
+
+        // 5. Herrumbre Metálica (Hierro y metales de transición)
+        if (el.isMetallic) {
+          score = Math.max(0, score - 140);
+          stability = Math.max(0, stability - 7);
+          spawnParticles(pos.x, pos.y, '#ea580c', 16);
+          neighbors.forEach(n => { n.atom.entropy = Math.min(0.92, n.atom.entropy + 0.22); });
+          grid[c][r] = null;
+          applyColumnGravity();
+          spawnFloatingText(pos.x, pos.y, `⚙️ ¡HERRUMBRE (${atom.symbol})! -140`, '#fb923c');
+          return;
+        }
+
+        // 6. Radical libre orgánico inestable
+        score = Math.max(0, score - 100);
+        stability = Math.max(0, stability - 6);
+        spawnParticles(pos.x, pos.y, '#f43f5e', 14);
+        grid[c][r] = null;
+        applyColumnGravity();
+        spawnFloatingText(pos.x, pos.y, `💥 ¡RADICAL (${atom.symbol})! -100`, '#fb7185');
+      }
+
+      /*************************************************************************
+       * 14. PARTÍCULAS, BUCLE DE SIMULACIÓN Y RENDERIZADO CANVAS 2D
+       *************************************************************************/
+      function spawnParticles(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 32 + Math.random() * 90;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: 1.8 + Math.random() * 2.8,
+            color,
+            life: 0.5 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function spawnFloatingText(x, y, text, color = '#38bdf8') {
+        const clampedX = Math.max(80, Math.min(canvasCssWidth - 80, x));
+        floatingTexts.push({ x: clampedX, y, text, color, life: 1.35 });
+      }
+
+      function drawRoundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(x, y, w, h, r);
+        } else {
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+        }
+      }
+
+      function gameLoop(timestamp) {
+        const dt = Math.min(0.1, (timestamp - lastFrameTime) / 1000);
+        lastFrameTime = timestamp;
+
+        if (!isGamePaused) updateSimulation(dt);
+        renderScene();
+        requestAnimationFrame(gameLoop);
+      }
+
+      function updateSimulation(dt) {
+        if (entropyFrozenTimer > 0) entropyFrozenTimer = Math.max(0, entropyFrozenTimer - dt);
+        if (slowGravityTimer > 0) slowGravityTimer = Math.max(0, slowGravityTimer - dt);
+        if (attemptBannerTimer > 0) attemptBannerTimer = Math.max(0, attemptBannerTimer - dt);
+        if (levelUpBannerTimer > 0) levelUpBannerTimer = Math.max(0, levelUpBannerTimer - dt);
+
+        const phase = PHASES[currentPhaseIndex];
+
+        if (!phase.isTutorial && fallingPiece) {
+          const baseInterval = Math.max(0.55, 1.45 - currentPhaseIndex * 0.08);
+          const interval = slowGravityTimer > 0 ? baseInterval * 1.8 : baseInterval;
+          fallAccumulator += dt;
+          if (fallAccumulator >= interval) {
+            fallAccumulator = 0;
+            stepFallingPieceDown();
+          }
+        }
+
+        if (!phase.isTutorial && entropyFrozenTimer <= 0) {
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              const atom = grid[c][r];
+              if (!atom) continue;
+              const el = ELEMENTS[atom.symbol];
+              if (!el || el.isNoble) continue;
+
+              atom.entropy = Math.min(1, atom.entropy + (el.entropyRate || 0.014) * dt * (0.42 + currentPhaseIndex * 0.03));
+              if (atom.entropy >= 1) {
+                triggerEnvironmentalEntropyReaction(c, r, atom);
+                updateAllUI();
+                if (stability <= 0) {
+                  triggerReactorCollapse('La estabilidad cayó al 0% por reacciones adversas en el reactor.');
+                }
+                return;
+              }
+            }
+          }
+        }
+
+        particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+        particles = particles.filter(p => p.life > 0);
+
+        activeLaserBeams.forEach(b => { b.life -= dt; });
+        activeLaserBeams = activeLaserBeams.filter(b => b.life > 0);
+
+        floatingTexts.forEach(t => { t.y -= 22 * dt; t.life -= dt; });
+        floatingTexts = floatingTexts.filter(t => t.life > 0);
+      }
+
+      function triggerReactorCollapse(reason) {
+        isGamePaused = true;
+        syncCurrentPlayerScore(true);
+
+        if (practiceMode && checkpoints.length > 0) {
+          showBoardModal(
+            '💎',
+            'COLAPSO EN MODO PRÁCTICA',
+            `${reason} Restaura tu último Anclaje Cuántico al instante.`,
+            'Restaurar Anclaje [R]',
+            () => { isGamePaused = false; respawnAtLastCheckpoint(); },
+            () => { isGamePaused = false; loadPhase(currentPhaseIndex, false); }
+          );
+        } else {
+          showBoardModal(
+            '💥',
+            'SOBRECARGA DEL REACTOR',
+            `${reason} Puntaje registrado: ${score.toLocaleString('es-MX')} pts.`,
+            'Reintentar Nivel ▶',
+            () => { isGamePaused = false; loadPhase(currentPhaseIndex, false); },
+            () => {
+              document.getElementById('boardModalOverlay').classList.add('hidden');
+              openPauseModal('tabLevels');
+            }
+          );
+        }
+      }
+
+      function renderScene() {
+        ctx.clearRect(0, 0, canvasCssWidth, canvasCssHeight);
+
+        // 1. Malla hexagonal de fondo
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            const { x, y } = getHexCenter(c, r);
+            const hl = fallingPiece && fallingPiece.col === c;
+            drawHexCell(
+              x, y, hexRadius * 0.95,
+              hl ? 'rgba(14, 165, 233, 0.08)' : 'rgba(15, 23, 42, 0.72)',
+              hl ? 'rgba(56, 189, 248, 0.35)' : 'rgba(51, 65, 85, 0.52)',
+              1.15
+            );
+          }
+        }
+
+        // 2. Enlaces trazados activos (Simple, Doble, Triple)
+        const drawnPairs = new Set();
+        for (let i = 0; i < activeTraceNodes.length; i++) {
+          const a = activeTraceNodes[i];
+          for (const nId in a.activeBonds) {
+            const order = a.activeBonds[nId];
+            const b = activeTraceNodes.find(n => String(n.id) === String(nId));
+            if (!b) continue;
+            const pairKey = a.id < b.id ? `${a.id}_${b.id}` : `${b.id}_${a.id}`;
+            if (drawnPairs.has(pairKey)) continue;
+            drawnPairs.add(pairKey);
+
+            const cA = getHexCenter(a.col, a.row);
+            const cB = getHexCenter(b.col, b.row);
+            const dx = cB.x - cA.x;
+            const dy = cB.y - cA.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+            const gap = Math.max(3, hexRadius * 0.14);
+            const offsets = order === 1 ? [0] : (order === 2 ? [-gap, gap] : [-gap * 1.45, 0, gap * 1.45]);
+
+            offsets.forEach(off => {
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(cA.x + nx * off, cA.y + ny * off);
+              ctx.lineTo(cB.x + nx * off, cB.y + ny * off);
+              ctx.strokeStyle = order === 3 ? '#f472b6' : (order === 2 ? '#34d399' : '#38bdf8');
+              ctx.lineWidth = Math.max(2.6, hexRadius * 0.11);
+              ctx.shadowColor = ctx.strokeStyle;
+              ctx.shadowBlur = 10;
+              ctx.stroke();
+              ctx.restore();
+            });
+          }
+        }
+
+        // Línea guía elástica al puntero
+        if (isDragging && currentPointerAtom) {
+          const start = getHexCenter(currentPointerAtom.col, currentPointerAtom.row);
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([5, 5]);
+          ctx.moveTo(start.x, start.y);
+          ctx.lineTo(pointerScreenPos.x, pointerScreenPos.y);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Pieza fantasma y pieza en caída
+        if (fallingPiece) {
+          const landRow = getLandingRow(fallingPiece.col, fallingPiece.row);
+          if (landRow > fallingPiece.row) {
+            const gPos = getHexCenter(fallingPiece.col, landRow);
+            drawHexCell(gPos.x, gPos.y, hexRadius * 0.85, 'rgba(56, 189, 248, 0.05)', 'rgba(56, 189, 248, 0.45)', 1.5, true);
+          }
+          const fPos = getHexCenter(fallingPiece.col, fallingPiece.row);
+          drawAtomNode({ symbol: fallingPiece.symbol, activeBonds: {}, entropy: 0 }, fPos.x, fPos.y);
+        }
+
+        // 4. Átomos depositados
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            const atom = grid[c][r];
+            if (atom) {
+              const pos = getHexCenter(c, r);
+              drawAtomNode(atom, pos.x, pos.y);
+            }
+          }
+        }
+
+        // 5. Guía animada en el Nivel 0
+        if (PHASES[currentPhaseIndex]?.isTutorial && !isDragging) {
+          renderTutorialVisualGuide();
+        }
+
+        // 6. Rayos iónicos y partículas
+        activeLaserBeams.forEach(b => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          ctx.lineTo(b.x2, b.y2);
+          ctx.strokeStyle = b.color;
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = b.color;
+          ctx.shadowBlur = 12;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        particles.forEach(p => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 7. Textos flotantes y banners transitorios
+        floatingTexts.forEach(t => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, t.life));
+          ctx.font = `800 ${Math.max(10, Math.min(12, Math.round(hexRadius * 0.38)))}px "Orbitron", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = t.color;
+          ctx.shadowColor = '#000';
+          ctx.shadowBlur = 6;
+          ctx.fillText(t.text, t.x, t.y);
+          ctx.restore();
+        });
+
+        if (levelUpBannerTimer > 0) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(6, 78, 59, 0.92)';
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2;
+          const bw = Math.min(canvasCssWidth - 20, 420);
+          const bx = (canvasCssWidth - bw) / 2;
+          drawRoundRect(bx, 10, bw, 32, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ecfdf5';
+          ctx.font = '800 10px "Orbitron", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(levelUpBannerText, canvasCssWidth / 2, 26);
+          ctx.restore();
+        }
+
+        if (attemptBannerTimer > 0 && practiceMode) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, attemptBannerTimer);
+          ctx.font = '900 16px "Orbitron", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#34d399';
+          ctx.shadowColor = '#000';
+          ctx.shadowBlur = 10;
+          ctx.fillText(`💎 INTENTO #${attemptNumber}`, canvasCssWidth / 2, canvasCssHeight / 2 - 20);
+          ctx.restore();
+        }
+      }
+
+      function drawHexCell(x, y, r, fillStyle, strokeStyle, lineWidth = 1, dashed = false) {
+        ctx.save();
+        ctx.beginPath();
+        if (dashed) ctx.setLineDash([4, 4]);
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i;
+          const hx = x + r * Math.cos(angle);
+          const hy = y + r * Math.sin(angle);
+          if (i === 0) ctx.moveTo(hx, hy);
+          else ctx.lineTo(hx, hy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderTutorialVisualGuide() {
+        const lesson = TUTORIAL_LESSONS[tutorialSubStep];
+        if (!lesson || !lesson.guides.length) return;
+        const t = (performance.now() % 2400) / 2400;
+
+        lesson.guides.forEach(guide => {
+          const allPresent = guide.path.every(([c, r]) => grid[c]?.[r]);
+          if (!allPresent || guide.path.length < 2) return;
+          const pts = guide.path.map(([c, r]) => getHexCenter(c, r));
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.strokeStyle = guide.color;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+
+          const totalSegs = pts.length - 1;
+          const scaled = t * totalSegs;
+          const segIdx = Math.min(totalSegs - 1, Math.floor(scaled));
+          const localT = scaled - segIdx;
+          const bx = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * localT;
+          const by = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * localT;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(bx, by, Math.max(4, hexRadius * 0.16), 0, Math.PI * 2);
+          ctx.fillStyle = '#fde047';
+          ctx.shadowColor = guide.color;
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.restore();
+
+          const mid = pts[Math.floor(pts.length / 2)];
+          ctx.save();
+          ctx.font = `800 ${Math.max(8, Math.min(10, Math.round(hexRadius * 0.3)))}px "JetBrains Mono", monospace`;
+          const lw = ctx.measureText(guide.badge).width + 10;
+          const lh = 16;
+          const ly = Math.max(4, mid.y - hexRadius - lh - 2);
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+          ctx.strokeStyle = guide.color;
+          ctx.lineWidth = 1.2;
+          drawRoundRect(mid.x - lw / 2, ly, lw, lh, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(guide.badge, mid.x, ly + lh / 2);
+          ctx.restore();
+        });
+      }
+
+      function drawAtomNode(atom, cx, cy) {
+        const el = ELEMENTS[atom.symbol] || ELEMENTS.H;
+        const satisfied = isAtomSatisfied(atom);
+        const inTrace = activeTraceNodes.includes(atom);
+
+        if (satisfied || inTrace) {
+          drawHexCell(
+            cx, cy, hexRadius * 0.88,
+            satisfied ? 'rgba(16, 185, 129, 0.22)' : 'rgba(56, 189, 248, 0.16)',
+            satisfied ? '#10b981' : '#38bdf8',
+            2.1
+          );
+        }
+
+        if (atom.entropy > 0.05) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, hexRadius * 0.77, -Math.PI / 2, -Math.PI / 2 + atom.entropy * Math.PI * 2);
+          ctx.strokeStyle = atom.entropy > 0.7 ? '#f43f5e' : '#f59e0b';
+          ctx.lineWidth = Math.max(2, hexRadius * 0.08);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const coreR = hexRadius * 0.48;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+        ctx.fillStyle = el.coreBg;
+        ctx.fill();
+        ctx.strokeStyle = satisfied ? '#34d399' : el.color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.max(9, Math.round(hexRadius * 0.37))}px "Orbitron", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(el.symbol, cx, cy - hexRadius * 0.08);
+
+        const eff = getEffectiveElectrons(atom);
+        const shared = getSharedElectrons(atom);
+        const subLabel = el.isIonicDonor
+          ? (satisfied ? '8/8✓' : `-${Math.max(0, el.ionicChargeGiven - shared)}e⁻`)
+          : `${eff}/${el.target}`;
+
+        ctx.fillStyle = satisfied ? '#6ee7b7' : (el.isIonicDonor ? '#fcd34d' : '#cbd5e1');
+        ctx.font = `700 ${Math.max(7, Math.round(hexRadius * 0.22))}px "JetBrains Mono", monospace`;
+        ctx.fillText(subLabel, cx, cy + hexRadius * 0.23);
+        ctx.restore();
+
+        const totalSlots = el.target;
+        const orbitR = hexRadius * 0.66;
+        const dotR = Math.max(1.8, hexRadius * 0.09);
+
+        for (let s = 0; s < totalSlots; s++) {
+          const angle = -Math.PI / 2 + (s * Math.PI * 2) / totalSlots;
+          const ex = cx + orbitR * Math.cos(angle);
+          const ey = cy + orbitR * Math.sin(angle);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(ex, ey, dotR, 0, Math.PI * 2);
+
+          if (el.isIonicDonor) {
+            if (s < shared) {
+              ctx.fillStyle = '#fde047';
+              ctx.shadowColor = '#fde047';
+              ctx.shadowBlur = 5;
+              ctx.fill();
+            } else if (s < el.ionicChargeGiven) {
+              ctx.fillStyle = el.color;
+              ctx.fill();
+            } else {
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+          } else if (s < el.valence) {
+            ctx.fillStyle = el.color;
+            ctx.fill();
+          } else if (s < el.valence + shared) {
+            ctx.fillStyle = '#fde047';
+            ctx.shadowColor = '#fde047';
+            ctx.shadowBlur = 5;
+            ctx.fill();
+          } else {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      /*************************************************************************
+       * 15. INTERFAZ, MENÚ DE PAUSA Y ENCICLOPEDIA
+       *************************************************************************/
+      function updateMissionBannerUI() {
+        const phase = PHASES[currentPhaseIndex];
+        const skipBtn = document.getElementById('btnSkipTutorial');
+        const tutNavBar = document.getElementById('tutorialNavBar');
+        const pillsWrap = document.getElementById('tutorialLessonPills');
+        const whyBox = document.getElementById('tutorialWhyBox');
+        const titleEl = document.getElementById('tutorialStepTitle');
+        const descEl = document.getElementById('tutorialStepDesc');
+        const iconEl = document.getElementById('missionIcon');
+
+        if (phase.isTutorial) {
+          skipBtn.classList.remove('hidden');
+          tutNavBar.classList.remove('hidden');
+          whyBox.classList.remove('hidden');
+
+          const lesson = TUTORIAL_LESSONS[tutorialSubStep] || TUTORIAL_LESSONS[1];
+          const reps = tutorialLessonCounts[tutorialSubStep] || 0;
+          iconEl.textContent = lesson.icon;
+          titleEl.textContent = `${lesson.title}${reps > 0 ? ` • ✓${reps}` : ''}`;
+          descEl.textContent = tutorialLastFeedback || lesson.desc;
+          whyBox.textContent = lesson.why;
+
+          pillsWrap.innerHTML = '';
+          Object.keys(TUTORIAL_LESSONS).forEach(k => {
+            const num = Number(k);
+            const l = TUTORIAL_LESSONS[num];
+            const isCurr = num === tutorialSubStep;
+            const isDone = tutorialLessonCompleted.has(num);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `px-1.5 py-0.5 rounded-lg text-[9px] sm:text-[10px] font-display font-bold border transition ${
+              isCurr
+                ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                : (isDone
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
+                  : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:bg-slate-800')
+            }`;
+            btn.textContent = `${isDone ? '✓ ' : ''}${l.short}`;
+            btn.onclick = () => {
+              tutorialLastFeedback = '';
+              setupTutorialBoardForStep(num);
+            };
+            pillsWrap.appendChild(btn);
+          });
+        } else {
+          skipBtn.classList.add('hidden');
+          tutNavBar.classList.add('hidden');
+          whyBox.classList.add('hidden');
+          iconEl.textContent = '⚛️';
+          titleEl.textContent = `${phase.badge}: ${phase.title}`;
+          const uniq = Array.from(new Set(phase.pool));
+          const list = uniq.length > 12 ? `${uniq.slice(0, 12).join(', ')} (+${uniq.length - 12})` : uniq.join(', ');
+          descEl.textContent = `Activos: ${list} • ¡Evita ácidos, bases y Flúor hipergólico!`;
+        }
+      }
+
+      function renderValenceLegend() {
+        const container = document.getElementById('valenceLegendContainer');
+        if (!container) return;
+        const searchQ = (document.getElementById('inpSearchElements')?.value || '').toLowerCase().trim();
+        const tierFilter = document.getElementById('selFilterElementTier')?.value || 'all';
+        const currentPoolSet = new Set(PHASES[currentPhaseIndex].pool);
+
+        const frag = document.createDocumentFragment();
+        Object.values(ELEMENTS).forEach(el => {
+          if (tierFilter === 'current' && !currentPoolSet.has(el.symbol)) return;
+          if (tierFilter !== 'all' && tierFilter !== 'current' && String(el.levelTier) !== tierFilter) return;
+          if (searchQ) {
+            const match = el.symbol.toLowerCase().includes(searchQ) ||
+                          el.name.toLowerCase().includes(searchQ) ||
+                          String(el.atomicNumber) === searchQ ||
+                          el.role.toLowerCase().includes(searchQ);
+            if (!match) return;
+          }
+
+          const badgeVal = el.isIonicDonor ? `-${el.ionicChargeGiven}e⁻` : `${el.valence}/${el.target}`;
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex items-center gap-2.5';
+          card.innerHTML = `
+            <div class="w-11 h-11 rounded-xl flex flex-col items-center justify-center font-display font-black text-xs text-white border shrink-0" style="background:${el.coreBg}; border-color:${el.color}">
+              <span class="text-[8px] font-mono-code opacity-80 leading-none">${el.atomicNumber}</span>
+              <span class="text-xs leading-tight">${el.symbol}</span>
+              <span class="text-[8px] font-mono-code text-amber-200 leading-none">${badgeVal}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-white text-xs sm:text-sm truncate">${el.name}</span>
+                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-950 text-cyan-300 border border-slate-700 shrink-0">Nv.${el.levelTier}</span>
+              </div>
+              <div class="text-[11px] text-slate-300 truncate mt-0.5">${el.role}</div>
+            </div>
+          `;
+          frag.appendChild(card);
+        });
+        container.innerHTML = '';
+        container.appendChild(frag);
+      }
+
+      function renderRecipeBook() {
+        const container = document.getElementById('recipeListContainer');
+        const badge = document.getElementById('discoveredCountBadge');
+        if (!container) return;
+
+        const keys = Object.keys(MOLECULAR_RECIPES);
+        if (badge) badge.textContent = `${discoveredRecipes.size}/${keys.length}`;
+
+        const frag = document.createDocumentFragment();
+        keys.forEach(k => {
+          const r = MOLECULAR_RECIPES[k];
+          const unlocked = discoveredRecipes.has(k);
+          const card = document.createElement('div');
+          card.className = `p-2.5 rounded-xl border transition ${
+            unlocked ? 'bg-emerald-950/30 border-emerald-500/40 text-slate-100' : 'bg-slate-900/80 border-slate-800 text-slate-300'
+          }`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-display font-black text-xs ${unlocked ? 'text-emerald-300' : 'text-cyan-300'}">${r.formulaDisplay} • ${r.name}</span>
+              <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 shrink-0">${r.structure}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-snug">${r.effectDesc}</p>
+          `;
+          frag.appendChild(card);
+        });
+        container.innerHTML = '';
+        container.appendChild(frag);
+      }
+
+      function renderPhaseSelector() {
+        const container = document.getElementById('phaseSelectorContainer');
+        if (!container) return;
+        const frag = document.createDocumentFragment();
+        PHASES.forEach((p, idx) => {
+          const active = idx === currentPhaseIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `p-2.5 rounded-xl border text-left transition ${
+            active ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-md' : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800 text-slate-300'
+          }`;
+          btn.innerHTML = `
+            <div class="font-display font-bold text-xs text-cyan-300">${p.shortLabel}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${p.title}</div>
+          `;
+          btn.onclick = () => {
+            loadPhase(idx, false);
+            closePauseModal();
+          };
+          frag.appendChild(btn);
+        });
+        container.innerHTML = '';
+        container.appendChild(frag);
+      }
+
+      function openPauseModal(defaultTabId = 'tabValences') {
+        isGamePaused = true;
+        renderValenceLegend();
+        renderRecipeBook();
+        renderPhaseSelector();
+        document.getElementById('pauseModal').classList.remove('hidden');
+
+        document.querySelectorAll('.pause-tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === defaultTabId);
+        });
+        document.querySelectorAll('.pause-tab-content').forEach(p => {
+          p.classList.toggle('hidden', p.id !== defaultTabId);
+        });
+      }
+
+      function closePauseModal() {
+        document.getElementById('pauseModal').classList.add('hidden');
+        isGamePaused = false;
+        lastFrameTime = performance.now();
+        requestAnimationFrame(updateCanvasGeometry);
+      }
+
+      function showBoardModal(icon, title, desc, primaryLabel, onPrimary, onSecondary) {
+        document.getElementById('modalIcon').textContent = icon;
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalDesc').textContent = desc;
+        const btnP = document.getElementById('btnModalPrimary');
+        const btnS = document.getElementById('btnModalSecondary');
+        btnP.textContent = primaryLabel;
+        btnP.onclick = onPrimary;
+        btnS.onclick = onSecondary;
+        document.getElementById('boardModalOverlay').classList.remove('hidden');
+      }
+
+      function updateAllUI() {
+        const phase = PHASES[currentPhaseIndex];
+        document.getElementById('headerLevelPill').textContent = phase.badge;
+        document.getElementById('currentPhaseBadge').textContent = phase.badge;
+        document.getElementById('currentPhaseTitle').textContent = phase.title;
+        document.getElementById('scoreDisplay').textContent = score.toLocaleString('es-MX');
+        document.getElementById('stabilityText').textContent = `${Math.round(stability)}%`;
+        document.getElementById('stabilityBar').style.width = `${stability}%`;
+        document.getElementById('headerPlayerSummary').textContent = playerProfile.name;
+
+        const pct = Math.min(100, Math.round((phaseClearedCount / phase.targetProgress) * 100));
+        document.getElementById('phaseProgressBar').style.width = `${pct}%`;
+        document.getElementById('phaseProgressText').textContent = phase.isTutorial
+          ? `TUTORIAL: ${tutorialLessonCompleted.size}/5 LECCIONES`
+          : `NIVEL ${phase.levelNumber}: ${pct}% (${phaseClearedCount}/${phase.targetProgress})`;
+
+        const qContainer = document.getElementById('nextQueueContainer');
+        qContainer.innerHTML = '';
+        nextQueue.slice(0, 3).forEach((sym, idx) => {
+          const el = ELEMENTS[sym] || ELEMENTS.H;
+          const pill = document.createElement('div');
+          pill.className = `px-1.5 py-0.5 rounded-lg font-display font-bold text-[10px] text-white border flex items-center gap-0.5 ${idx === 0 ? 'scale-105 shadow' : 'opacity-75'}`;
+          pill.style.backgroundColor = el.coreBg;
+          pill.style.borderColor = el.color;
+          const tag = el.isIonicDonor ? `-${el.ionicChargeGiven}` : `${el.valence}/${el.target}`;
+          pill.innerHTML = `<span>${el.symbol}</span><span class="text-[8px] font-mono-code opacity-90">${tag}</span>`;
+          qContainer.appendChild(pill);
+        });
+
+        updateMissionBannerUI();
+        updatePracticeUI();
+        requestAnimationFrame(updateCanvasGeometry);
+      }
+
+      /*************************************************************************
+       * 16. SINCRONIZACIÓN PRIVADA CON GOOGLE SHEETS Y CLASIFICACIÓN
+       *************************************************************************/
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      window.mergeCloudLeaderboardRows = function (cloudRows) {
+        const mapByKey = new Map();
+        [...leaderboardEntries, ...(cloudRows || [])].forEach(r => {
+          const nameClean = String(r.name || '').trim();
+          if (!nameClean) return;
+          const schoolClean = String(r.school || 'Academia Científica').trim();
+          if (nameClean.toLowerCase() === 'operador' && schoolClean.toLowerCase() === 'sin escuela') return;
+
+          const key = `${nameClean.toLowerCase()}__${schoolClean.toLowerCase()}`;
+          const prev = mapByKey.get(key);
+          if (!prev || Number(r.score || 0) >= Number(prev.score || 0)) {
+            mapByKey.set(key, {
+              id: r.id || key,
+              name: nameClean,
+              group: String(r.group || '-'),
+              school: schoolClean,
+              shift: String(r.shift || 'Matutino'),
+              level: Math.max(Number(prev?.level || 1), Number(r.level ?? 1)),
+              score: Math.max(Number(prev?.score || 0), Number(r.score || 0))
+            });
+          }
+        });
+        leaderboardEntries = Array.from(mapByKey.values());
+        renderLeaderboardTable();
+      };
+
+      window.__onAppsScriptSync = function (response) {
+        if (response && response.status === 'ok' && Array.isArray(response.scores)) {
+          window.mergeCloudLeaderboardRows(response.scores);
+          const badge = document.getElementById('syncStatusBadge');
+          if (badge) badge.textContent = '● Sincronizado';
+        }
+      };
+
+      function invokeAppsScriptJsonp(queryParamsObj) {
+        try {
+          const params = new URLSearchParams({ ...queryParamsObj, callback: '__onAppsScriptSync', _t: Date.now() });
+          const scriptEl = document.createElement('script');
+          scriptEl.src = `${_SYNC_CONFIG.scriptUrl}?${params.toString()}`;
+          scriptEl.async = true;
+          scriptEl.onload = () => scriptEl.remove();
+          scriptEl.onerror = () => scriptEl.remove();
+          document.body.appendChild(scriptEl);
+        } catch (e) {}
+      }
+
+      async function syncCurrentPlayerScore(silent = false) {
+        const currentLevelNum = PHASES[currentPhaseIndex].levelNumber;
+        const payload = {
+          id: `op_${playerProfile.name}_${playerProfile.school}`.replace(/\s+/g, '_'),
+          name: playerProfile.name,
+          group: playerProfile.group || '1°A',
+          school: playerProfile.school || 'Academia Científica',
+          shift: playerProfile.shift || 'Matutino',
+          level: currentLevelNum,
+          score,
+          molecules: totalMoleculesSynthesized,
+          timestamp: new Date().toISOString()
+        };
+
+        window.mergeCloudLeaderboardRows([payload]);
+        if (window.pushScoreToCloud) window.pushScoreToCloud(payload);
+
+        const badge = document.getElementById('syncStatusBadge');
+        const queryData = {
+          action: 'save',
+          name: payload.name,
+          group: payload.group,
+          school: payload.school,
+          shift: payload.shift,
+          level: String(payload.level),
+          score: String(payload.score),
+          _t: String(Date.now())
+        };
+        const qs = new URLSearchParams(queryData).toString();
+        let syncedViaCors = false;
+
+        try {
+          if (badge && !silent) badge.textContent = '⏳ Guardando...';
+          const res = await fetch(`${_SYNC_CONFIG.scriptUrl}?${qs}`, {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'omit',
+            redirect: 'follow'
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok' && Array.isArray(data.scores)) {
+            syncedViaCors = true;
+            window.mergeCloudLeaderboardRows(data.scores);
+            if (badge) badge.textContent = '● Sincronizado';
+          }
+        } catch (err) {}
+
+        if (!syncedViaCors) {
+          invokeAppsScriptJsonp(queryData);
+          try {
+            await fetch(`${_SYNC_CONFIG.scriptUrl}?${qs}`, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+          } catch (e) {}
+        }
+
+        renderLeaderboardTable();
+        if (!silent) {
+          spawnFloatingText(canvasCssWidth / 2, 70, '⚡ PUNTAJE Y ESCUELA SINCRONIZADOS', '#34d399');
+        }
+      }
+
+      async function fetchRemoteScoresSilently() {
+        try {
+          const res = await fetch(`${_SYNC_CONFIG.scriptUrl}?action=read&_t=${Date.now()}`, {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'omit',
+            redirect: 'follow'
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok' && Array.isArray(data.scores)) {
+            window.mergeCloudLeaderboardRows(data.scores);
+            const badge = document.getElementById('syncStatusBadge');
+            if (badge) badge.textContent = '● Sincronizado';
+            return;
+          }
+        } catch (e) {
+          invokeAppsScriptJsonp({ action: 'read' });
+        }
+      }
+
+      function renderLeaderboardTable() {
+        const tbodyInd = document.getElementById('leaderboardTableBody');
+        const tbodySch = document.getElementById('schoolLeaderboardTableBody');
+        if (!tbodyInd || !tbodySch) return;
+
+        const filterText = (document.getElementById('inpFilterLeaderboard')?.value || '').toLowerCase().trim();
+
+        // 1. Ranking Individual
+        const sortedInd = [...leaderboardEntries]
+          .sort((a, b) => (b.score || 0) - (a.score || 0))
+          .filter(it => !filterText ||
+            (it.name || '').toLowerCase().includes(filterText) ||
+            (it.school || '').toLowerCase().includes(filterText) ||
+            (it.shift || '').toLowerCase().includes(filterText));
+
+        const fragInd = document.createDocumentFragment();
+        sortedInd.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          const isMe = row.name === playerProfile.name && row.school === playerProfile.school;
+          tr.className = isMe ? 'bg-cyan-500/15 font-semibold' : 'hover:bg-slate-900/60';
+          const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}`));
+          tr.innerHTML = `
+            <td class="py-2.5 px-2.5 font-mono-code text-amber-300">${medal}</td>
+            <td class="py-2.5 px-2.5 text-white">
+              <div>${escapeHtml(row.name)}</div>
+              <div class="text-[10px] text-slate-400">Grupo: ${escapeHtml(row.group || '-')}</div>
+            </td>
+            <td class="py-2.5 px-2.5 text-cyan-200 font-medium">${escapeHtml(row.school || 'Academia')}</td>
+            <td class="py-2.5 px-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(row.shift || 'Matutino')}</span>
+            </td>
+            <td class="py-2.5 px-2.5 text-center font-mono-code text-emerald-300">Nv. ${row.level ?? 1}</td>
+            <td class="py-2.5 px-2.5 text-right font-display font-bold text-amber-300">${Number(row.score || 0).toLocaleString('es-MX')}</td>
+          `;
+          fragInd.appendChild(tr);
+        });
+        tbodyInd.innerHTML = '';
+        tbodyInd.appendChild(fragInd);
+
+        // 2. Score General por Escuela
+        const schoolMap = new Map();
+        leaderboardEntries.forEach(item => {
+          const schoolName = String(item.school || 'Academia Científica').trim();
+          const key = schoolName.toLowerCase();
+          if (!schoolMap.has(key)) {
+            schoolMap.set(key, { school: schoolName, shifts: new Set(), playersCount: 0, maxLevel: 0, totalScore: 0 });
+          }
+          const entry = schoolMap.get(key);
+          entry.shifts.add(item.shift || 'Matutino');
+          entry.playersCount++;
+          entry.maxLevel = Math.max(entry.maxLevel, Number(item.level || 1));
+          entry.totalScore += Number(item.score || 0);
+        });
+
+        const sortedSchools = Array.from(schoolMap.values())
+          .filter(s => !filterText || s.school.toLowerCase().includes(filterText))
+          .sort((a, b) => b.totalScore - a.totalScore);
+
+        const fragSch = document.createDocumentFragment();
+        sortedSchools.forEach((sch, idx) => {
+          const tr = document.createElement('tr');
+          const isMySch = sch.school.toLowerCase() === (playerProfile.school || '').toLowerCase();
+          tr.className = isMySch ? 'bg-amber-500/15 font-semibold' : 'hover:bg-slate-900/60';
+          const medal = idx === 0 ? '🏆' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}`));
+          tr.innerHTML = `
+            <td class="py-3 px-3 font-mono-code text-amber-300">${medal}</td>
+            <td class="py-3 px-3 text-white font-bold">${escapeHtml(sch.school)}</td>
+            <td class="py-3 px-3 text-center text-[11px] text-cyan-300">${escapeHtml(Array.from(sch.shifts).join(', '))}</td>
+            <td class="py-3 px-3 text-center font-mono-code text-slate-200">${sch.playersCount}</td>
+            <td class="py-3 px-3 text-center font-mono-code text-emerald-300">Nv. ${sch.maxLevel}</td>
+            <td class="py-3 px-3 text-right font-display font-black text-amber-300 text-sm">${sch.totalScore.toLocaleString('es-MX')}</td>
+          `;
+          fragSch.appendChild(tr);
+        });
+        tbodySch.innerHTML = '';
+        tbodySch.appendChild(fragSch);
+      }
+
+      /*************************************************************************
+       * 17. EVENTOS DE ENTRADA (MOUSE, TOUCH, TECLADO, ORIENTACIÓN Y MODALES)
+       *************************************************************************/
+      function getCanvasRelativeCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const pt = (e.touches && e.touches[0]) ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      }
+
+      function closeAllOverlaysIfOpen() {
+        const ids = ['pauseModal', 'leaderboardModal', 'playerModal'];
+        let closedAny = false;
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            el.classList.add('hidden');
+            closedAny = true;
+          }
+        });
+        if (closedAny) {
+          isGamePaused = false;
+          lastFrameTime = performance.now();
+        }
+        return closedAny;
+      }
+
+      function openPlayerModal() {
+        isGamePaused = true;
+        document.getElementById('inpPlayerName').value = playerProfile.isRegistered ? playerProfile.name : '';
+        document.getElementById('inpPlayerGroup').value = playerProfile.isRegistered ? playerProfile.group : '';
+        document.getElementById('inpPlayerSchool').value = playerProfile.isRegistered ? playerProfile.school : '';
+        document.getElementById('inpPlayerShift').value = playerProfile.shift || 'Matutino';
+        document.getElementById('playerModal').classList.remove('hidden');
+      }
+
+      function setupInputListeners() {
+        // Mouse y táctil sobre el tablero hexagonal
+        canvas.addEventListener('mousedown', (e) => {
+          const pos = getCanvasRelativeCoords(e);
+          startTraceAt(pos.x, pos.y);
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          const pos = getCanvasRelativeCoords(e);
+          continueTraceAt(pos.x, pos.y);
+        });
+        window.addEventListener('mouseup', () => { if (isDragging) finishTrace(); });
+
+        canvas.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          const pos = getCanvasRelativeCoords(e);
+          startTraceAt(pos.x, pos.y);
+        }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => {
+          e.preventDefault();
+          if (!isDragging) return;
+          const pos = getCanvasRelativeCoords(e);
+          continueTraceAt(pos.x, pos.y);
+        }, { passive: false });
+        window.addEventListener('touchend', () => { if (isDragging) finishTrace(); });
+        window.addEventListener('touchcancel', () => { if (isDragging) clearActiveTrace(); });
+
+        // Controles principales
+        document.getElementById('btnMoveLeft').onclick = () => moveFallingHorizontal(-1);
+        document.getElementById('btnMoveRight').onclick = () => moveFallingHorizontal(1);
+        document.getElementById('btnDropFast').onclick = () => stepFallingPieceDown();
+        document.getElementById('btnIonicPulse').onclick = () => triggerIonicPulse();
+
+        // Navegación del tutorial
+        document.getElementById('btnSkipTutorial').onclick = () => {
+          loadPhase(1, false);
+          spawnFloatingText(canvasCssWidth / 2, 70, '🚀 ¡NIVEL 1 ACTIVO!', '#34d399');
+        };
+        document.getElementById('btnTutPrev').onclick = () => {
+          tutorialLastFeedback = '';
+          setupTutorialBoardForStep(tutorialSubStep > 1 ? tutorialSubStep - 1 : 5);
+        };
+        document.getElementById('btnTutNext').onclick = () => {
+          tutorialLastFeedback = '';
+          setupTutorialBoardForStep(tutorialSubStep < 5 ? tutorialSubStep + 1 : 1);
+        };
+        document.getElementById('btnTutRespawn').onclick = () => {
+          tutorialLastFeedback = '';
+          setupTutorialBoardForStep(tutorialSubStep);
+          spawnFloatingText(canvasCssWidth / 2, 65, '↻ Átomos de práctica repuestos', '#38bdf8');
+        };
+
+        // Modo Práctica
+        document.getElementById('btnTogglePracticeHeader').onclick = () => togglePracticeMode();
+        document.getElementById('btnPlaceCheckpoint').onclick = () => placeQuantumCheckpoint(false);
+        document.getElementById('btnRespawnCheckpoint').onclick = () => respawnAtLastCheckpoint();
+        document.getElementById('btnDeleteCheckpoint').onclick = () => deleteLastCheckpoint();
+
+        // Menú de Pausa
+        document.getElementById('btnOpenPauseMenu').onclick = () => openPauseModal('tabValences');
+        document.getElementById('btnBannerAction').onclick = () => openPauseModal('tabHowTo');
+        document.getElementById('btnResumeGameTop').onclick = () => closePauseModal();
+        document.getElementById('btnResumeGameBottom').onclick = () => closePauseModal();
+        document.getElementById('btnResetBoardPause').onclick = () => {
+          loadPhase(currentPhaseIndex, false);
+          closePauseModal();
+        };
+        document.querySelectorAll('.pause-tab-btn').forEach(btn => {
+          btn.onclick = () => openPauseModal(btn.dataset.tab);
+        });
+        document.getElementById('chkAutoCheckpoint').onchange = (e) => { autoCheckpoint = e.target.checked; };
+        document.getElementById('btnToggleAudio').onclick = () => {
+          sfx.enabled = !sfx.enabled;
+          document.getElementById('audioIcon').textContent = sfx.enabled ? '🔊' : '🔇';
+          document.getElementById('audioText').textContent = sfx.enabled ? 'Sonido: ON' : 'Sonido: OFF';
+        };
+        document.getElementById('inpSearchElements').oninput = () => renderValenceLegend();
+        document.getElementById('selFilterElementTier').onchange = () => renderValenceLegend();
+
+        // Modal de Perfil de Jugador
+        document.getElementById('btnEditProfileHeader').onclick = () => openPlayerModal();
+        document.getElementById('btnClosePlayerModal').onclick = () => {
+          document.getElementById('playerModal').classList.add('hidden');
+          isGamePaused = false;
+          lastFrameTime = performance.now();
+        };
+        document.getElementById('playerProfileForm').onsubmit = (e) => {
+          e.preventDefault();
+          playerProfile = {
+            name: document.getElementById('inpPlayerName').value.trim() || 'Operador Cuántico',
+            group: document.getElementById('inpPlayerGroup').value.trim() || '1°A',
+            school: document.getElementById('inpPlayerSchool').value.trim() || 'Academia Científica',
+            shift: document.getElementById('inpPlayerShift').value || 'Matutino',
+            isRegistered: true
+          };
+          try { localStorage.setItem('octet_player_profile', JSON.stringify(playerProfile)); } catch (err) {}
+          document.getElementById('playerModal').classList.add('hidden');
+          isGamePaused = false;
+          lastFrameTime = performance.now();
+          updateAllUI();
+          syncCurrentPlayerScore(true);
+        };
+
+        // Modal de Clasificación
+        const btnTabInd = document.getElementById('btnTabRankIndividual');
+        const btnTabSch = document.getElementById('btnTabRankSchools');
+        const contInd = document.getElementById('individualLeaderboardContainer');
+        const contSch = document.getElementById('schoolLeaderboardContainer');
+
+        btnTabInd.onclick = () => {
+          contInd.classList.remove('hidden');
+          contSch.classList.add('hidden');
+          btnTabInd.className = 'px-3 py-1.5 rounded-xl font-display font-bold text-xs bg-amber-500/20 text-amber-300 border border-amber-400 transition';
+          btnTabSch.className = 'px-3 py-1.5 rounded-xl font-display font-bold text-xs bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition';
+        };
+        btnTabSch.onclick = () => {
+          contSch.classList.remove('hidden');
+          contInd.classList.add('hidden');
+          btnTabSch.className = 'px-3 py-1.5 rounded-xl font-display font-bold text-xs bg-amber-500/20 text-amber-300 border border-amber-400 transition';
+          btnTabInd.className = 'px-3 py-1.5 rounded-xl font-display font-bold text-xs bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition';
+        };
+
+        document.getElementById('btnOpenLeaderboard').onclick = () => {
+          isGamePaused = true;
+          fetchRemoteScoresSilently();
+          renderLeaderboardTable();
+          document.getElementById('leaderboardModal').classList.remove('hidden');
+        };
+        document.getElementById('btnCloseLeaderboard').onclick = () => {
+          document.getElementById('leaderboardModal').classList.add('hidden');
+          isGamePaused = false;
+          lastFrameTime = performance.now();
+        };
+        document.getElementById('btnSyncScoreNow').onclick = () => syncCurrentPlayerScore(false);
+        document.getElementById('inpFilterLeaderboard').oninput = () => renderLeaderboardTable();
+
+        // Teclado
+        window.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+          const key = e.key.toLowerCase();
+
+          if (key === 'escape') {
+            e.preventDefault();
+            if (!closeAllOverlaysIfOpen()) openPauseModal('tabValences');
+            return;
+          }
+          if (isGamePaused) return;
+
+          if (key === 'a' || key === 'arrowleft') { e.preventDefault(); moveFallingHorizontal(-1); }
+          else if (key === 'd' || key === 'arrowright') { e.preventDefault(); moveFallingHorizontal(1); }
+          else if (key === 's' || key === 'arrowdown') { e.preventDefault(); stepFallingPieceDown(); }
+          else if (key === ' ') { e.preventDefault(); triggerIonicPulse(); }
+          else if (key === 'z' && practiceMode) { e.preventDefault(); placeQuantumCheckpoint(false); }
+          else if (key === 'r' && practiceMode) { e.preventDefault(); respawnAtLastCheckpoint(); }
+          else if (key === 'x' && practiceMode) { e.preventDefault(); deleteLastCheckpoint(); }
+        });
+
+        // Recálculo inmediato ante cambios de tamaño u orientación (vertical ⇄ horizontal)
+        const handleViewportChange = () => {
+          updateCanvasGeometry();
+          setTimeout(updateCanvasGeometry, 120);
+        };
+        window.addEventListener('resize', handleViewportChange);
+        window.addEventListener('orientationchange', handleViewportChange);
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => updateCanvasGeometry()).observe(canvasStage);
+        }
+      }
+
+      /*************************************************************************
+       * 18. ARRANQUE DEL LABORATORIO CUÁNTICO
+       *************************************************************************/
+      window.onload = function () {
+        updateCanvasGeometry();
+        renderValenceLegend();
+        renderRecipeBook();
+        renderPhaseSelector();
+        renderLeaderboardTable();
+        fetchRemoteScoresSilently();
+        setupInputListeners();
+        loadPhase(0, true);
+
+        openPlayerModal();
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
