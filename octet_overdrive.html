@@ -23,19 +23,32 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Crítico para iOS Safari / WebKit: permite enfocar y escribir en formularios sin auto-zoom */
+    input, select, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      font-size: 16px;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
+      height: 100%;
+      height: 100vh;
       height: 100dvh;
       overflow: hidden;
       background-color: var(--bg-deep);
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.09) 0%, transparent 42%),
         radial-gradient(circle at 85% 85%, rgba(0, 255, 136, 0.07) 0%, transparent 42%),
         linear-gradient(to bottom, #03060f 0%, #080f22 100%);
       color: #e2e8f0;
       font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     .font-display {
@@ -62,10 +75,39 @@
     }
 
     .quantum-panel {
-      background: rgba(11, 18, 38, 0.88);
+      background: rgba(10, 17, 36, 0.88);
+      -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .webkit-blur-md {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .webkit-blur-lg {
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+
+    .scroll-touch {
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-sheet-tall {
+      height: 100%;
+    }
+    @media (min-width: 640px) {
+      .modal-sheet-tall {
+        height: 90vh;
+        height: 90dvh;
+      }
+      .modal-sheet-lb {
+        height: 88vh;
+        height: 88dvh;
+      }
     }
 
     .practice-active-border {
@@ -85,14 +127,47 @@
       box-shadow: 0 0 20px rgba(52, 211, 153, 0.68);
     }
 
-    .ionic-pulse-btn {
-      background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    /* Botón Pulso Iónico Fijo: estado en espera vs. estado cargado con latido luminoso */
+    .ionic-pulse-idle {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      color: #94a3b8;
+      box-shadow: none;
+      transition: all 0.2s ease;
     }
-    .ionic-pulse-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 22px rgba(236, 72, 153, 0.7);
+
+    @keyframes ionicHeartbeat {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 14px rgba(192, 132, 252, 0.55), 0 0 0 0 rgba(236, 72, 153, 0.55);
+      }
+      50% {
+        transform: scale(1.035);
+        box-shadow: 0 0 26px rgba(236, 72, 153, 0.92), 0 0 0 7px rgba(236, 72, 153, 0);
+      }
+    }
+
+    .ionic-pulse-ready {
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      border: 1px solid rgba(244, 114, 182, 0.9);
+      color: #ffffff;
+      animation: ionicHeartbeat 1.55s ease-in-out infinite;
+    }
+
+    @keyframes emeraldPulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(16, 185, 129, 0.45), 0 0 0 0 rgba(52, 211, 153, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 22px rgba(52, 211, 153, 0.9), 0 0 0 6px rgba(52, 211, 153, 0);
+      }
+    }
+
+    .tutorial-next-ready {
+      background: linear-gradient(135deg, #059669 0%, #10b981 55%, #34d399 100%) !important;
+      color: #022c22 !important;
+      border-color: #6ee7b7 !important;
+      animation: emeraldPulseGlow 1.5s ease-in-out infinite;
     }
 
     .pause-tab-btn.active {
@@ -109,12 +184,12 @@
 
     /* =====================================================================
        DISEÑO ADAPTATIVO VERTICAL (PORTRAIT) Y HORIZONTAL (LANDSCAPE)
-       Garantiza tablero visible al 100% sin desplazamiento indeseado
+       Visual-First: prioriza el tablero hexagonal en todo momento
        ===================================================================== */
     #gameWorkspace {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.45rem;
       min-height: 0;
     }
 
@@ -124,24 +199,17 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
+      order: 2;
     }
 
     #sideHudColumn {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex-shrink: 0;
-    }
-
-    /* En modo vertical (portrait), el HUD superior aparece encima del tablero */
-    #sideHudColumn {
       order: 1;
     }
-    #boardColumn {
-      order: 2;
-    }
 
-    /* En pantallas horizontales (móvil horizontal, tablet horizontal o escritorio) */
     @media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) {
       #gameWorkspace {
         flex-direction: row;
@@ -166,7 +234,6 @@
       }
     }
 
-    /* Compactación inteligente en teléfonos en orientación horizontal (altura reducida) */
     @media (orientation: landscape) and (max-height: 500px) {
       #mainHeader .header-inner {
         padding-top: 0.25rem;
@@ -176,11 +243,11 @@
         display: none;
       }
       #gameWorkspace {
-        padding-top: 0.35rem;
-        padding-bottom: 0.35rem;
+        padding-top: 0.3rem;
+        padding-bottom: 0.3rem;
       }
       #topHudPanel {
-        padding: 0.5rem;
+        padding: 0.45rem;
       }
       #tutorialWhyBox {
         font-size: 10px;
@@ -196,10 +263,9 @@
       }
     }
 
-    /* Seguridad en pantallas verticales muy pequeñas para evitar aplastamiento del tablero */
     @media (orientation: portrait) and (max-height: 680px) {
       #tutorialWhyBox {
-        max-height: 48px;
+        max-height: 44px;
         overflow-y: auto;
       }
       #mainFooter {
@@ -211,12 +277,12 @@
 <body class="flex flex-col">
 
   <!-- =======================================================================
-       CABECERA COMPACTA FIJA (VISIBLE EN VERTICAL Y HORIZONTAL)
+       CABECERA COMPACTA FIJA (VISUAL-FIRST + SELECTOR ES/EN + MÚSICA)
        ======================================================================= -->
-  <header id="mainHeader" class="shrink-0 w-full border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md z-30">
-    <div class="header-inner max-w-6xl mx-auto px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2">
+  <header id="mainHeader" class="shrink-0 w-full border-b border-slate-800/80 bg-slate-950/90 webkit-blur-md z-30">
+    <div class="header-inner max-w-6xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-2">
 
-      <!-- Identidad del Reactor y Perfil del Operador -->
+      <!-- Identidad del Reactor y Perfil -->
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-cyan-500/20 border border-cyan-300/40 shrink-0">
           <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -233,25 +299,25 @@
               NIVEL 0
             </span>
           </div>
-          <button id="btnEditProfileHeader" type="button" class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-300 hover:text-cyan-300 transition truncate max-w-[165px] sm:max-w-[240px]" title="Editar datos de operador">
+          <button id="btnEditProfileHeader" type="button" class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-300 hover:text-cyan-300 transition truncate max-w-[140px] sm:max-w-[230px]">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="headerPlayerSummary" class="truncate font-medium">Registrar Operador...</span>
-            <span class="text-[9px] sm:text-[10px] text-cyan-400 underline shrink-0">Editar</span>
+            <span id="headerPlayerSummary" class="truncate font-medium">Invitado</span>
+            <span data-i18n="edit" class="text-[9px] sm:text-[10px] text-cyan-400 underline shrink-0">Editar</span>
           </button>
         </div>
       </div>
 
-      <!-- Telemetría Vital: Puntaje y Estabilidad (Siempre visible en móvil y PC) -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <!-- Telemetría Vital: Puntaje y Estabilidad -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div class="bg-slate-900/90 px-2 sm:px-2.5 py-1 rounded-xl border border-slate-800 text-right">
-          <span class="text-[8px] sm:text-[9px] uppercase text-slate-400 block leading-none">Puntaje</span>
+          <span data-i18n="scoreLabel" class="text-[8px] sm:text-[9px] uppercase text-slate-400 block leading-none">Puntaje</span>
           <span id="scoreDisplay" class="font-display text-[11px] sm:text-sm font-black text-cyan-300">0</span>
         </div>
 
-        <div class="bg-slate-900/90 px-2 sm:px-2.5 py-1 rounded-xl border border-slate-800 min-w-[68px] sm:min-w-[94px]">
+        <div class="bg-slate-900/90 px-2 sm:px-2.5 py-1 rounded-xl border border-slate-800 min-w-[64px] sm:min-w-[92px]">
           <div class="flex items-center justify-between text-[8px] sm:text-[9px] uppercase text-slate-400 leading-none mb-1 gap-1">
-            <span class="hidden sm:inline">Estabilidad</span>
-            <span class="sm:hidden">Estab.</span>
+            <span data-i18n="stabilityShort" class="sm:hidden">Estab.</span>
+            <span data-i18n="stabilityLabel" class="hidden sm:inline">Estabilidad</span>
             <span id="stabilityText" class="font-mono-code font-bold text-emerald-400">100%</span>
           </div>
           <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -260,35 +326,43 @@
         </div>
       </div>
 
-      <!-- Acciones Rápidas: Ranking, Modo Práctica y Pausa -->
+      <!-- Acciones Rápidas: Idioma, Música, Ranking, Práctica y Pausa -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="btnOpenLeaderboard" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-display font-bold flex items-center gap-1 transition" title="Clasificación Individual y por Escuela">
+        <button id="btnToggleLangHeader" type="button" class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/35 text-[10px] sm:text-xs font-mono-code font-extrabold transition" title="Cambiar Idioma / Switch Language">
+          ES
+        </button>
+
+        <button id="btnToggleMusicHeader" type="button" class="px-2 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/35 text-xs font-display font-bold flex items-center transition" title="Música / Music [M]">
+          <span id="musicHeaderIcon">🎵</span>
+        </button>
+
+        <button id="btnOpenLeaderboard" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-display font-bold flex items-center gap-1 transition" title="Ranking">
           <span>🏆</span>
-          <span class="hidden md:inline">Puntajes</span>
+          <span data-i18n="scoresBtn" class="hidden md:inline">Puntajes</span>
         </button>
 
-        <button id="btnTogglePracticeHeader" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-emerald-500/40 text-xs font-display font-bold flex items-center gap-1 transition" title="Modo Práctica con Anclajes Cuánticos">
+        <button id="btnTogglePracticeHeader" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-emerald-500/40 text-xs font-display font-bold flex items-center gap-1 transition" title="Práctica / Practice">
           <span>💎</span>
-          <span id="practiceHeaderLabel" class="hidden md:inline">Práctica: OFF</span>
+          <span id="practiceHeaderLabel" class="hidden lg:inline">Práctica: OFF</span>
         </button>
 
-        <button id="btnOpenPauseMenu" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-display font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-1 shadow-lg shadow-cyan-500/25 transition" title="Menú de Pausa y Enciclopedia">
+        <button id="btnOpenPauseMenu" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-display font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-1 shadow-lg shadow-cyan-500/25 transition" title="Pausa / Pause [ESC]">
           <span>⏸️</span>
-          <span class="hidden sm:inline">Pausa</span>
+          <span data-i18n="pauseBtn" class="hidden sm:inline">Pausa</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- =======================================================================
-       ÁREA PRINCIPAL DE JUEGO (SE ADAPTA A VERTICAL Y HORIZONTAL)
+       ÁREA PRINCIPAL DE JUEGO (ADAPTATIVA VERTICAL Y HORIZONTAL)
        ======================================================================= -->
-  <main id="gameWorkspace" class="flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 overflow-hidden">
+  <main id="gameWorkspace" class="flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2 overflow-hidden">
 
-    <!-- COLUMNA DE TELEMETRÍA, PROGRESO, TUTORIAL Y CONTROLES -->
-    <aside id="sideHudColumn">
+    <!-- COLUMNA DE TELEMETRÍA, MISIÓN VISUAL Y CONTROLES CONTEXTUALES -->
+    <aside id="sideHudColumn" class="scroll-touch">
 
-      <!-- Panel Superior: Nivel, Cola de Átomos, Progreso y Tutorial/Misión -->
+      <!-- Panel Superior: Nivel, Cola, Progreso y Tarjeta Visual-First -->
       <section id="topHudPanel" class="w-full quantum-panel rounded-2xl p-2 sm:p-3 transition-all duration-300 flex flex-col gap-1.5">
         <div class="flex flex-wrap items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
@@ -296,17 +370,17 @@
               NIVEL 0
             </span>
             <h2 id="currentPhaseTitle" class="font-display text-[11px] sm:text-xs font-bold text-white truncate">
-              Dominio de Enlaces Químicos
+              Laboratorio de Enlaces
             </h2>
           </div>
 
-          <!-- Cola de Siguientes Átomos y Salto al Nivel 1 -->
+          <!-- Cola de Átomos (Reactor) o Enlace Discreto "Saltar Tutorial" (Nivel 0) -->
           <div class="flex items-center gap-1.5 ml-auto shrink-0">
-            <button id="btnSkipTutorial" type="button" class="hidden px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-300 text-[10px] font-display font-bold uppercase transition">
-              Nivel 1 ▶
+            <button id="btnSkipTutorial" type="button" class="hidden px-2 py-0.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-slate-200 text-[9px] sm:text-[10px] font-medium transition">
+              Saltar tutorial
             </button>
-            <div class="flex items-center gap-1 bg-slate-950/85 px-1.5 py-0.5 rounded-xl border border-slate-800">
-              <span class="text-[8px] sm:text-[9px] uppercase text-slate-400 font-semibold">Cola:</span>
+            <div id="nextQueueBox" class="flex items-center gap-1 bg-slate-950/85 px-1.5 py-0.5 rounded-xl border border-slate-800">
+              <span data-i18n="queueLabel" class="text-[8px] sm:text-[9px] uppercase text-slate-400 font-semibold">Cola:</span>
               <div id="nextQueueContainer" class="flex items-center gap-1"></div>
             </div>
           </div>
@@ -316,64 +390,86 @@
         <div class="relative w-full h-3.5 sm:h-4 bg-slate-950 rounded-full border border-slate-700/80 overflow-visible flex items-center px-0.5">
           <div id="phaseProgressBar" class="h-2.5 sm:h-3 rounded-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-lime-300 transition-all duration-300 shadow-[0_0_12px_rgba(16,185,129,0.5)]" style="width: 0%"></div>
           <span id="phaseProgressText" class="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[9px] font-mono-code font-extrabold text-white drop-shadow truncate px-2">
-            PROGRESO DE NIVEL: 0%
+            0%
           </span>
           <div id="checkpointMarkersTrack" class="absolute inset-0 pointer-events-none"></div>
         </div>
 
-        <!-- Banner de Misión y Laboratorio Tutorial Interactivo (5 Lecciones) -->
-        <div id="missionBanner" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-xs flex flex-col gap-1.5">
-          <!-- Selector de Lecciones (Visible únicamente en Nivel 0) -->
-          <div id="tutorialNavBar" class="hidden flex flex-wrap items-center justify-between gap-1 pb-1.5 border-b border-amber-400/20">
+        <!-- Tarjeta Visual-First de Misión / Tutorial -->
+        <div id="missionBanner" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-900/85 border border-cyan-500/25 text-slate-100 text-xs flex flex-col gap-1.5">
+          <!-- Pastillas de Lecciones (Solo en Nivel 0) -->
+          <div id="tutorialNavBar" class="hidden flex items-center justify-between gap-1 pb-1.5 border-b border-slate-800">
             <div id="tutorialLessonPills" class="flex flex-wrap items-center gap-1"></div>
-            <div class="flex items-center gap-1 ml-auto">
-              <button id="btnTutPrev" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-display font-bold transition" title="Lección anterior">◀</button>
-              <button id="btnTutRespawn" type="button" class="px-2 py-0.5 rounded-lg bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-200 text-[10px] font-display font-bold transition" title="Reponer átomos de esta lección">↻ Reponer</button>
-              <button id="btnTutNext" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-display font-bold transition" title="Siguiente lección">▶</button>
-            </div>
           </div>
 
-          <div class="flex items-start justify-between gap-1.5">
-            <div class="flex items-start gap-1.5 min-w-0 flex-1">
-              <span id="missionIcon" class="text-sm sm:text-base leading-none mt-0.5 shrink-0">🔗</span>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2 min-w-0 flex-1">
+              <span id="missionIcon" class="text-base sm:text-lg leading-none mt-0.5 shrink-0">🔗</span>
               <div class="min-w-0 flex-1">
-                <div id="tutorialStepTitle" class="font-bold text-amber-300 uppercase text-[10px] tracking-wide leading-tight">
-                  LECCIÓN 1/5: ENLACE SIMPLE (—)
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span id="tutorialStepTitle" class="font-display font-bold text-amber-300 uppercase text-[10px] tracking-wide leading-tight">
+                    1/5 • SIMPLE (—)
+                  </span>
+                  <span id="tutorialFormulaChip" class="hidden px-1.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-mono-code font-bold text-[10px] leading-none">
+                    H — O — H
+                  </span>
                 </div>
                 <p id="tutorialStepDesc" class="text-slate-100 text-[10px] sm:text-[11px] mt-0.5 leading-snug">
-                  Arrastra entre átomos vecinos para compartir electrones.
+                  Arrastra entre átomos vecinos.
                 </p>
-                <div id="tutorialWhyBox" class="hidden mt-1 px-2 py-1 rounded-lg bg-slate-950/80 border border-cyan-500/25 text-[10px] sm:text-[11px] text-cyan-100 leading-snug"></div>
+                <div id="tutorialWhyBox" class="hidden mt-1 px-2 py-1 rounded-lg bg-slate-950/85 border border-cyan-500/25 text-[10px] text-cyan-100 leading-snug"></div>
               </div>
             </div>
-            <button id="btnBannerAction" type="button" class="shrink-0 px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-semibold text-[9px] sm:text-[10px] transition">
+            <button id="btnBannerAction" type="button" data-i18n="guideShort" class="shrink-0 px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-semibold text-[9px] sm:text-[10px] transition">
               Guía
             </button>
           </div>
         </div>
       </section>
 
-      <!-- Panel de Controles de Inyección, Pulso Iónico y Anclajes Cuánticos -->
+      <!-- BARRA INFERIOR CONTEXTUAL + PULSO IÓNICO FIJO CON LATIDO LUMINOSO -->
       <section id="controlsPanel" class="w-full quantum-panel rounded-2xl p-2 flex flex-col gap-1.5">
         <div class="grid grid-cols-4 gap-1.5 w-full">
-          <button id="btnMoveLeft" type="button" class="py-2 sm:py-2.5 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-cyan-950 text-cyan-200 font-display font-bold text-[11px] sm:text-xs border border-slate-700/80 flex items-center justify-center gap-1 transition" title="Mover pieza a la izquierda [A]">
-            <span>◀</span>
-            <span class="hidden xl:inline">Izq</span>
+
+          <!-- 3 BOTONES CONTEXTUALES: MODO TUTORIAL (PISTA, REPONER, SIGUIENTE) -->
+          <button id="btnTutHint" type="button" class="hidden min-h-[42px] py-2 px-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:bg-amber-500/35 text-amber-200 font-display font-bold text-[10px] sm:text-xs border border-amber-400/45 flex items-center justify-center gap-1 transition">
+            <span>💡</span>
+            <span data-i18n="hintBtn" class="truncate">Pista</span>
           </button>
 
-          <button id="btnDropFast" type="button" class="py-2 sm:py-2.5 px-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 active:bg-cyan-800 text-cyan-300 font-display font-bold text-[11px] sm:text-xs border border-cyan-500/30 flex items-center justify-center gap-1 transition" title="Bajar pieza [S]">
-            <span>▼</span>
-            <span>Bajar</span>
+          <button id="btnTutRespawnBar" type="button" class="hidden min-h-[42px] py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-cyan-950 text-cyan-200 font-display font-bold text-[10px] sm:text-xs border border-slate-700/90 flex items-center justify-center gap-1 transition">
+            <span>↻</span>
+            <span data-i18n="respawnBtn" class="truncate">Reponer</span>
           </button>
 
-          <button id="btnMoveRight" type="button" class="py-2 sm:py-2.5 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-cyan-950 text-cyan-200 font-display font-bold text-[11px] sm:text-xs border border-slate-700/80 flex items-center justify-center gap-1 transition" title="Mover pieza a la derecha [D]">
-            <span class="hidden xl:inline">Der</span>
+          <button id="btnTutNextBar" type="button" class="hidden min-h-[42px] py-2 px-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-display font-black text-[10px] sm:text-xs border border-cyan-500/40 flex items-center justify-center gap-1 transition">
+            <span id="tutNextBarLabel" class="truncate">Sig.</span>
             <span>▶</span>
           </button>
 
-          <button id="btnIonicPulse" type="button" class="ionic-pulse-btn py-2 sm:py-2.5 px-1.5 rounded-xl text-white font-display font-bold text-[10px] sm:text-xs uppercase flex items-center justify-center gap-1" title="Compacta columnas y cristaliza pares iónicos/metálicos [ESPACIO]">
+          <!-- 3 BOTONES CONTEXTUALES: MODO REACTOR EN VIVO (IZQ, BAJAR, DER) -->
+          <button id="btnMoveLeft" type="button" class="min-h-[42px] py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-cyan-950 text-cyan-200 font-display font-bold text-xs border border-slate-700/80 flex items-center justify-center gap-1 transition" title="[A]">
+            <span>◀</span>
+            <span data-i18n="leftBtn" class="hidden xl:inline">Izq</span>
+          </button>
+
+          <button id="btnDropFast" type="button" class="min-h-[42px] py-2 px-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 active:bg-cyan-800 text-cyan-300 font-display font-bold text-[11px] sm:text-xs border border-cyan-500/35 flex items-center justify-center gap-1 transition" title="[S]">
+            <span>▼</span>
+            <span data-i18n="dropBtn">Bajar</span>
+          </button>
+
+          <button id="btnMoveRight" type="button" class="min-h-[42px] py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-cyan-950 text-cyan-200 font-display font-bold text-xs border border-slate-700/80 flex items-center justify-center gap-1 transition" title="[D]">
+            <span data-i18n="rightBtn" class="hidden xl:inline">Der</span>
+            <span>▶</span>
+          </button>
+
+          <!-- SLOT 4 SIEMPRE FIJO: PULSO IÓNICO (LATE Y BRILLA CUANDO ESTÁ CARGADO) -->
+          <button id="btnIonicPulse" type="button" class="relative min-h-[42px] ionic-pulse-idle py-2 px-1.5 rounded-xl font-display font-black text-[10px] sm:text-xs uppercase flex items-center justify-center gap-1" title="[ESPACIO / SPACE]">
             <span>⚡</span>
-            <span class="truncate">Pulso</span>
+            <span data-i18n="pulseBtn" class="truncate">Pulso</span>
+            <span id="ionicPulseCountBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-slate-950 font-mono-code font-black text-[10px] flex items-center justify-center shadow-md border border-white">
+              1
+            </span>
           </button>
         </div>
 
@@ -382,7 +478,7 @@
           <div class="flex items-center gap-1.5 px-1">
             <span class="text-[10px] sm:text-xs font-display font-black text-emerald-300" id="attemptCounterText">INTENTO #1</span>
             <span id="cpCountBadge" class="text-[9px] sm:text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              0 Anclajes
+              0
             </span>
           </div>
           <div class="flex items-center gap-1">
@@ -391,7 +487,7 @@
               <span>[Z]</span>
             </button>
             <button id="btnRespawnCheckpoint" type="button" class="bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-200 px-2 py-1 rounded-lg text-[10px] font-display font-bold">
-              Restaurar [R]
+              <span data-i18n="restoreBtn">Restaurar</span> [R]
             </button>
             <button id="btnDeleteCheckpoint" type="button" class="bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-rose-200 px-2 py-1 rounded-lg text-[10px] font-display font-bold">
               ✕ [X]
@@ -402,16 +498,16 @@
 
     </aside>
 
-    <!-- COLUMNA PRINCIPAL DEL TABLERO HEXAGONAL (SIEMPRE PRIORITARIO) -->
+    <!-- COLUMNA PRINCIPAL DEL TABLERO HEXAGONAL -->
     <section id="boardColumn">
       <div id="canvasWrapper" class="relative w-full h-full quantum-panel rounded-2xl p-1.5 sm:p-2 flex flex-col overflow-hidden transition-all duration-300">
 
         <!-- Píldora de Telemetría de Trazo en Vivo -->
         <div id="traceHUD" class="shrink-0 w-full flex items-center justify-between px-2.5 py-1 mb-1 rounded-xl bg-slate-950/90 border border-slate-800/90 text-xs">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+            <span id="traceDot" class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
             <span id="traceStatusText" class="text-slate-300 text-[10px] sm:text-xs font-medium truncate">
-              Arrastra entre hexágonos para enlazar (ida y vuelta sube a = o ≡)
+              Arrastra entre hexágonos • ida y vuelta = / ≡
             </span>
           </div>
           <span id="traceFormulaPreview" class="font-mono-code font-bold text-cyan-300 text-[11px] sm:text-xs whitespace-nowrap ml-2">
@@ -423,8 +519,35 @@
         <div id="canvasStage" class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
           <canvas id="hexCanvas" class="w-full h-full rounded-xl cursor-crosshair"></canvas>
 
+          <!-- TARJETA VISUAL DE LOGRO AL COMPLETAR LECCIÓN DEL TUTORIAL -->
+          <div id="tutorialCompleteCard" class="hidden absolute inset-x-3 bottom-3 sm:inset-auto sm:bottom-4 sm:w-[92%] sm:max-w-md quantum-panel rounded-2xl p-3.5 sm:p-4 border-2 border-emerald-400/80 shadow-2xl z-20 text-center">
+            <div class="flex items-center justify-center gap-2 mb-1">
+              <span id="tutCompleteIcon" class="text-2xl">✨</span>
+              <h3 id="tutCompleteTitle" class="font-display text-xs sm:text-sm font-black text-emerald-300 uppercase">
+                ¡LECCIÓN DOMINADA!
+              </h3>
+            </div>
+            <div id="tutCompleteFormula" class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/40 font-mono-code font-bold text-xs text-emerald-200 mb-1.5">
+              H — O — H
+            </div>
+            <p id="tutCompleteDesc" class="text-[11px] sm:text-xs text-slate-200 mb-3 leading-snug">
+              ¡Excelente! Ahora aprende el siguiente tipo de enlace.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button id="btnTutCardNext" type="button" class="tutorial-next-ready flex-1 min-w-[160px] py-2.5 px-3 rounded-xl font-display font-black text-xs uppercase tracking-wide border transition">
+                Siguiente Lección ▶
+              </button>
+              <button id="btnTutCardFreeLab" type="button" class="hidden py-2.5 px-3 rounded-xl bg-cyan-950 hover:bg-cyan-900 border border-cyan-400/50 text-cyan-200 font-display font-bold text-xs transition">
+                🧪 Lab ∞
+              </button>
+              <button id="btnTutCardPractice" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800/95 hover:bg-slate-700 border border-slate-600 text-slate-200 font-display font-bold text-xs transition">
+                ↻ Practicar
+              </button>
+            </div>
+          </div>
+
           <!-- Modal Superpuesto de Colapso / Aviso de Tablero -->
-          <div id="boardModalOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center z-20 rounded-xl">
+          <div id="boardModalOverlay" class="hidden absolute inset-0 bg-slate-950/90 webkit-blur-md flex flex-col items-center justify-center p-4 text-center z-20 rounded-xl">
             <div id="modalIcon" class="text-4xl sm:text-5xl mb-2">💥</div>
             <h3 id="modalTitle" class="font-display text-base sm:text-xl font-black text-cyan-300 mb-1.5">
               SOBRECARGA DEL REACTOR
@@ -433,10 +556,10 @@
               Estabilidad crítica alcanzada.
             </p>
             <div class="flex flex-wrap items-center justify-center gap-2.5">
-              <button id="btnModalPrimary" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/30 hover:scale-105 transition">
+              <button id="btnModalPrimary" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/30 hover:scale-105 transition">
                 Reintentar ▶
               </button>
-              <button id="btnModalSecondary" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-xs uppercase tracking-wider border border-slate-600 transition">
+              <button id="btnModalSecondary" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-xs uppercase tracking-wider border border-slate-600 transition">
                 Menú
               </button>
             </div>
@@ -451,30 +574,34 @@
   <!-- =======================================================================
        MENÚ DE PAUSA Y ENCICLOPEDIA DE LOS 118 ELEMENTOS
        ======================================================================= -->
-  <div id="pauseModal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-lg z-50 flex items-center justify-center p-0 sm:p-4">
-    <div class="quantum-panel w-full h-[100dvh] sm:h-[90dvh] sm:max-h-[820px] max-w-4xl sm:rounded-2xl border-0 sm:border border-cyan-500/40 shadow-2xl flex flex-col overflow-hidden">
+  <div id="pauseModal" class="hidden fixed inset-0 bg-slate-950/95 webkit-blur-lg z-50 flex items-center justify-center p-0 sm:p-4">
+    <div class="quantum-panel modal-sheet-tall w-full sm:max-h-[820px] max-w-4xl sm:rounded-2xl border-0 sm:border border-cyan-500/40 shadow-2xl flex flex-col overflow-hidden">
 
       <!-- Cabecera Fija -->
       <div class="compact-modal-header shrink-0 px-3.5 py-3 sm:px-5 sm:py-3.5 border-b border-slate-800 bg-slate-950/95 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="text-lg sm:text-xl shrink-0">⏸️</span>
           <div class="min-w-0">
-            <h2 class="font-display text-xs sm:text-base font-black text-cyan-300 tracking-wide truncate">
+            <h2 data-i18n="pauseTitle" class="font-display text-xs sm:text-base font-black text-cyan-300 tracking-wide truncate">
               PAUSA Y ENCICLOPEDIA (118 ELEMENTOS)
             </h2>
-            <p class="text-[10px] sm:text-xs text-slate-300 truncate">
-              Consulta valencias, recetario molecular, peligros químicos y niveles
+            <p data-i18n="pauseSubtitle" class="text-[10px] sm:text-xs text-slate-300 truncate">
+              Valencias, recetario molecular, peligros químicos y niveles
             </p>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnToggleMusicPause" type="button" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-indigo-300 border border-slate-700 flex items-center gap-1 transition">
+            <span id="musicPauseIcon">🎵</span>
+            <span id="musicPauseText" class="hidden sm:inline">Música: ON</span>
+          </button>
           <button id="btnToggleAudio" type="button" class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 flex items-center gap-1 transition">
             <span id="audioIcon">🔊</span>
-            <span id="audioText" class="hidden sm:inline">Sonido: ON</span>
+            <span id="audioText" class="hidden sm:inline">SFX: ON</span>
           </button>
           <button id="btnResumeGameTop" type="button" class="px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-xs uppercase tracking-wider transition shadow-md shadow-emerald-500/20">
-            ▶ Jugar
+            ▶ <span data-i18n="playBtn">Jugar</span>
           </button>
         </div>
       </div>
@@ -483,47 +610,34 @@
       <div class="compact-modal-tabs shrink-0 px-3 py-2 sm:px-5 bg-slate-900/95 border-b border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         <button data-tab="tabValences" type="button" class="pause-tab-btn active px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-950/90 text-[11px] sm:text-xs font-display font-bold text-slate-200 flex items-center justify-center gap-1.5 transition">
           <span>⚛️</span>
-          <span>118 Elementos</span>
+          <span data-i18n="tabElements">118 Elementos</span>
         </button>
         <button data-tab="tabRecipes" type="button" class="pause-tab-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-950/90 text-[11px] sm:text-xs font-display font-bold text-slate-200 flex items-center justify-center gap-1.5 transition">
           <span>🧪</span>
-          <span>Recetario (<span id="discoveredCountBadge">0/32</span>)</span>
+          <span><span data-i18n="tabRecipes">Recetario</span> (<span id="discoveredCountBadge">0/32</span>)</span>
         </button>
         <button data-tab="tabHowTo" type="button" class="pause-tab-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-950/90 text-[11px] sm:text-xs font-display font-bold text-slate-200 flex items-center justify-center gap-1.5 transition">
           <span>⚡</span>
-          <span>Guía y Peligros</span>
+          <span data-i18n="tabGuide">Guía y Peligros</span>
         </button>
         <button data-tab="tabLevels" type="button" class="pause-tab-btn px-2.5 py-2 rounded-xl border border-slate-700 bg-slate-950/90 text-[11px] sm:text-xs font-display font-bold text-slate-200 flex items-center justify-center gap-1.5 transition">
           <span>🚀</span>
-          <span>10 Niveles</span>
+          <span data-i18n="tabLevels">10 Niveles</span>
         </button>
       </div>
 
       <!-- Cuerpo Desplazable -->
-      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 py-3 sm:px-5 sm:py-4 space-y-3">
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-touch px-3.5 py-3 sm:px-5 sm:py-4 space-y-3">
 
         <!-- PESTAÑA 1: TABLA DE VALENCIAS (118 ELEMENTOS) -->
         <div id="tabValences" class="pause-tab-content space-y-3">
-          <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs sm:text-sm text-slate-100 leading-relaxed">
-            Cada átomo busca completar <b>8 electrones</b> en su capa de valencia (el <b>Hidrógeno</b> y <b>Helio</b> completan dueto de <b>2</b>). Los metales como <b>Hierro (Fe)</b>, <b>Cobre (Cu)</b> o <b>Sodio (Na)</b> transfieren sus electrones al arrastrarlos hacia no-metales (<b>O, S, Cl, C</b>) o al disparar el <b>Pulso Iónico</b>.
+          <div id="valencesIntroBox" class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs sm:text-sm text-slate-100 leading-relaxed">
+            Cada átomo busca completar <b>8e⁻</b> (<b>H</b> y <b>He</b> usan <b>2e⁻</b>). Los metales (<b>Fe, Cu, Na</b>) transfieren electrones al arrastrarlos o al pulsar <b>⚡ Pulso</b>.
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="inpSearchElements" placeholder="🔍 Buscar entre los 118 elementos (ej. Fe, Hierro, Oro, U, 26)..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm focus:border-cyan-400 focus:outline-none" />
-            <select id="selFilterElementTier" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 text-xs sm:text-sm font-semibold focus:border-cyan-400 focus:outline-none">
-              <option value="all">Todos los 118 Elementos</option>
-              <option value="current">Activos en mi Nivel Actual</option>
-              <option value="1">Nivel 1: Biósfera (H, C, N, O)</option>
-              <option value="2">Nivel 2: Sales y Electrolitos (Na, K, Ca, Cl, F)</option>
-              <option value="3">Nivel 3: Hierro (Fe) y Corteza (Al, Si, S, Cu, Zn)</option>
-              <option value="4">Nivel 4: Transición Industrial (Ti, Cr, Mn, Ni, Ag)</option>
-              <option value="5">Nivel 5: Semiconductores y Metaloides (B, Ge, As, Br, I)</option>
-              <option value="6">Nivel 6: Metales Preciosos (Au, Pt, W, Hg, Pb)</option>
-              <option value="7">Nivel 7: Lantánidos / Tierras Raras (Nd, Ce, Eu...)</option>
-              <option value="8">Nivel 8: Gases Nobles y Reactivos Extremos (Xe, Rn, Ra)</option>
-              <option value="9">Nivel 9: Actínidos Nucleares (U, Pu, Th...)</option>
-              <option value="10">Nivel 10: Superpesados (Rf a Og)</option>
-            </select>
+            <input type="text" id="inpSearchElements" data-i18n-placeholder="searchElementsPh" placeholder="🔍 Buscar elemento (ej. Fe, Hierro, Oro, 26)..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            <select id="selFilterElementTier" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 font-semibold focus:border-cyan-400 focus:outline-none"></select>
           </div>
 
           <div id="valenceLegendContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
@@ -531,67 +645,34 @@
 
         <!-- PESTAÑA 2: RECETARIO MOLECULAR -->
         <div id="tabRecipes" class="pause-tab-content hidden space-y-3">
-          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm text-slate-100 leading-relaxed">
-            Sintetiza compuestos reales (agua, óxidos de hierro, sales, ácidos, hidrocarburos y combustible nuclear) para desbloquear su ficha técnica y activar poderes sobre el reactor.
+          <div data-i18n="recipesIntro" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm text-slate-100 leading-relaxed">
+            Sintetiza compuestos reales para desbloquear su ficha y activar bonificaciones en el reactor.
           </div>
           <div id="recipeListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- PESTAÑA 3: GUÍA DE ENLACES Y REACCIONES ADVERSAS -->
         <div id="tabHowTo" class="pause-tab-content hidden space-y-3 text-xs sm:text-sm text-slate-100 leading-relaxed">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            <div class="p-3.5 rounded-xl bg-slate-900 border border-cyan-500/40">
-              <h4 class="font-display font-bold text-cyan-300 text-xs sm:text-sm uppercase mb-1.5">1. Enlace Simple (—)</h4>
-              <p class="text-slate-200 text-xs">Arrastra de un átomo a su vecino. Comparten o transfieren 1 par (+1e⁻). Ejemplo: <b>H — O — H</b> (Agua) o <b>Cl — Fe — Cl</b> (Cloruro Ferroso).</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/40">
-              <h4 class="font-display font-bold text-emerald-300 text-xs sm:text-sm uppercase mb-1.5">2. Enlace Doble (=) y Triple (≡)</h4>
-              <p class="text-slate-200 text-xs">Sin soltar, <b>regresa ida y vuelta (A ⇄ B)</b> para subir a Doble (<b>=</b>, +2e⁻) o Triple (<b>≡</b>, +3e⁻). Ejemplo: <b>Fe = O</b>, <b>O = C = O</b> o <b>N ≡ N</b>.</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-900 border border-purple-500/40">
-              <h4 class="font-display font-bold text-purple-300 text-xs sm:text-sm uppercase mb-1.5">3. Pulso Iónico [ESPACIO]</h4>
-              <p class="text-slate-200 text-xs">Presiona <b>⚡ Pulso</b> para compactar columnas y cristalizar automáticamente metales (<b>Na, K, Mg, Ca, Fe, Cu, Al</b>) con receptores (<b>Cl, F, O, S, N</b>).</p>
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-2">
-            <h4 class="font-display font-bold text-rose-300 text-xs sm:text-sm uppercase flex items-center gap-1.5">
-              <span>☣️</span>
-              <span>Reacciones Adversas con el Entorno (Cuando la Entropía llega al 100%)</span>
-            </h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
-              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-rose-500/30">
-                <b class="text-rose-300">🔥 Flúor y Halógenos Hipergólicos:</b> Ignición espontánea que vaporiza átomos adyacentes (<b>-250 pts</b>, <b>-12% estabilidad</b>).
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-lime-500/30">
-                <b class="text-lime-300">🧪 Corrosión Ácida:</b> Azufre, Cloro, Nitrógeno o Fósforo con H/O forman ácido que derrite piezas inferiores (<b>-180 pts</b>).
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-amber-500/30">
-                <b class="text-amber-300">⚗️ Quemadura Cáustica (Bases):</b> Sodio, Potasio o Calcio forman hidróxidos cáusticos que corroen el entorno (<b>-160 pts</b>).
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-orange-500/30">
-                <b class="text-orange-300">⚙️ Herrumbre y Radiólisis:</b> El Hierro (Fe) y metales se oxidan contaminando vecinos (<b>-140 pts</b>); los Actínidos (U, Pu) irradian el tablero (<b>-300 pts</b>).
-              </div>
-            </div>
-          </div>
+          <div id="howToGridContainer" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+          <div id="hazardsBoxContainer" class="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-2"></div>
         </div>
 
         <!-- PESTAÑA 4: SELECTOR DE LOS 10 NIVELES Y CONFIGURACIÓN -->
         <div id="tabLevels" class="pause-tab-content hidden space-y-3">
           <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
-            <h4 class="font-display text-xs sm:text-sm font-bold uppercase text-cyan-300 mb-1.5">Selector de Nivel del Reactor (Nivel 0 al Nivel 10)</h4>
-            <p class="text-xs text-slate-300 mb-3">Ordenados por complejidad de enlaces y frecuencia natural: desde moléculas vitales y el Hierro (Fe) hasta lantánidos, actínidos y superpesados.</p>
+            <h4 data-i18n="levelSelectorTitle" class="font-display text-xs sm:text-sm font-bold uppercase text-cyan-300 mb-1.5">Selector de Nivel (0 al 10)</h4>
+            <p data-i18n="levelSelectorDesc" class="text-xs text-slate-300 mb-3">Ordenados por complejidad de enlaces y frecuencia natural.</p>
             <div id="phaseSelectorContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
           <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 class="font-display text-xs sm:text-sm font-bold uppercase text-emerald-300">Anclaje Cuántico Automático</h4>
-              <p class="text-xs text-slate-300">Guarda un punto de control automático tras cada síntesis en Modo Práctica.</p>
+              <h4 data-i18n="autoAnchorTitle" class="font-display text-xs sm:text-sm font-bold uppercase text-emerald-300">Anclaje Cuántico Automático</h4>
+              <p data-i18n="autoAnchorDesc" class="text-xs text-slate-300">Guarda un punto de control automático tras cada síntesis en Modo Práctica.</p>
             </div>
             <label class="flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-100 font-semibold">
               <input type="checkbox" id="chkAutoCheckpoint" checked class="w-4 h-4 rounded bg-slate-900 border-emerald-500 accent-emerald-400" />
-              <span>Auto-Anclaje Activo</span>
+              <span data-i18n="autoAnchorToggle">Auto-Anclaje</span>
             </label>
           </div>
         </div>
@@ -601,50 +682,55 @@
       <!-- Pie Fijo -->
       <div class="shrink-0 px-3.5 py-2.5 sm:px-5 sm:py-3 border-t border-slate-800 bg-slate-950 flex items-center justify-between gap-2">
         <button id="btnResetBoardPause" type="button" class="px-3 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/40 font-display font-bold text-xs uppercase transition">
-          ↺ Reiniciar Nivel
+          ↺ <span data-i18n="resetLevelBtn">Reiniciar Nivel</span>
         </button>
         <button id="btnResumeGameBottom" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-display font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/25">
-          ▶ Volver al Juego
+          ▶ <span data-i18n="resumeBtn">Volver al Juego</span>
         </button>
       </div>
     </div>
   </div>
 
   <!-- =======================================================================
-       MODAL DE REGISTRO DE OPERADOR (NOMBRE, GRUPO, ESCUELA Y TURNO)
+       MODAL DE BIENVENIDA / REGISTRO (CON OPCIÓN INVITADO 1-TAP PARA iOS)
        ======================================================================= -->
-  <div id="playerModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 overflow-y-auto">
+  <div id="playerModal" class="hidden fixed inset-0 bg-slate-950/90 webkit-blur-md z-50 flex items-center justify-center p-3 overflow-y-auto scroll-touch">
     <div class="quantum-panel max-w-md w-full rounded-2xl p-4 sm:p-5 border border-cyan-500/40 shadow-2xl my-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3.5">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">🧑‍🔬</span>
-          <div>
-            <h2 class="font-display text-sm sm:text-base font-black text-cyan-300">
-              REGISTRO DE OPERADOR CUÁNTICO
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3.5 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-2xl shrink-0">🧑‍🔬</span>
+          <div class="min-w-0">
+            <h2 data-i18n="profileTitle" class="font-display text-sm sm:text-base font-black text-cyan-300 truncate">
+              REGISTRO DE OPERADOR
             </h2>
-            <p class="text-[11px] text-slate-400">
-              Participa en el Ranking Individual y por Escuela
+            <p data-i18n="profileSubtitle" class="text-[11px] text-slate-400 truncate">
+              Guarda tu puntaje en el Ranking por Escuela
             </p>
           </div>
         </div>
-        <button id="btnClosePlayerModal" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
-          ✕
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnToggleLangModal" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 font-mono-code font-extrabold text-xs">
+            ES / EN
+          </button>
+          <button id="btnClosePlayerModal" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
+            ✕
+          </button>
+        </div>
       </div>
 
       <form id="playerProfileForm" class="space-y-3 text-xs">
         <div>
-          <label for="inpPlayerName" class="block text-slate-300 font-semibold mb-1">Nombre o Apodo *</label>
-          <input type="text" id="inpPlayerName" required maxlength="28" placeholder="Ej. MarieCurie_99" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+          <label for="inpPlayerName" data-i18n="fieldName" class="block text-slate-300 font-semibold mb-1">Nombre o Apodo *</label>
+          <input type="text" id="inpPlayerName" required maxlength="28" autocomplete="nickname" data-i18n-placeholder="phName" placeholder="Ej. MarieCurie_99" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label for="inpPlayerGroup" class="block text-slate-300 font-semibold mb-1">Grupo *</label>
-            <input type="text" id="inpPlayerGroup" required maxlength="14" placeholder="Ej. 3°B / Q-101" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+            <label for="inpPlayerGroup" data-i18n="fieldGroup" class="block text-slate-300 font-semibold mb-1">Grupo *</label>
+            <input type="text" id="inpPlayerGroup" required maxlength="14" data-i18n-placeholder="phGroup" placeholder="Ej. 3°B / Q-101" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
           </div>
           <div>
-            <label for="inpPlayerShift" class="block text-slate-300 font-semibold mb-1">Turno *</label>
+            <label for="inpPlayerShift" data-i18n="fieldShift" class="block text-slate-300 font-semibold mb-1">Turno *</label>
             <select id="inpPlayerShift" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none">
               <option value="Matutino">Matutino</option>
               <option value="Vespertino">Vespertino</option>
@@ -655,13 +741,16 @@
         </div>
 
         <div>
-          <label for="inpPlayerSchool" class="block text-slate-300 font-semibold mb-1">Escuela / Institución *</label>
-          <input type="text" id="inpPlayerSchool" required maxlength="40" placeholder="Ej. St. Patrick / ESANS / CETis / IPN / UNAM" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
+          <label for="inpPlayerSchool" data-i18n="fieldSchool" class="block text-slate-300 font-semibold mb-1">Escuela / Institución *</label>
+          <input type="text" id="inpPlayerSchool" required maxlength="40" data-i18n-placeholder="phSchool" placeholder="Ej. St. Patrick / ESANS / CETis / IPN / UNAM" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-400 focus:outline-none" />
         </div>
 
-        <div class="pt-1.5">
+        <div class="pt-1 flex flex-col gap-2">
           <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-display font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/25 hover:opacity-95 transition">
-            Guardar e Iniciar Reactor ▶
+            <span data-i18n="saveStartBtn">Guardar e Iniciar Reactor</span> ▶
+          </button>
+          <button id="btnPlayAsGuest" type="button" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-display font-bold text-xs uppercase tracking-wider transition">
+            ⚡ <span data-i18n="playGuestBtn">Jugar ahora (Invitado)</span>
           </button>
         </div>
       </form>
@@ -671,24 +760,24 @@
   <!-- =======================================================================
        MODAL DE CLASIFICACIÓN (INDIVIDUAL + SCORE GENERAL POR ESCUELA)
        ======================================================================= -->
-  <div id="leaderboardModal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-lg z-50 flex items-center justify-center p-0 sm:p-4">
-    <div class="quantum-panel w-full h-[100dvh] sm:h-[88dvh] sm:max-h-[800px] max-w-4xl sm:rounded-2xl p-3 sm:p-5 border-0 sm:border border-amber-500/40 shadow-2xl flex flex-col overflow-hidden">
+  <div id="leaderboardModal" class="hidden fixed inset-0 bg-slate-950/95 webkit-blur-lg z-50 flex items-center justify-center p-0 sm:p-4">
+    <div class="quantum-panel modal-sheet-tall modal-sheet-lb w-full sm:max-h-[800px] max-w-4xl sm:rounded-2xl p-3 sm:p-5 border-0 sm:border border-amber-500/40 shadow-2xl flex flex-col overflow-hidden">
 
       <div class="compact-modal-header shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5 mb-2.5">
         <div class="flex items-center gap-2">
           <span class="text-xl sm:text-2xl">🏆</span>
           <div>
-            <h2 class="font-display text-xs sm:text-base font-black text-amber-300">
+            <h2 data-i18n="lbTitle" class="font-display text-xs sm:text-base font-black text-amber-300">
               CLASIFICACIÓN DE OPERADORES Y ESCUELAS
             </h2>
-            <p class="text-[10px] sm:text-xs text-slate-300">
+            <p data-i18n="lbSubtitle" class="text-[10px] sm:text-xs text-slate-300">
               Competencia científica en tiempo real por Operador, Escuela y Turno
             </p>
           </div>
         </div>
         <div class="flex items-center gap-2">
           <button id="btnSyncScoreNow" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-xs uppercase transition">
-            ⚡ Sincronizar
+            ⚡ <span data-i18n="syncBtn">Sincronizar</span>
           </button>
           <button id="btnCloseLeaderboard" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
         </div>
@@ -698,15 +787,15 @@
       <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
         <div class="flex items-center gap-1.5">
           <button id="btnTabRankIndividual" type="button" class="px-3 py-1.5 rounded-xl font-display font-bold text-xs bg-amber-500/20 text-amber-300 border border-amber-400 transition">
-            🧑‍🔬 Ranking Individual
+            🧑‍🔬 <span data-i18n="lbTabInd">Ranking Individual</span>
           </button>
           <button id="btnTabRankSchools" type="button" class="px-3 py-1.5 rounded-xl font-display font-bold text-xs bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">
-            🏫 Score por Escuela
+            🏫 <span data-i18n="lbTabSchools">Score por Escuela</span>
           </button>
         </div>
 
         <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-          <input type="text" id="inpFilterLeaderboard" placeholder="Buscar jugador, escuela o turno..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs w-full sm:w-56 focus:border-cyan-400 focus:outline-none" />
+          <input type="text" id="inpFilterLeaderboard" data-i18n-placeholder="searchLbPh" placeholder="Buscar jugador, escuela o turno..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white w-full sm:w-56 focus:border-cyan-400 focus:outline-none" />
           <span id="syncStatusBadge" class="text-[10px] sm:text-[11px] font-mono-code px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
             ● En Vivo
           </span>
@@ -714,16 +803,16 @@
       </div>
 
       <!-- Vista 1: Ranking Individual -->
-      <div id="individualLeaderboardContainer" class="flex-1 min-h-0 overflow-auto rounded-xl border border-slate-800 bg-slate-950/80">
+      <div id="individualLeaderboardContainer" class="flex-1 min-h-0 overflow-auto scroll-touch rounded-xl border border-slate-800 bg-slate-950/80">
         <table class="w-full text-left border-collapse text-xs min-w-[500px]">
-          <thead class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
+          <thead class="sticky top-0 bg-slate-900/95 webkit-blur-md z-10">
             <tr class="border-b border-slate-800 text-[10px] sm:text-[11px] uppercase font-display text-slate-300">
               <th class="py-2.5 px-2.5 w-10">#</th>
-              <th class="py-2.5 px-2.5">Jugador</th>
-              <th class="py-2.5 px-2.5">Escuela / Institución</th>
-              <th class="py-2.5 px-2.5 text-center">Turno</th>
-              <th class="py-2.5 px-2.5 text-center">Nivel</th>
-              <th class="py-2.5 px-2.5 text-right">Puntaje</th>
+              <th data-i18n="thPlayer" class="py-2.5 px-2.5">Jugador</th>
+              <th data-i18n="thSchool" class="py-2.5 px-2.5">Escuela / Institución</th>
+              <th data-i18n="thShift" class="py-2.5 px-2.5 text-center">Turno</th>
+              <th data-i18n="thLevel" class="py-2.5 px-2.5 text-center">Nivel</th>
+              <th data-i18n="thScore" class="py-2.5 px-2.5 text-right">Puntaje</th>
             </tr>
           </thead>
           <tbody id="leaderboardTableBody" class="divide-y divide-slate-800/60 text-slate-200"></tbody>
@@ -731,16 +820,16 @@
       </div>
 
       <!-- Vista 2: Score General por Escuela -->
-      <div id="schoolLeaderboardContainer" class="hidden flex-1 min-h-0 overflow-auto rounded-xl border border-slate-800 bg-slate-950/80">
+      <div id="schoolLeaderboardContainer" class="hidden flex-1 min-h-0 overflow-auto scroll-touch rounded-xl border border-slate-800 bg-slate-950/80">
         <table class="w-full text-left border-collapse text-xs min-w-[500px]">
-          <thead class="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
+          <thead class="sticky top-0 bg-slate-900/95 webkit-blur-md z-10">
             <tr class="border-b border-slate-800 text-[10px] sm:text-[11px] uppercase font-display text-amber-300">
               <th class="py-2.5 px-3 w-12">#</th>
-              <th class="py-2.5 px-3">Escuela / Institución</th>
-              <th class="py-2.5 px-3 text-center">Turnos Activos</th>
-              <th class="py-2.5 px-3 text-center">Operadores</th>
-              <th class="py-2.5 px-3 text-center">Máx. Nivel</th>
-              <th class="py-2.5 px-3 text-right">Puntaje Total Escuela</th>
+              <th data-i18n="thSchool" class="py-2.5 px-3">Escuela / Institución</th>
+              <th data-i18n="thShifts" class="py-2.5 px-3 text-center">Turnos Activos</th>
+              <th data-i18n="thOperators" class="py-2.5 px-3 text-center">Operadores</th>
+              <th data-i18n="thMaxLevel" class="py-2.5 px-3 text-center">Máx. Nivel</th>
+              <th data-i18n="thTotalScore" class="py-2.5 px-3 text-right">Puntaje Total</th>
             </tr>
           </thead>
           <tbody id="schoolLeaderboardTableBody" class="divide-y divide-slate-800/60 text-slate-200"></tbody>
@@ -754,7 +843,7 @@
     <div class="max-w-6xl mx-auto flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400 gap-2">
       <div class="flex items-center gap-2 truncate">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-        <span class="truncate">Laboratorio Químico • 118 Elementos de la Tabla Periódica</span>
+        <span data-i18n="footerTag" class="truncate">Laboratorio Químico • 118 Elementos</span>
       </div>
       <div class="font-display font-bold tracking-wider text-cyan-300 shrink-0">
         2026 | Luis Alonso
@@ -763,7 +852,7 @@
   </footer>
 
   <!-- =======================================================================
-       RESPALDO DE SINCRONIZACIÓN EN TIEMPO REAL (OPCIONAL SI EXISTE CONFIG)
+       RESPALDO DE SINCRONIZACIÓN EN TIEMPO REAL
        ======================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -773,7 +862,7 @@
     let db = null;
     let auth = null;
     let currentUser = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'octet-overdrive-hex-lab';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'octet-overdrive';
 
     async function initCloudLeaderboard() {
       try {
@@ -832,7 +921,7 @@
   </script>
 
   <!-- =======================================================================
-       MOTOR PRINCIPAL: OCTET OVERDRIVE HEX QUANTUM LAB
+       MOTOR PRINCIPAL: OCTET OVERDRIVE
        Encapsulado en IIFE para proteger estado interno y endpoints
        ======================================================================= -->
   <script>
@@ -1011,6 +1100,458 @@
       });
 
       /*************************************************************************
+       * 1B. INTERNACIONALIZACIÓN AUTOMÁTICA (ESPAÑOL SI ES 'es', INGLÉS SI NO)
+       *************************************************************************/
+      function detectInitialLanguage() {
+        try {
+          const saved = localStorage.getItem('octet_lang');
+          if (saved === 'es' || saved === 'en') return saved;
+        } catch (e) {}
+        const navLangs = (navigator.languages && navigator.languages.length)
+          ? navigator.languages
+          : [navigator.language || navigator.userLanguage || 'en'];
+        const primary = String(navLangs[0] || 'en').toLowerCase();
+        return primary.startsWith('es') ? 'es' : 'en';
+      }
+
+      let currentLang = detectInitialLanguage();
+
+      const ELEMENT_NAMES_EN = {
+        H:'Hydrogen', He:'Helium', Li:'Lithium', Be:'Beryllium', B:'Boron', C:'Carbon', N:'Nitrogen', O:'Oxygen', F:'Fluorine', Ne:'Neon',
+        Na:'Sodium', Mg:'Magnesium', Al:'Aluminum', Si:'Silicon', P:'Phosphorus', S:'Sulfur', Cl:'Chlorine', Ar:'Argon', K:'Potassium', Ca:'Calcium',
+        Sc:'Scandium', Ti:'Titanium', V:'Vanadium', Cr:'Chromium', Mn:'Manganese', Fe:'Iron', Co:'Cobalt', Ni:'Nickel', Cu:'Copper', Zn:'Zinc',
+        Ga:'Gallium', Ge:'Germanium', As:'Arsenic', Se:'Selenium', Br:'Bromine', Kr:'Krypton', Rb:'Rubidium', Sr:'Strontium', Y:'Yttrium', Zr:'Zirconium',
+        Nb:'Niobium', Mo:'Molybdenum', Tc:'Technetium', Ru:'Ruthenium', Rh:'Rhodium', Pd:'Palladium', Ag:'Silver', Cd:'Cadmium', In:'Indium', Sn:'Tin',
+        Sb:'Antimony', Te:'Tellurium', I:'Iodine', Xe:'Xenon', Cs:'Cesium', Ba:'Barium', La:'Lanthanum', Ce:'Cerium', Pr:'Praseodymium', Nd:'Neodymium',
+        Pm:'Promethium', Sm:'Samarium', Eu:'Europium', Gd:'Gadolinium', Tb:'Terbium', Dy:'Dysprosium', Ho:'Holmium', Er:'Erbium', Tm:'Thulium', Yb:'Ytterbium',
+        Lu:'Lutetium', Hf:'Hafnium', Ta:'Tantalum', W:'Tungsten', Re:'Rhenium', Os:'Osmium', Ir:'Iridium', Pt:'Platinum', Au:'Gold', Hg:'Mercury',
+        Tl:'Thallium', Pb:'Lead', Bi:'Bismuth', Po:'Polonium', At:'Astatine', Rn:'Radon', Fr:'Francium', Ra:'Radium', Ac:'Actinium', Th:'Thorium',
+        Pa:'Protactinium', U:'Uranium', Np:'Neptunium', Pu:'Plutonium', Am:'Americium', Cm:'Curium', Bk:'Berkelium', Cf:'Californium', Es:'Einsteinium', Fm:'Fermium',
+        Md:'Mendelevium', No:'Nobelium', Lr:'Lawrencium', Rf:'Rutherfordium', Db:'Dubnium', Sg:'Seaborgium', Bh:'Bohrium', Hs:'Hassium', Mt:'Meitnerium', Ds:'Darmstadtium',
+        Rg:'Roentgenium', Cn:'Copernicium', Nh:'Nihonium', Fl:'Flerovium', Mc:'Moscovium', Lv:'Livermorium', Ts:'Tennessine', Og:'Oganesson'
+      };
+
+      const RECIPE_EN = {
+        H2:    { name: 'Molecular Hydrogen',   effectDesc: '+100 pts • Purges entropy from adjacent atoms.' },
+        O2:    { name: 'Oxygen Gas',           effectDesc: '+250 pts • Restores +10% reactor stability.' },
+        H2O:   { name: 'Water (Solvent)',      effectDesc: '+350 pts • Neutralizes entropy & clears noble gas blocks.' },
+        H2O2:  { name: 'Hydrogen Peroxide',    effectDesc: '+450 pts • Purges radicals & restores +12% stability.' },
+        CO2:   { name: 'Carbon Dioxide',       effectDesc: '+500 pts • Freezes all entropy timers for 8s.' },
+        CH4:   { name: 'Methane',              effectDesc: '+600 pts • Clean combustion: +10% stability.' },
+        C2H4:  { name: 'Ethylene (Alkene)',    effectDesc: '+750 pts • High-energy polymerization.' },
+        C2H2:  { name: 'Acetylene (Alkyne)',   effectDesc: '+800 pts • High-precision quantum torch.' },
+        N2:    { name: 'Molecular Nitrogen',   effectDesc: '+550 pts • Cryogenics: slows gravity for 8s.' },
+        NH3:   { name: 'Ammonia',              effectDesc: '+550 pts • Neutralizes acids & resets board entropy to 0%.' },
+        CHN:   { name: 'Hydrogen Cyanide',     effectDesc: '+650 pts • Mixed single + triple bond.' },
+        FH:    { name: 'Hydrogen Fluoride',    effectDesc: '+350 pts • Safe containment of hypergolic Fluorine.' },
+        ClH:   { name: 'Hydrogen Chloride',    effectDesc: '+320 pts • Dissolves adjacent inert blocks.' },
+        Cl2:   { name: 'Chlorine Gas',         effectDesc: '+280 pts • Clears nearby free radicals.' },
+        ClNa:  { name: 'Sodium Chloride (Salt)', effectDesc: '+420 pts • Halite crystallization (+6% stability).' },
+        ClK:   { name: 'Potassium Chloride',   effectDesc: '+420 pts • Electrolyte crystallization (+6% stability).' },
+        MgO:   { name: 'Magnesium Oxide',      effectDesc: '+550 pts • Refractory ceramic thermal shield.' },
+        CaO:   { name: 'Calcium Oxide (Lime)', effectDesc: '+550 pts • Neutralizes board acidity & entropy.' },
+        FeO:   { name: 'Iron(II) Oxide',       effectDesc: '+620 pts • Magnetic iron mineral (+10% stability).' },
+        FeS:   { name: 'Iron Sulfide',         effectDesc: '+640 pts • Stabilizes Iron & Sulfur before acid forms.' },
+        Cl2Fe: { name: 'Iron(II) Chloride',    effectDesc: '+680 pts • Ferric coagulant: clears nearby entropy.' },
+        CFe2:  { name: 'Iron Carbide (Steel)', effectDesc: '+780 pts • Steel alloy: restores stability to 100%.' },
+        CuO:   { name: 'Copper(II) Oxide',     effectDesc: '+580 pts • Mineral copper semiconductor.' },
+        OZn:   { name: 'Zinc Oxide',           effectDesc: '+580 pts • Anti-corrosion shield.' },
+        O2Si:  { name: 'Silicon Dioxide (Quartz)', effectDesc: '+720 pts • High-energy piezoelectric crystal.' },
+        H2S:   { name: 'Hydrogen Sulfide',     effectDesc: '+440 pts • Fast chalcogen synthesis.' },
+        CS2:   { name: 'Carbon Disulfide',     effectDesc: '+640 pts • Non-polar solvent: freezes entropy 6s.' },
+        O2Ti:  { name: 'Titanium Dioxide',     effectDesc: '+780 pts • Photocatalyst: clears all board entropy.' },
+        AgCl:  { name: 'Silver Chloride',      effectDesc: '+650 pts • High-purity photosensitive crystal.' },
+        F2Xe:  { name: 'Xenon Difluoride',     effectDesc: '+950 pts • Hypervalent noble-gas synthesis.' },
+        O2U:   { name: 'Uranium Dioxide',      effectDesc: '+1200 pts • Stable nuclear fuel: +20% stability.' },
+        C6H6:  { name: 'Benzene Ring',         effectDesc: '+2500 pts • AROMATIC RESONANCE! Purges entire reactor.' }
+      };
+
+      const PHASE_EN = {
+        level_0:  { badge: 'LEVEL 0 • LAB', shortLabel: 'Level 0: Interactive Tutorial', title: 'Master Bonds: Single (—), Double (=), Triple (≡) & Ionic' },
+        level_1:  { badge: 'LEVEL 1',       shortLabel: 'Level 1: Biosphere (H, C, N, O)', title: 'Vital Compounds (H₂O, CO₂, CH₄, NH₃, O₂)' },
+        level_2:  { badge: 'LEVEL 2',       shortLabel: 'Level 2: Salts & Halogens', title: 'Electrolytes & Salts (Na, K, Mg, Ca + Cl, F, O, H)' },
+        level_3:  { badge: 'LEVEL 3',       shortLabel: 'Level 3: Iron (Fe) & Crust', title: 'Iron Metallurgy & Earth Crust (Fe, Cu, Zn, Al, Si, S, P)' },
+        level_4:  { badge: 'LEVEL 4',       shortLabel: 'Level 4: Industrial Metals', title: 'Alloys & Transition (Fe, Ti, V, Cr, Mn, Co, Ni, Ag, Sn, Pb)' },
+        level_5:  { badge: 'LEVEL 5',       shortLabel: 'Level 5: Semiconductors', title: 'Metalloids & Heavy Halogens (Li, Be, B, Ga, Ge, As, Se, Br, I)' },
+        level_6:  { badge: 'LEVEL 6',       shortLabel: 'Level 6: Precious Metals', title: 'Catalysts & Noble Metals (Au, Pt, W, Hg, Pd, Rh, Ir, Os)' },
+        level_7:  { badge: 'LEVEL 7',       shortLabel: 'Level 7: Rare Earths', title: 'Quantum Magnets & Lanthanides (Nd, Ce, La, Eu, Gd, Sm)' },
+        level_8:  { badge: 'LEVEL 8',       shortLabel: 'Level 8: Hypergolics & Noble', title: 'Hypergolic Fluorine & Xenon (F, Xe, Kr, Rn, Ra, Fr, Po)' },
+        level_9:  { badge: 'LEVEL 9',       shortLabel: 'Level 9: Nuclear Actinides', title: 'Nuclear Reactors & Actinides (U, Pu, Th, Ac, Np, Am, Cm)' },
+        level_10: { badge: 'LEVEL 10 • 118',shortLabel: 'Level 10: Full Periodic Table', title: 'Superheavy Synthesis (Rf–Og) & All 118 Elements' }
+      };
+
+      const I18N = {
+        es: {
+          edit: 'Editar',
+          guestName: 'Invitado',
+          scoreLabel: 'Puntaje',
+          stabilityShort: 'Estab.',
+          stabilityLabel: 'Estabilidad',
+          scoresBtn: 'Puntajes',
+          practiceOn: 'Práctica: ON',
+          practiceOff: 'Práctica: OFF',
+          pauseBtn: 'Pausa',
+          skipTutorial: 'Saltar tutorial',
+          queueLabel: 'Cola:',
+          guideShort: 'Guía',
+          hintBtn: 'Pista',
+          respawnBtn: 'Reponer',
+          nextShort: 'Sig.',
+          level1Short: 'Nivel 1',
+          leftBtn: 'Izq',
+          dropBtn: 'Bajar',
+          rightBtn: 'Der',
+          pulseBtn: 'Pulso',
+          restoreBtn: 'Restaurar',
+          traceIdle: 'Arrastra entre hexágonos • ida y vuelta sube a = o ≡',
+          traceReady: '✅ ¡OCTETO COMPLETO! Suelta para sintetizar',
+          pauseTitle: 'PAUSA Y ENCICLOPEDIA (118 ELEMENTOS)',
+          pauseSubtitle: 'Valencias, recetario molecular, peligros químicos y niveles',
+          musicOn: 'Música: ON',
+          musicOff: 'Música: OFF',
+          sfxOn: 'SFX: ON',
+          sfxOff: 'SFX: OFF',
+          playBtn: 'Jugar',
+          tabElements: '118 Elementos',
+          tabRecipes: 'Recetario',
+          tabGuide: 'Guía y Peligros',
+          tabLevels: '10 Niveles',
+          searchElementsPh: '🔍 Buscar elemento (ej. Fe, Hierro, Oro, 26)...',
+          recipesIntro: 'Sintetiza compuestos reales para desbloquear su ficha y activar bonificaciones en el reactor.',
+          levelSelectorTitle: 'Selector de Nivel (0 al 10)',
+          levelSelectorDesc: 'Ordenados por complejidad de enlaces y frecuencia natural.',
+          autoAnchorTitle: 'Anclaje Cuántico Automático',
+          autoAnchorDesc: 'Guarda un punto de control automático tras cada síntesis en Modo Práctica.',
+          autoAnchorToggle: 'Auto-Anclaje',
+          resetLevelBtn: 'Reiniciar Nivel',
+          resumeBtn: 'Volver al Juego',
+          profileTitle: 'REGISTRO DE OPERADOR',
+          profileSubtitle: 'Guarda tu puntaje en el Ranking por Escuela',
+          fieldName: 'Nombre o Apodo *',
+          fieldGroup: 'Grupo *',
+          fieldShift: 'Turno *',
+          fieldSchool: 'Escuela / Institución *',
+          phName: 'Ej. MarieCurie_99',
+          phGroup: 'Ej. 3°B / Q-101',
+          phSchool: 'Ej. St. Patrick / ESANS / CETis / IPN / UNAM',
+          saveStartBtn: 'Guardar e Iniciar Reactor',
+          playGuestBtn: 'Jugar ahora (Invitado)',
+          lbTitle: 'CLASIFICACIÓN DE OPERADORES Y ESCUELAS',
+          lbSubtitle: 'Competencia científica en tiempo real por Operador, Escuela y Turno',
+          syncBtn: 'Sincronizar',
+          lbTabInd: 'Ranking Individual',
+          lbTabSchools: 'Score por Escuela',
+          searchLbPh: 'Buscar jugador, escuela o turno...',
+          thPlayer: 'Jugador',
+          thSchool: 'Escuela / Institución',
+          thShift: 'Turno',
+          thShifts: 'Turnos Activos',
+          thOperators: 'Operadores',
+          thLevel: 'Nivel',
+          thMaxLevel: 'Máx. Nivel',
+          thScore: 'Puntaje',
+          thTotalScore: 'Puntaje Total',
+          groupPrefix: 'Grupo:',
+          lvlPrefix: 'Nv.',
+          footerTag: 'Laboratorio Cuántico Hexagonal • 118 Elementos',
+          syncLive: '● En Vivo',
+          syncSaving: '⏳ Guardando...',
+          syncDone: '● Sincronizado',
+          syncedToast: '⚡ PUNTAJE Y ESCUELA SINCRONIZADOS',
+          tutProgress: 'TUTORIAL: {done}/4 LECCIONES',
+          lvlProgress: 'NIVEL {n}: {pct}% ({cur}/{tot})',
+          activeElementsLine: 'Activos: {list} • ¡Evita ácidos, bases y Flúor hipergólico!',
+          attemptLabel: 'INTENTO #{n}',
+          anchorsCount: '{n} Anclaje{s}',
+          anchorSaved: '💎 ANCLAJE GUARDADO',
+          hintToast: '💡 Sigue la esfera dorada en el tablero',
+          hintFreeLabToast: '💡 Cuenta e⁻ faltantes: 1→—, 2→=, 3→≡ o ⚡ Pulso',
+          hintUsePulseToast: '💡 ¡Toca el botón ⚡ Pulso que brilla abajo!',
+          tutRemainingAtoms: '✅ ¡{title} listo! Completa los átomos restantes para terminar la lección.',
+          tutNeedPulseFinish: '✅ ¡Bien! Ahora toca ⚡ Pulso abajo para unir el par iónico a distancia.',
+          respawnToast: '↻ Átomos repuestos',
+          level1Active: '🚀 ¡NIVEL 1 ACTIVO!',
+          levelUnlocked: '¡{badge} DESBLOQUEADO! • {label}',
+          masterCycle: '🌟 ¡CICLO MAESTRO NIVEL 10 (+1500)!',
+          noIonicPairs: 'Pulso: sin pares iónicos listos',
+          ionicToast: '⚡ {formula} (+{pts})',
+          needMoreE: '{sym}: Faltan {n}e⁻',
+          rescueDouble: '⇄ Regresa SIN SOLTAR para Doble (=)',
+          rescueTriple: '⇄ Cruza 3x SIN SOLTAR para Triple (≡)',
+          incompletePrefix: '⚠️ Incompleto: ',
+          hazardHypergolic: '🔥 ¡HIPERGÓLICO ({sym})! -250',
+          hazardAcid: '🧪 ¡ÁCIDO ({sym})! -180',
+          hazardCaustic: '⚗️ ¡CÁUSTICO ({sym}OH)! -160',
+          hazardRadiolysis: '☢️ ¡RADIÓLISIS ({sym})! -300',
+          hazardRust: '⚙️ ¡HERRUMBRE ({sym})! -140',
+          hazardRadical: '💥 ¡RADICAL ({sym})! -100',
+          collapseTitle: 'SOBRECARGA DEL REACTOR',
+          collapsePracticeTitle: 'COLAPSO EN MODO PRÁCTICA',
+          collapseColumns: 'Las columnas del reactor alcanzaron el límite de saturación.',
+          collapseStability: 'La estabilidad cayó al 0% por reacciones adversas.',
+          collapsePracticeDesc: '{reason} Restaura tu último Anclaje Cuántico al instante.',
+          collapseScoreDesc: '{reason} Puntaje registrado: {score} pts.',
+          btnRestoreAnchor: 'Restaurar Anclaje [R]',
+          btnRetryLevel: 'Reintentar Nivel ▶',
+          btnMenu: 'Menú',
+          tutCompletePractice: '↻ Practicar',
+          tutCompleteFreeLab: '🧪 Lab ∞',
+          shifts: {
+            Matutino: 'Matutino',
+            Vespertino: 'Vespertino',
+            Nocturno: 'Nocturno',
+            Mixto: 'Mixto'
+          },
+          tutNextMap: {
+            1: 'Siguiente: Enlace Doble (=) ▶',
+            2: 'Siguiente: Enlace Triple (≡) ▶',
+            3: 'Siguiente: Enlace Iónico (⚡) ▶',
+            4: '🚀 ¡Comenzar Nivel 1! ▶',
+            5: '🚀 ¡Ir al Nivel 1! ▶'
+          },
+          tutDoneTitle: {
+            1: '¡ENLACE SIMPLE (—) DOMINADO!',
+            2: '¡ENLACE DOBLE (=) DOMINADO!',
+            3: '¡ENLACE TRIPLE (≡) DOMINADO!',
+            4: '¡ENLACE IÓNICO (⚡) DOMINADO!'
+          },
+          tutDoneDesc: {
+            1: 'Compartiste 1 par de electrones para llenar las capas.',
+            2: '¡Ida y vuelta dominada! 2 pares compartidos completan 8/8.',
+            3: '¡3 pasadas continuas! Completaste el octeto con enlace triple.',
+            4: '¡Dominas los 4 tipos de enlace! Ya estás listo para el Reactor.'
+          },
+          tierFilters: [
+            ['all', 'Todos los 118 Elementos'],
+            ['current', 'Activos en mi Nivel Actual'],
+            ['1', 'Nivel 1: Biósfera (H, C, N, O)'],
+            ['2', 'Nivel 2: Sales y Electrolitos'],
+            ['3', 'Nivel 3: Hierro (Fe) y Corteza'],
+            ['4', 'Nivel 4: Transición Industrial'],
+            ['5', 'Nivel 5: Semiconductores y Metaloides'],
+            ['6', 'Nivel 6: Metales Preciosos'],
+            ['7', 'Nivel 7: Lantánidos / Tierras Raras'],
+            ['8', 'Nivel 8: Gases Nobles e Hipergólicos'],
+            ['9', 'Nivel 9: Actínidos Nucleares'],
+            ['10', 'Nivel 10: Superpesados (Rf a Og)']
+          ]
+        },
+        en: {
+          edit: 'Edit',
+          guestName: 'Guest',
+          scoreLabel: 'Score',
+          stabilityShort: 'Stab.',
+          stabilityLabel: 'Stability',
+          scoresBtn: 'Scores',
+          practiceOn: 'Practice: ON',
+          practiceOff: 'Practice: OFF',
+          pauseBtn: 'Pause',
+          skipTutorial: 'Skip tutorial',
+          queueLabel: 'Next:',
+          guideShort: 'Guide',
+          hintBtn: 'Hint',
+          respawnBtn: 'Reset',
+          nextShort: 'Next',
+          level1Short: 'Level 1',
+          leftBtn: 'Left',
+          dropBtn: 'Drop',
+          rightBtn: 'Right',
+          pulseBtn: 'Pulse',
+          restoreBtn: 'Restore',
+          traceIdle: 'Drag across hexes • go back & forth for = or ≡',
+          traceReady: '✅ OCTET COMPLETE! Release to synthesize',
+          pauseTitle: 'PAUSE & ENCYCLOPEDIA (118 ELEMENTS)',
+          pauseSubtitle: 'Valences, molecule recipes, chemical hazards & levels',
+          musicOn: 'Music: ON',
+          musicOff: 'Music: OFF',
+          sfxOn: 'SFX: ON',
+          sfxOff: 'SFX: OFF',
+          playBtn: 'Play',
+          tabElements: '118 Elements',
+          tabRecipes: 'Recipes',
+          tabGuide: 'Guide & Hazards',
+          tabLevels: '10 Levels',
+          searchElementsPh: '🔍 Search element (e.g. Fe, Iron, Gold, 26)...',
+          recipesIntro: 'Synthesize real compounds to unlock their cards and trigger reactor boosts.',
+          levelSelectorTitle: 'Level Selector (0 to 10)',
+          levelSelectorDesc: 'Ordered by bond complexity and natural abundance.',
+          autoAnchorTitle: 'Auto Quantum Anchor',
+          autoAnchorDesc: 'Automatically saves a checkpoint after every synthesis in Practice Mode.',
+          autoAnchorToggle: 'Auto-Anchor',
+          resetLevelBtn: 'Reset Level',
+          resumeBtn: 'Resume Game',
+          profileTitle: 'OPERATOR REGISTRATION',
+          profileSubtitle: 'Save your score to the School Leaderboard',
+          fieldName: 'Name or Nickname *',
+          fieldGroup: 'Group / Class *',
+          fieldShift: 'Shift *',
+          fieldSchool: 'School / Institution *',
+          phName: 'e.g. MarieCurie_99',
+          phGroup: 'e.g. 3B / Chem-101',
+          phSchool: 'e.g. St. Patrick / MIT / High School',
+          saveStartBtn: 'Save & Start Reactor',
+          playGuestBtn: 'Play Now (Guest)',
+          lbTitle: 'OPERATOR & SCHOOL LEADERBOARD',
+          lbSubtitle: 'Live science rankings by Player, School & Shift',
+          syncBtn: 'Sync',
+          lbTabInd: 'Players',
+          lbTabSchools: 'Schools',
+          searchLbPh: 'Search player, school or shift...',
+          thPlayer: 'Player',
+          thSchool: 'School / Institution',
+          thShift: 'Shift',
+          thShifts: 'Active Shifts',
+          thOperators: 'Players',
+          thLevel: 'Level',
+          thMaxLevel: 'Max Lvl',
+          thScore: 'Score',
+          thTotalScore: 'Total Score',
+          groupPrefix: 'Group:',
+          lvlPrefix: 'Lv.',
+          footerTag: 'Hexagonal Quantum Lab • 118 Elements',
+          syncLive: '● Live',
+          syncSaving: '⏳ Saving...',
+          syncDone: '● Synced',
+          syncedToast: '⚡ SCORE & SCHOOL SYNCED',
+          tutProgress: 'TUTORIAL: {done}/4 LESSONS',
+          lvlProgress: 'LEVEL {n}: {pct}% ({cur}/{tot})',
+          activeElementsLine: 'Active: {list} • Watch out for acids, bases & hypergolic F!',
+          attemptLabel: 'ATTEMPT #{n}',
+          anchorsCount: '{n} Anchor{s}',
+          anchorSaved: '💎 ANCHOR SAVED',
+          hintToast: '💡 Follow the glowing orb path!',
+          hintFreeLabToast: '💡 Count missing e⁻: 1→—, 2→=, 3→≡ or ⚡ Pulse',
+          hintUsePulseToast: '💡 Tap the glowing ⚡ Pulse button below!',
+          tutRemainingAtoms: '✅ {title} done! Complete the remaining atoms to finish this lesson.',
+          tutNeedPulseFinish: '✅ Nice! Now tap ⚡ Pulse below to crystallize the remote ionic pair.',
+          respawnToast: '↻ Atoms reset',
+          level1Active: '🚀 LEVEL 1 ACTIVE!',
+          levelUnlocked: '{badge} UNLOCKED! • {label}',
+          masterCycle: '🌟 MASTER CYCLE LEVEL 10 (+1500)!',
+          noIonicPairs: 'Pulse: no ionic pairs ready',
+          ionicToast: '⚡ {formula} (+{pts})',
+          needMoreE: '{sym}: Needs {n}e⁻',
+          rescueDouble: '⇄ Drag BACK without lifting for Double (=)',
+          rescueTriple: '⇄ Cross 3x without lifting for Triple (≡)',
+          incompletePrefix: '⚠️ Incomplete: ',
+          hazardHypergolic: '🔥 HYPERGOLIC ({sym})! -250',
+          hazardAcid: '🧪 ACID BURN ({sym})! -180',
+          hazardCaustic: '⚗️ CAUSTIC ({sym}OH)! -160',
+          hazardRadiolysis: '☢️ RADIOLYSIS ({sym})! -300',
+          hazardRust: '⚙️ CORROSION ({sym})! -140',
+          hazardRadical: '💥 RADICAL ({sym})! -100',
+          collapseTitle: 'REACTOR OVERLOAD',
+          collapsePracticeTitle: 'PRACTICE MODE COLLAPSE',
+          collapseColumns: 'Reactor columns reached saturation limit.',
+          collapseStability: 'Stability dropped to 0% due to adverse reactions.',
+          collapsePracticeDesc: '{reason} Restore your last Quantum Anchor instantly.',
+          collapseScoreDesc: '{reason} Recorded score: {score} pts.',
+          btnRestoreAnchor: 'Restore Anchor [R]',
+          btnRetryLevel: 'Retry Level ▶',
+          btnMenu: 'Menu',
+          tutCompletePractice: '↻ Practice',
+          tutCompleteFreeLab: '🧪 Free Lab ∞',
+          shifts: {
+            Matutino: 'Morning',
+            Vespertino: 'Afternoon',
+            Nocturno: 'Evening',
+            Mixto: 'Mixed'
+          },
+          tutNextMap: {
+            1: 'Next: Double Bond (=) ▶',
+            2: 'Next: Triple Bond (≡) ▶',
+            3: 'Next: Ionic Bond (⚡) ▶',
+            4: '🚀 Start Level 1! ▶',
+            5: '🚀 Go to Level 1! ▶'
+          },
+          tutDoneTitle: {
+            1: 'SINGLE BOND (—) MASTERED!',
+            2: 'DOUBLE BOND (=) MASTERED!',
+            3: 'TRIPLE BOND (≡) MASTERED!',
+            4: 'IONIC BOND (⚡) MASTERED!'
+          },
+          tutDoneDesc: {
+            1: 'You shared 1 electron pair per bond to fill the shells.',
+            2: 'Back-and-forth mastered! 2 shared pairs reach 8/8.',
+            3: '3 continuous passes! You completed the octet with a triple bond.',
+            4: 'All 4 bond types mastered! Ready for the live Reactor.'
+          },
+          tierFilters: [
+            ['all', 'All 118 Elements'],
+            ['current', 'Active in Current Level'],
+            ['1', 'Level 1: Biosphere (H, C, N, O)'],
+            ['2', 'Level 2: Salts & Electrolytes'],
+            ['3', 'Level 3: Iron (Fe) & Earth Crust'],
+            ['4', 'Level 4: Industrial Transition'],
+            ['5', 'Level 5: Semiconductors & Metalloids'],
+            ['6', 'Level 6: Precious Metals'],
+            ['7', 'Level 7: Lanthanides / Rare Earths'],
+            ['8', 'Level 8: Noble Gases & Hypergolics'],
+            ['9', 'Level 9: Nuclear Actinides'],
+            ['10', 'Level 10: Superheavies (Rf to Og)']
+          ]
+        }
+      };
+
+      function t(key, vars = null) {
+        const dict = I18N[currentLang] || I18N.en;
+        let val = dict[key];
+        if (val === undefined) val = I18N.es[key] ?? key;
+        if (typeof val === 'string' && vars) {
+          Object.keys(vars).forEach(k => {
+            val = val.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+          });
+        }
+        return val;
+      }
+
+      function translateShift(shiftVal) {
+        const map = t('shifts');
+        return (map && map[shiftVal]) ? map[shiftVal] : (shiftVal || 'Matutino');
+      }
+
+      function getElementName(symbol) {
+        if (currentLang === 'en' && ELEMENT_NAMES_EN[symbol]) return ELEMENT_NAMES_EN[symbol];
+        return ELEMENTS[symbol]?.name || symbol;
+      }
+
+      function getElementRole(el) {
+        if (currentLang === 'es') return el.role;
+        if (el.symbol === 'Fe') return 'Common Metal • Steel & Oxides (Gives 2e⁻)';
+        if (el.symbol === 'H') return 'Duet Cap (Needs 1e⁻)';
+        if (el.symbol === 'C') return 'Tetravalent Pivot (Needs 4e⁻)';
+        if (el.symbol === 'N') return 'Triple Connector (Needs 3e⁻)';
+        if (el.symbol === 'O') return 'Oxidizer Chalcogen (Needs 2e⁻)';
+        if (el.symbol === 'F') return 'Hypergolic Halogen (Needs 1e⁻)';
+        if (el.symbol === 'U') return 'Nuclear Fuel UO₂ (4 bonds)';
+        if (el.isNoble) return `Noble Gas (Full ${el.target}/${el.target})`;
+        if (el.isIonicDonor) {
+          if (el.isRadioactive) return `Radioactive Metal (Gives ${el.ionicChargeGiven}e⁻)`;
+          if (el.isCaustic) return `Alkali/Earth Metal (Gives ${el.ionicChargeGiven}e⁻)`;
+          return `Metal Donor (Gives ${el.ionicChargeGiven}e⁻)`;
+        }
+        const need = el.target - el.valence;
+        if (el.isHypergolic) return `Reactive Halogen (Needs ${need}e⁻)`;
+        return `Covalent Element (Needs ${need}e⁻)`;
+      }
+
+      function getRecipeInfo(key) {
+        const base = MOLECULAR_RECIPES[key];
+        if (!base) return null;
+        if (currentLang === 'en' && RECIPE_EN[key]) {
+          return { ...base, name: RECIPE_EN[key].name, effectDesc: RECIPE_EN[key].effectDesc };
+        }
+        return base;
+      }
+
+      function getPhaseInfo(phase) {
+        if (currentLang === 'en' && PHASE_EN[phase.id]) {
+          return { ...phase, ...PHASE_EN[phase.id] };
+        }
+        return phase;
+      }
+
+      /*************************************************************************
        * 2. RECETARIO MOLECULAR VERIFICADO (32 COMPUESTOS 100% SINTETIZABLES)
        *************************************************************************/
       const MOLECULAR_RECIPES = {
@@ -1054,9 +1595,9 @@
       const PHASES = [
         {
           id: 'level_0', levelNumber: 0, badge: 'NIVEL 0 • LAB',
-          shortLabel: 'Nivel 0: Tutorial y Práctica',
+          shortLabel: 'Nivel 0: Tutorial',
           title: 'Dominio de Enlaces: Simple (—), Doble (=), Triple (≡) e Iónico',
-          isTutorial: true, pool: ['H', 'O', 'C', 'N', 'Na', 'Cl', 'Fe'], targetProgress: 5, seed: 10101
+          isTutorial: true, pool: ['H', 'O', 'C', 'N', 'Na', 'Cl', 'Fe'], targetProgress: 4, seed: 10101
         },
         {
           id: 'level_1', levelNumber: 1, badge: 'NIVEL 1',
@@ -1121,80 +1662,341 @@
       ];
 
       /*************************************************************************
-       * 4. LECCIONES DEL NIVEL 0 (EXPLICACIÓN QUÍMICA)
+       * 4. LECCIONES DEL NIVEL 0 (VISUAL-FIRST BILINGÜE ES/EN)
        *************************************************************************/
       const TUTORIAL_LESSONS = {
         1: {
-          short: '1. Simple —',
           icon: '🔗',
-          title: 'LECCIÓN 1/5: ENLACE SIMPLE (—) • 1 PAR COMPARTIDO',
-          desc: 'Arrastra 1 vez por cada unión: H — O — H (Agua) o H — Cl. Puedes repetir cuantas veces necesites.',
-          why: '¿Por qué es SIMPLE? H tiene 1/2 (falta 1e⁻) y Cl tiene 7/8 (falta 1e⁻). Con 1 sola línea (—) comparten 1 par y completan su capa. O (6/8) toma 1e⁻ de cada H para llegar a 8/8.',
+          formulaChip: 'H — O — H',
+          short: { es: '1. Simple —', en: '1. Single —' },
+          title: { es: '1/5 • ENLACE SIMPLE (—)', en: '1/5 • SINGLE BOND (—)' },
+          desc:  { es: 'Arrastra 1 vez entre vecinos: H — O — H o H — Cl.', en: 'Drag once across neighbors: H — O — H or H — Cl.' },
+          why:   { es: 'H (1/2) y Cl (7/8) solo necesitan 1e⁻ → 1 línea (—) llena su capa.', en: 'H (1/2) & Cl (7/8) need 1e⁻ → 1 single line (—) fills their shell.' },
           guides: [
             { path: [[2, 4], [3, 4], [4, 4]], badge: '1x — (H₂O)', color: '#38bdf8' },
             { path: [[2, 2], [3, 2]], badge: '1x — (HCl)', color: '#38bdf8' }
           ]
         },
         2: {
-          short: '2. Doble =',
           icon: '⚡',
-          title: 'LECCIÓN 2/5: ENLACE DOBLE (=) • IDA Y VUELTA SIN SOLTAR',
-          desc: 'Arrastra entre dos átomos y SIN SOLTAR regresa al primero (O ⇄ O). Prueba O = O y O = C = O.',
-          why: '¿Por qué es DOBLE? Cada Oxígeno tiene 6/8 (le faltan 2e⁻). 1 pasada lo deja en 7/8 (incompleto). Al regresar (2 pasadas), comparten 2 pares (=) y ambos logran 6+2 = 8/8.',
+          formulaChip: 'O ⇄ O → O = O',
+          short: { es: '2. Doble =', en: '2. Double =' },
+          title: { es: '2/5 • ENLACE DOBLE (=)', en: '2/5 • DOUBLE BOND (=)' },
+          desc:  { es: 'Arrastra de O a O y SIN SOLTAR regresa (ida y vuelta ⇄).', en: 'Drag O → O and WITHOUT LIFTING go back (O ⇄ O).' },
+          why:   { es: 'Oxígeno tiene 6/8 (faltan 2e⁻): 1 pasada = 7/8, 2 pasadas (=) = 8/8.', en: 'Oxygen has 6/8 (needs 2e⁻): 1 pass = 7/8, 2 passes (=) = 8/8.' },
           guides: [
-            { path: [[2, 2], [3, 2], [2, 2]], badge: '2x = (O₂)', color: '#34d399' },
+            { path: [[2, 2], [3, 2], [2, 2]], badge: '⇄ 2x (=) O₂', color: '#34d399' },
             { path: [[2, 4], [3, 4], [2, 4], [3, 4], [4, 4], [3, 4]], badge: 'O = C = O', color: '#34d399' }
           ]
         },
         3: {
-          short: '3. Triple ≡',
           icon: '🔥',
-          title: 'LECCIÓN 3/5: ENLACE TRIPLE (≡) • 3 PASADAS CONTINUAS',
-          desc: 'Cruza 3 veces entre los Nitrógenos (N → N → N → N) sin soltar para N ≡ N. Luego intenta H — C ≡ N.',
-          why: '¿Por qué es TRIPLE? El Nitrógeno tiene 5/8: le faltan 3 electrones. 1 pasada = 6/8, 2 pasadas = 7/8 y en la 3ª pasada comparten 3 pares (≡) completando 5+3 = 8/8.',
+          formulaChip: 'N ⇄ N ⇄ N → N ≡ N',
+          short: { es: '3. Triple ≡', en: '3. Triple ≡' },
+          title: { es: '3/5 • ENLACE TRIPLE (≡)', en: '3/5 • TRIPLE BOND (≡)' },
+          desc:  { es: 'Cruza 3 veces seguidas entre los Nitrógenos (N ⇄ N ⇄ N) sin soltar.', en: 'Cross 3 times in a row between Nitrogens (N ⇄ N ⇄ N) without lifting.' },
+          why:   { es: 'Nitrógeno tiene 5/8 (faltan 3e⁻): 3 pasadas (≡) completan 5+3 = 8/8.', en: 'Nitrogen has 5/8 (needs 3e⁻): 3 passes (≡) complete 5+3 = 8/8.' },
           guides: [
-            { path: [[2, 2], [3, 2], [2, 2], [3, 2]], badge: '3x ≡ (N₂)', color: '#f472b6' },
+            { path: [[2, 2], [3, 2], [2, 2], [3, 2]], badge: '⇄ 3x (≡) N₂', color: '#f472b6' },
             { path: [[2, 4], [3, 4], [4, 4], [3, 4], [4, 4]], badge: 'H — C ≡ N', color: '#f472b6' }
           ]
         },
         4: {
-          short: '4. Iónico/Fe',
           icon: '🧲',
-          title: 'LECCIÓN 4/5: ENLACE IÓNICO Y METÁLICO (Na⁺, Fe²⁺)',
-          desc: 'Arrastra Na — Cl (1x) o Fe = O (2x), o presiona ⚡ Pulso [ESPACIO] para cristalizarlos a distancia.',
-          why: '¿Por qué es IÓNICO? Los metales (Na cede 1e⁻, Fe cede 2e⁻) transfieren sus electrones sobrantes a no-metales (Cl 7/8, O 6/8) para que ambos queden estables en 8/8.',
+          formulaChip: 'Na⁺ → Cl⁻  •  Fe²⁺ = O²⁻',
+          short: { es: '4. Iónico ⚡', en: '4. Ionic ⚡' },
+          title: { es: '4/5 • ENLACE IÓNICO Y PULSO (⚡)', en: '4/5 • IONIC BOND & PULSE (⚡)' },
+          desc:  { es: 'Enlaza Na—Cl o Fe=O, o toca el botón ⚡ Pulso que late abajo.', en: 'Link Na—Cl or Fe=O, or tap the pulsing ⚡ Pulse button below.' },
+          why:   { es: 'Los metales (Na -1e⁻, Fe -2e⁻) ceden electrones a Cl (7/8) u O (6/8).', en: 'Metals (Na -1e⁻, Fe -2e⁻) donate electrons to Cl (7/8) or O (6/8).' },
           guides: [
             { path: [[1, 4], [2, 4]], badge: 'Na⁺ → Cl⁻', color: '#f59e0b' },
             { path: [[4, 4], [5, 4], [4, 4]], badge: 'Fe²⁺ = O²⁻', color: '#fb923c' }
           ]
         },
         5: {
-          short: '5. Libre ∞',
           icon: '🧪',
-          title: 'LECCIÓN 5/5: LABORATORIO LIBRE (SIN TIEMPO)',
-          desc: 'Practica mezclas libres (H₂O, CO₂, N₂, CH₄, FeO, NaCl). Usa ↻ Reponer o pulsa "Nivel 1 ▶" al sentirte listo.',
-          why: 'Regla de Oro: cuenta cuántos e⁻ faltan para 8 (o 2 en H). Falta 1 → Simple (—) • Faltan 2 → Doble (=) o dos simples • Faltan 3 → Triple (≡) o tres simples.',
+          formulaChip: '—  •  =  •  ≡  •  ⚡',
+          short: { es: '5. Libre ∞', en: '5. Free ∞' },
+          title: { es: '5/5 • LABORATORIO LIBRE (∞)', en: '5/5 • FREE SANDBOX (∞)' },
+          desc:  { es: 'Practica sin tiempo H₂O, CO₂, N₂, CH₄, FeO y NaCl.', en: 'Practice freely with no timer: H₂O, CO₂, N₂, CH₄, FeO, NaCl.' },
+          why:   { es: 'Falta 1e⁻ → —  |  Faltan 2e⁻ → =  |  Faltan 3e⁻ → ≡  |  Metales → ⚡', en: 'Need 1e⁻ → —  |  Need 2e⁻ → =  |  Need 3e⁻ → ≡  |  Metals → ⚡' },
           guides: []
         }
       };
 
       /*************************************************************************
-       * 5. SINTETIZADOR DE AUDIO CUÁNTICO (WEB AUDIO API)
+       * 5. SINTETIZADOR DE AUDIO Y MÚSICA CUÁNTICA PROCEDURAL (WEB AUDIO API)
        *************************************************************************/
       class QuantumAudio {
         constructor() {
           this.ctx = null;
           this.enabled = true;
+          this.musicEnabled = true;
+          this.musicMasterGain = null;
+          this.musicFilter = null;
+          this.noiseBuffer = null;
+          this.schedulerId = null;
+          this.stepIndex = 0;
+          this.nextNoteTime = 0;
+          this.musicStateProvider = null;
+
+          try {
+            const savedSfx = localStorage.getItem('octet_sfx_enabled');
+            const savedMus = localStorage.getItem('octet_music_enabled');
+            if (savedSfx === 'false') this.enabled = false;
+            if (savedMus === 'false') this.musicEnabled = false;
+          } catch (e) {}
         }
+
         init() {
           if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+
+            // Bus maestro de música con filtro paso-bajo (efecto sumergido al pausar)
+            this.musicFilter = this.ctx.createBiquadFilter();
+            this.musicFilter.type = 'lowpass';
+            this.musicFilter.frequency.value = 2300;
+            this.musicFilter.Q.value = 1.2;
+
+            this.musicMasterGain = this.ctx.createGain();
+            this.musicMasterGain.gain.value = this.musicEnabled ? 0.22 : 0.0001;
+
+            this.musicFilter.connect(this.musicMasterGain);
+            this.musicMasterGain.connect(this.ctx.destination);
+
+            // Buffer de ruido blanco breve reutilizable para percusión hi-hat
+            const sampleRate = this.ctx.sampleRate;
+            const bufLen = Math.floor(sampleRate * 0.045);
+            this.noiseBuffer = this.ctx.createBuffer(1, bufLen, sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.35));
+            }
           }
-          if (this.ctx && this.ctx.state === 'suspended') {
+          if (this.ctx && this.ctx.state !== 'running') {
             this.ctx.resume().catch(() => {});
           }
         }
+
+        setStateProvider(fn) {
+          this.musicStateProvider = fn;
+        }
+
+        startMusicEngine() {
+          if (!this.musicEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          if (this.musicMasterGain) {
+            const now = this.ctx.currentTime;
+            this.musicMasterGain.gain.cancelScheduledValues(now);
+            this.musicMasterGain.gain.setTargetAtTime(0.22, now, 0.12);
+          }
+
+          if (this.schedulerId !== null) return;
+          this.nextNoteTime = this.ctx.currentTime + 0.06;
+          this.schedulerId = setInterval(() => this.scheduleMusicSteps(), 45);
+        }
+
+        stopMusicEngine() {
+          if (this.schedulerId !== null) {
+            clearInterval(this.schedulerId);
+            this.schedulerId = null;
+          }
+          if (this.ctx && this.musicMasterGain) {
+            const now = this.ctx.currentTime;
+            this.musicMasterGain.gain.cancelScheduledValues(now);
+            this.musicMasterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+          }
+        }
+
+        toggleMusic() {
+          this.musicEnabled = !this.musicEnabled;
+          try { localStorage.setItem('octet_music_enabled', String(this.musicEnabled)); } catch (e) {}
+          if (this.musicEnabled) {
+            this.startMusicEngine();
+          } else {
+            this.stopMusicEngine();
+          }
+          return this.musicEnabled;
+        }
+
+        toggleSfx() {
+          this.enabled = !this.enabled;
+          try { localStorage.setItem('octet_sfx_enabled', String(this.enabled)); } catch (e) {}
+          return this.enabled;
+        }
+
+        setPauseFilter(paused) {
+          if (!this.ctx || !this.musicFilter) return;
+          const now = this.ctx.currentTime;
+          const targetFreq = paused ? 480 : 2300;
+          this.musicFilter.frequency.cancelScheduledValues(now);
+          this.musicFilter.frequency.setTargetAtTime(targetFreq, now, 0.1);
+        }
+
+        midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        scheduleMusicSteps() {
+          if (!this.ctx || !this.musicEnabled || document.hidden) return;
+          const state = this.musicStateProvider
+            ? this.musicStateProvider()
+            : { isPaused: false, isTutorial: true, practiceMode: false, level: 0, stability: 100 };
+
+          this.setPauseFilter(state.isPaused);
+
+          // Tempo adaptativo según el modo y el nivel del reactor
+          let bpm = 96;
+          if (state.practiceMode && !state.isTutorial) {
+            bpm = 112;
+          } else if (!state.isTutorial) {
+            bpm = Math.min(132, 114 + state.level * 1.8 + (state.stability < 40 ? 6 : 0));
+          }
+          const stepDur = (60 / bpm) / 4; // semicorchea
+
+          if (this.nextNoteTime < this.ctx.currentTime - 0.25) {
+            this.nextNoteTime = this.ctx.currentTime + 0.05;
+          }
+
+          while (this.nextNoteTime < this.ctx.currentTime + 0.14) {
+            this.playMusicStep(this.stepIndex, this.nextNoteTime, state, stepDur);
+            this.nextNoteTime += stepDur;
+            this.stepIndex = (this.stepIndex + 1) % 64;
+          }
+        }
+
+        playMusicStep(step, time, state, stepDur) {
+          const bar = Math.floor(step / 16); // 0..3
+          const pos = step % 16;             // 0..15
+
+          if (state.isTutorial) {
+            // TEMA 1: Laboratorio Zen Cuántico (Cmaj9 -> Am9 -> Fmaj7 -> G6)
+            const bassRoots = [48, 45, 41, 43];
+            const chords = [
+              [60, 64, 67, 71, 74],
+              [57, 60, 64, 67, 71],
+              [53, 57, 60, 64, 69],
+              [55, 59, 62, 64, 67]
+            ];
+            if (pos === 0 || pos === 8) {
+              this.triggerSynthNote(this.midiToFreq(bassRoots[bar]), time, stepDur * 5.5, 'sine', 0.14);
+            }
+            const arpPattern = [0, -1, 1, -1, 2, -1, 3, -1, 4, -1, 2, -1, 3, -1, 1, -1];
+            const idx = arpPattern[pos];
+            if (idx >= 0) {
+              const note = chords[bar][idx % chords[bar].length];
+              this.triggerSynthNote(this.midiToFreq(note), time, stepDur * 2.2, 'triangle', 0.075);
+            }
+            return;
+          }
+
+          if (state.practiceMode) {
+            // TEMA 2: Pulso Enfocado de Práctica (Am -> F -> C -> G)
+            const bassRoots = [45, 41, 48, 43];
+            const chords = [
+              [57, 60, 64, 69, 72],
+              [53, 57, 60, 65, 69],
+              [60, 64, 67, 72, 76],
+              [55, 59, 62, 67, 71]
+            ];
+            if (pos % 4 === 0) this.triggerSoftKick(time, 0.16);
+            if (pos % 4 === 2) this.triggerSoftHat(time, 0.035);
+            if (pos % 2 === 0) {
+              const oct = (pos % 4 === 2) ? 12 : 0;
+              this.triggerSynthNote(this.midiToFreq(bassRoots[bar] + oct), time, stepDur * 1.6, 'triangle', 0.11);
+            }
+            const arpIdx = [0, 2, 1, 3, 2, 4, 3, 1, 0, 2, 4, 3, 2, 1, 3, 2][pos];
+            if (pos % 2 === 0 || pos === 7 || pos === 15) {
+              const note = chords[bar][arpIdx % chords[bar].length];
+              this.triggerSynthNote(this.midiToFreq(note), time, stepDur * 1.5, 'sine', 0.075);
+            }
+            return;
+          }
+
+          // TEMA 3: Reactor Synthwave Cuántico (Dm -> Bb -> F -> C / A7)
+          const bassRoots = [38, 46, 41, 43];
+          const chords = [
+            [62, 65, 69, 72, 74],
+            [58, 62, 65, 70, 74],
+            [60, 65, 69, 72, 77],
+            [60, 64, 67, 72, 76]
+          ];
+          if (pos === 0 || pos === 4 || pos === 8 || pos === 12) {
+            this.triggerSoftKick(time, 0.2);
+          }
+          if (pos === 2 || pos === 6 || pos === 10 || pos === 14) {
+            this.triggerSoftHat(time, 0.045);
+          }
+          if (pos % 2 === 0) {
+            const octaveBoost = (pos % 4 === 2) ? 12 : 0;
+            this.triggerSynthNote(this.midiToFreq(bassRoots[bar] + octaveBoost), time, stepDur * 1.5, 'sawtooth', 0.07);
+          }
+          const arpPattern = [0, 1, 2, 3, 4, 3, 2, 1, 0, 2, 3, 4, 2, 3, 1, 2];
+          if (!state.isPaused && (pos % 2 === 0 || (state.level >= 3 && pos % 4 === 3))) {
+            const note = chords[bar][arpPattern[pos] % chords[bar].length];
+            const wave = state.level >= 5 ? 'triangle' : 'sine';
+            this.triggerSynthNote(this.midiToFreq(note), time, stepDur * 1.7, wave, 0.075);
+          }
+        }
+
+        triggerSynthNote(freq, time, duration, type = 'triangle', peakGain = 0.08) {
+          if (!this.ctx || !this.musicFilter) return;
+          const osc = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, time);
+
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(peakGain, time + 0.015);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+          osc.connect(env);
+          env.connect(this.musicFilter);
+          osc.start(time);
+          osc.stop(time + duration + 0.02);
+        }
+
+        triggerSoftKick(time, peakGain = 0.18) {
+          if (!this.ctx || !this.musicFilter) return;
+          const osc = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(118, time);
+          osc.frequency.exponentialRampToValueAtTime(40, time + 0.11);
+
+          env.gain.setValueAtTime(peakGain, time);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+
+          osc.connect(env);
+          env.connect(this.musicFilter);
+          osc.start(time);
+          osc.stop(time + 0.15);
+        }
+
+        triggerSoftHat(time, peakGain = 0.04) {
+          if (!this.ctx || !this.musicFilter || !this.noiseBuffer) return;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(6500, time);
+
+          const env = this.ctx.createGain();
+          env.gain.setValueAtTime(peakGain, time);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+
+          src.connect(hp);
+          hp.connect(env);
+          env.connect(this.musicFilter);
+          src.start(time);
+          src.stop(time + 0.045);
+        }
+
         playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.11, slideFreq = null) {
           if (!this.enabled) return;
           try {
@@ -1248,10 +2050,10 @@
       class SeededPRNG {
         constructor(seed = 12345) { this.state = seed >>> 0; }
         nextFloat() {
-          let t = (this.state += 0x6D2B79F5);
-          t = Math.imul(t ^ (t >>> 15), t | 1);
-          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          let tVal = (this.state += 0x6D2B79F5);
+          tVal = Math.imul(tVal ^ (tVal >>> 15), tVal | 1);
+          tVal ^= tVal + Math.imul(tVal ^ (tVal >>> 7), tVal | 61);
+          return ((tVal ^ (tVal >>> 14)) >>> 0) / 4294967296;
         }
         pick(arr) { return arr[Math.floor(this.nextFloat() * arr.length)]; }
         cloneState() { return this.state; }
@@ -1279,6 +2081,11 @@
       let tutorialLessonCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
       let tutorialLastFeedback = '';
       let tutorialRespawnTimer = null;
+      let tutorialCompleteDelayTimer = null;
+      let activeCompleteCardState = null; // { stepNum, formulaDisplay }
+      let hintBoostTimer = 0;
+      let rescueHint = null; // { col1, row1, col2, row2, targetOrder, timer }
+      let hasSyncedRemoteOnce = false;
 
       let grid = [];
       let nextAtomId = 1;
@@ -1374,8 +2181,6 @@
         const availW = Math.max(180, canvasCssWidth - padX * 2);
         const availH = Math.max(180, canvasCssHeight - padY * 2);
 
-        // Ancho total de malla 7x7 flat-top: (COLS - 1)*1.5*r + 2*r = 11*r
-        // Alto total de malla 7x7 flat-top: (ROWS + 0.5)*sqrt(3)*r ≈ 12.99*r
         const maxRadiusW = availW / ((COLS - 1) * 1.5 + 2.1);
         const maxRadiusH = availH / ((ROWS + 0.55) * Math.sqrt(3));
         hexRadius = Math.max(13, Math.min(maxRadiusW, maxRadiusH));
@@ -1567,7 +2372,7 @@
             if (grid[c][0] === null) { spawnCol = c; break; }
           }
           if (spawnCol === -1) {
-            triggerReactorCollapse('Las columnas del reactor alcanzaron el límite de saturación.');
+            triggerReactorCollapse(t('collapseColumns'));
             return;
           }
         }
@@ -1642,10 +2447,71 @@
           clearTimeout(tutorialRespawnTimer);
           tutorialRespawnTimer = null;
         }
+        if (tutorialCompleteDelayTimer) {
+          clearTimeout(tutorialCompleteDelayTimer);
+          tutorialCompleteDelayTimer = null;
+        }
+      }
+
+      function hideTutorialCompleteCard() {
+        activeCompleteCardState = null;
+        const card = document.getElementById('tutorialCompleteCard');
+        if (card) card.classList.add('hidden');
+      }
+
+      function showTutorialCompleteCard(stepNum, formulaDisplay) {
+        if (!PHASES[currentPhaseIndex]?.isTutorial) return;
+        if (stepNum < 1 || stepNum > 4) return;
+        const card = document.getElementById('tutorialCompleteCard');
+        if (!card) return;
+
+        activeCompleteCardState = { stepNum, formulaDisplay };
+        const lesson = TUTORIAL_LESSONS[stepNum];
+        document.getElementById('tutCompleteIcon').textContent = stepNum === 4 ? '🏆' : '✨';
+        document.getElementById('tutCompleteTitle').textContent = t('tutDoneTitle')[stepNum];
+        document.getElementById('tutCompleteFormula').textContent = formulaDisplay || lesson.formulaChip;
+        document.getElementById('tutCompleteDesc').textContent = t('tutDoneDesc')[stepNum];
+
+        const btnNext = document.getElementById('btnTutCardNext');
+        const btnFree = document.getElementById('btnTutCardFreeLab');
+        const btnPrac = document.getElementById('btnTutCardPractice');
+
+        btnNext.textContent = t('tutNextMap')[stepNum];
+        btnFree.textContent = t('tutCompleteFreeLab');
+        btnPrac.textContent = t('tutCompletePractice');
+        btnFree.classList.toggle('hidden', stepNum !== 4);
+
+        btnNext.onclick = () => {
+          hideTutorialCompleteCard();
+          tutorialLastFeedback = '';
+          if (stepNum < 4) {
+            setupTutorialBoardForStep(stepNum + 1);
+          } else {
+            loadPhase(1, false);
+            spawnFloatingText(canvasCssWidth / 2, 70, t('level1Active'), '#34d399');
+          }
+        };
+
+        btnFree.onclick = () => {
+          hideTutorialCompleteCard();
+          tutorialLastFeedback = '';
+          setupTutorialBoardForStep(5);
+        };
+
+        btnPrac.onclick = () => {
+          hideTutorialCompleteCard();
+          if (countAtomsOnBoard() < 2) {
+            setupTutorialBoardForStep(stepNum);
+          }
+        };
+
+        card.classList.remove('hidden');
       }
 
       function loadPhase(phaseIndex, resetCheckpoints = false) {
         clearTutorialRespawnTimer();
+        hideTutorialCompleteCard();
+        rescueHint = null;
         currentPhaseIndex = Math.max(0, Math.min(PHASES.length - 1, phaseIndex));
         const phase = PHASES[currentPhaseIndex];
 
@@ -1670,7 +2536,7 @@
         if (phase.isTutorial) {
           tutorialSubStep = Math.max(1, Math.min(5, tutorialSubStep || 1));
           tutorialLastFeedback = '';
-          phaseClearedCount = tutorialLessonCompleted.size;
+          phaseClearedCount = Math.min(4, Array.from(tutorialLessonCompleted).filter(n => n <= 4).length);
           setupTutorialBoardForStep(tutorialSubStep);
         } else {
           [1, 2, 3, 4, 5].forEach(c => {
@@ -1686,10 +2552,12 @@
 
       function setupTutorialBoardForStep(step) {
         clearTutorialRespawnTimer();
+        hideTutorialCompleteCard();
         tutorialSubStep = Math.max(1, Math.min(5, step));
         grid = createEmptyGrid();
         clearActiveTrace();
         fallingPiece = null;
+        hintBoostTimer = 1.6;
 
         if (tutorialSubStep === 1) {
           grid[2][4] = createAtom('H', 2, 4);
@@ -1748,8 +2616,11 @@
           clearTutorialRespawnTimer();
           tutorialRespawnTimer = setTimeout(() => {
             if (PHASES[currentPhaseIndex]?.isTutorial) {
-              setupTutorialBoardForStep(tutorialSubStep);
-              spawnFloatingText(canvasCssWidth / 2, 60, '↻ Átomos repuestos • ¡Sigue practicando!', '#38bdf8');
+              const cardOpen = !document.getElementById('tutorialCompleteCard').classList.contains('hidden');
+              if (!cardOpen) {
+                setupTutorialBoardForStep(tutorialSubStep);
+                spawnFloatingText(canvasCssWidth / 2, 60, t('respawnToast'), '#38bdf8');
+              }
             }
           }, 1200);
         }
@@ -1764,25 +2635,31 @@
             if (a.activeBonds[k] > maxOrder) maxOrder = a.activeBonds[k];
           }
         });
-        const bondDesc = hasIonic
-          ? (maxOrder === 2 ? 'transferencia iónica doble (2e⁻ cedidos)' : 'transferencia iónica al receptor')
-          : (maxOrder === 3 ? 'Enlace TRIPLE (≡, 3 pares)' : (maxOrder === 2 ? 'Enlace DOBLE (=, 2 pares)' : 'Enlaces SIMPLES (—, 1 par)'));
-        const rec = MOLECULAR_RECIPES[formulaKey];
+        const rec = getRecipeInfo(formulaKey);
         const title = rec ? `${rec.formulaDisplay} (${rec.name})` : formulaKey;
-        return `✅ ¡Dominado! ${title} completó la capa usando ${bondDesc}. Practica aquí cuanto desees o cambia de lección.`;
+        if (currentLang === 'en') {
+          const bondDesc = hasIonic
+            ? 'ionic electron transfer'
+            : (maxOrder === 3 ? 'TRIPLE bond (≡)' : (maxOrder === 2 ? 'DOUBLE bond (=)' : 'SINGLE bonds (—)'));
+          return `✅ ${title} completed via ${bondDesc}!`;
+        }
+        const bondDesc = hasIonic
+          ? 'transferencia iónica'
+          : (maxOrder === 3 ? 'Enlace TRIPLE (≡)' : (maxOrder === 2 ? 'Enlace DOBLE (=)' : 'Enlaces SIMPLES (—)'));
+        return `✅ ¡${title} completado con ${bondDesc}!`;
       }
 
       function advanceContinuousLevel() {
         if (currentPhaseIndex < PHASES.length - 1) {
           currentPhaseIndex++;
           phaseClearedCount = 0;
-          const newPhase = PHASES[currentPhaseIndex];
+          const newPhase = getPhaseInfo(PHASES[currentPhaseIndex]);
           stability = Math.min(100, stability + 20);
           refillNextQueue();
           sfx.playLevelUpFanfare();
-          levelUpBannerText = `¡${newPhase.badge} DESBLOQUEADO! • ${newPhase.shortLabel}`;
+          levelUpBannerText = t('levelUnlocked', { badge: newPhase.badge, label: newPhase.shortLabel });
           levelUpBannerTimer = 4.0;
-          spawnFloatingText(canvasCssWidth / 2, 65, `🚀 ¡${newPhase.badge} ACTIVO!`, '#34d399');
+          spawnFloatingText(canvasCssWidth / 2, 65, `🚀 ${newPhase.badge}!`, '#34d399');
           if (practiceMode && autoCheckpoint) placeQuantumCheckpoint(true);
           syncCurrentPlayerScore(true);
           updateAllUI();
@@ -1793,7 +2670,7 @@
           score += 1500;
           stability = 100;
           sfx.playLevelUpFanfare();
-          spawnFloatingText(canvasCssWidth / 2, 65, '🌟 ¡CICLO MAESTRO NIVEL 10 (+1500)!', '#fde047');
+          spawnFloatingText(canvasCssWidth / 2, 65, t('masterCycle'), '#fde047');
           syncCurrentPlayerScore(true);
           updateAllUI();
         }
@@ -1835,7 +2712,7 @@
         if (checkpoints.length > 15) checkpoints.shift();
         if (!isAuto) {
           sfx.playCheckpointPlace();
-          spawnFloatingText(canvasCssWidth / 2, 80, '💎 ANCLAJE CUÁNTICO GUARDADO', '#34d399');
+          spawnFloatingText(canvasCssWidth / 2, 80, t('anchorSaved'), '#34d399');
         }
         updatePracticeUI();
       }
@@ -1890,10 +2767,10 @@
         topHud.classList.toggle('practice-active-border', practiceMode);
         wrapper.classList.toggle('practice-active-border', practiceMode);
         bar.classList.toggle('hidden', !practiceMode);
-        headerLabel.textContent = practiceMode ? 'Práctica: ON' : 'Práctica: OFF';
+        headerLabel.textContent = practiceMode ? t('practiceOn') : t('practiceOff');
 
-        cpBadge.textContent = `${checkpoints.length} Anclaje${checkpoints.length === 1 ? '' : 's'}`;
-        attemptText.textContent = `INTENTO #${attemptNumber}`;
+        cpBadge.textContent = t('anchorsCount', { n: checkpoints.length, s: checkpoints.length === 1 ? '' : 's' });
+        attemptText.textContent = t('attemptLabel', { n: attemptNumber });
 
         track.innerHTML = '';
         if (practiceMode) {
@@ -1933,6 +2810,9 @@
 
         const el = ELEMENTS[atom.symbol];
         if (el && el.isNoble) return;
+
+        // Ocultar tarjeta de logro si el jugador empieza a enlazar otro grupo
+        hideTutorialCompleteCard();
 
         clearAllActiveBonds();
         isDragging = true;
@@ -1991,27 +2871,41 @@
               ? (el.ionicChargeGiven - getSharedElectrons(hungry))
               : (el.target - getEffectiveElectrons(hungry));
 
-            let tip = `${hungry.symbol}: Faltan ${needed}e⁻`;
+            let tip = t('needMoreE', { sym: hungry.symbol, n: needed });
             if (activeTraceNodes.length === 2) {
               const other = activeTraceNodes.find(a => a.id !== hungry.id);
               const currOrder = hungry.activeBonds[other?.id] || 1;
-              if (other && !isAtomSatisfied(other)) {
-                if (currOrder === 1 && needed === 1) tip = `${hungry.symbol} quedó en 7/8 • ¡Regresa ida y vuelta para Doble (=)!`;
-                else if (currOrder === 1 && needed === 2) tip = `${hungry.symbol} quedó en 6/8 • ¡Cruza 3 veces para Triple (≡)!`;
-                else if (currOrder === 2 && needed === 1) tip = `${hungry.symbol} quedó en 7/8 • ¡Falta 1 pasada para Triple (≡)!`;
+              if (other && !isAtomSatisfied(other) && canBondBetween(hungry, other)) {
+                const elOther = ELEMENTS[other.symbol];
+                const otherNeeded = elOther.isIonicDonor
+                  ? (elOther.ionicChargeGiven - getSharedElectrons(other))
+                  : (elOther.target - getEffectiveElectrons(other));
+                const maxAddable = Math.min(needed, otherNeeded, 3 - currOrder);
+                const targetOrd = Math.min(3, currOrder + Math.max(1, maxAddable));
+                tip = targetOrd === 2 ? t('rescueDouble') : t('rescueTriple');
+                // Micro-guía visual de rescate también en Nivel 1+ para quien saltó el tutorial
+                rescueHint = {
+                  col1: hungry.col, row1: hungry.row,
+                  col2: other.col, row2: other.row,
+                  targetOrder: targetOrd,
+                  timer: 3.6
+                };
               }
             }
 
-            spawnFloatingText(center.x, center.y - 10, `${hungry.symbol}: Faltan ${needed}e⁻`, '#fb7185');
+            spawnFloatingText(center.x, center.y - 10, t('needMoreE', { sym: hungry.symbol, n: needed }), '#fb7185');
             if (PHASES[currentPhaseIndex]?.isTutorial) {
-              tutorialLastFeedback = `⚠️ Incompleto: ${tip}`;
+              tutorialLastFeedback = `${t('incompletePrefix')}${tip}`;
               updateMissionBannerUI();
+            } else if (rescueHint) {
+              spawnFloatingText(canvasCssWidth / 2, 56, tip, '#fde047');
             }
           }
           clearActiveTrace();
           return;
         }
 
+        rescueHint = null;
         const counts = {};
         activeTraceNodes.forEach(a => { counts[a.symbol] = (counts[a.symbol] || 0) + 1; });
         triggerMolecularSynthesis(activeTraceNodes, buildHillFormula(counts));
@@ -2038,11 +2932,13 @@
       function updateTraceHUD() {
         const statusEl = document.getElementById('traceStatusText');
         const previewEl = document.getElementById('traceFormulaPreview');
+        const dotEl = document.getElementById('traceDot');
         if (!statusEl || !previewEl) return;
 
         if (!isDragging || activeTraceNodes.length === 0) {
-          statusEl.textContent = 'Arrastra entre hexágonos para enlazar (ida y vuelta sube a = o ≡)';
+          statusEl.textContent = t('traceIdle');
           previewEl.textContent = '--';
+          if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0';
           return;
         }
 
@@ -2050,14 +2946,16 @@
         activeTraceNodes.forEach(a => { counts[a.symbol] = (counts[a.symbol] || 0) + 1; });
         const formula = buildHillFormula(counts);
         const ready = activeTraceNodes.every(isAtomSatisfied);
-        const recipe = MOLECULAR_RECIPES[formula];
+        const recipe = getRecipeInfo(formula);
 
-        previewEl.textContent = recipe ? `${recipe.formulaDisplay} (${recipe.name})` : formula;
+        previewEl.textContent = recipe ? `${recipe.formulaDisplay} • ${recipe.name}` : formula;
         if (ready) {
-          statusEl.textContent = '✅ ¡OCTETO COMPLETO! Suelta para sintetizar';
+          statusEl.textContent = t('traceReady');
+          if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0';
           return;
         }
 
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
         if (currentPointerAtom) {
           const el = ELEMENTS[currentPointerAtom.symbol];
           const shared = getSharedElectrons(currentPointerAtom);
@@ -2073,18 +2971,18 @@
             );
             if (partner) {
               const ord = currentPointerAtom.activeBonds[partner.id] || 1;
-              hint = ord === 1 ? ` • Regresa a ${partner.symbol} (=)` : ` • Regresa a ${partner.symbol} (≡)`;
+              hint = ord === 1 ? ` • ⇄ ${partner.symbol} (=)` : ` • ⇄ ${partner.symbol} (≡)`;
             }
           }
 
           statusEl.textContent = el.isIonicDonor
-            ? `${el.symbol}: cedió ${shared}/${el.ionicChargeGiven}e⁻ (faltan ${rem})${hint}`
-            : `${el.symbol}: ${el.valence}+${shared}=${eff}/${el.target} (faltan ${rem}e⁻)${hint}`;
+            ? `${el.symbol}: ${shared}/${el.ionicChargeGiven}e⁻ (-${rem})${hint}`
+            : `${el.symbol}: ${eff}/${el.target} (-${rem}e⁻)${hint}`;
         }
       }
 
       function triggerMolecularSynthesis(atomsList, formulaKey) {
-        const recipe = MOLECULAR_RECIPES[formulaKey];
+        const recipe = getRecipeInfo(formulaKey);
         const basePoints = recipe ? recipe.points : atomsList.length * 140;
         const earned = Math.round(basePoints * (1 + currentPhaseIndex * 0.15));
 
@@ -2111,19 +3009,49 @@
         avgX /= atomsList.length;
         avgY /= atomsList.length;
 
-        const label = recipe ? `✨ ${recipe.formulaDisplay} • ${recipe.name} (+${earned})` : `⚛️ ${formulaKey} (+${earned})`;
+        const label = recipe ? `✨ ${recipe.formulaDisplay} (+${earned})` : `⚛️ ${formulaKey} (+${earned})`;
         spawnFloatingText(avgX, avgY, label, '#34d399');
         sfx.playSynthesisSuccess(atomsList.length >= 4);
 
-        applyColumnGravity();
-
         const phase = PHASES[currentPhaseIndex];
+        if (!phase.isTutorial) {
+          applyColumnGravity();
+        }
+
         if (phase.isTutorial) {
-          tutorialLessonCompleted.add(tutorialSubStep);
-          tutorialLessonCounts[tutorialSubStep] = (tutorialLessonCounts[tutorialSubStep] || 0) + 1;
-          phaseClearedCount = tutorialLessonCompleted.size;
-          tutorialLastFeedback = buildChemistryExplanation(atomsList, formulaKey);
-          scheduleTutorialInfiniteRespawnIfNeeded();
+          const boardCleared = countAtomsOnBoard() < 2;
+          if (tutorialSubStep <= 4) {
+            if (boardCleared) {
+              const wasCompletedBefore = tutorialLessonCompleted.has(tutorialSubStep);
+              tutorialLessonCompleted.add(tutorialSubStep);
+              tutorialLessonCounts[tutorialSubStep] = (tutorialLessonCounts[tutorialSubStep] || 0) + 1;
+              phaseClearedCount = Math.min(4, Array.from(tutorialLessonCompleted).filter(n => n <= 4).length);
+              tutorialLastFeedback = buildChemistryExplanation(atomsList, formulaKey);
+
+              if (!wasCompletedBefore) {
+                const fDisp = TUTORIAL_LESSONS[tutorialSubStep]?.formulaChip || (recipe ? `${recipe.structure} (${recipe.formulaDisplay})` : formulaKey);
+                clearTutorialRespawnTimer();
+                tutorialCompleteDelayTimer = setTimeout(() => {
+                  showTutorialCompleteCard(tutorialSubStep, fDisp);
+                }, 480);
+              } else {
+                scheduleTutorialInfiniteRespawnIfNeeded();
+              }
+            } else if (!hasAdjacentBondablePair() && countIonicPairsAvailable() > 0) {
+              tutorialLastFeedback = t('tutNeedPulseFinish');
+              spawnFloatingText(canvasCssWidth / 2, 58, t('hintUsePulseToast'), '#f472b6');
+            } else {
+              const doneName = recipe ? recipe.formulaDisplay : formulaKey;
+              tutorialLastFeedback = t('tutRemainingAtoms', { title: doneName });
+            }
+          } else {
+            tutorialLastFeedback = buildChemistryExplanation(atomsList, formulaKey);
+            if (boardCleared) {
+              tutorialLessonCompleted.add(5);
+              tutorialLessonCounts[5] = (tutorialLessonCounts[5] || 0) + 1;
+              scheduleTutorialInfiniteRespawnIfNeeded();
+            }
+          }
         } else {
           phaseClearedCount++;
           if (practiceMode && autoCheckpoint) placeQuantumCheckpoint(true);
@@ -2180,10 +3108,67 @@
       /*************************************************************************
        * 13. PULSO DE CRISTALIZACIÓN IÓNICA Y REACCIONES AMBIENTALES ADVERSAS
        *************************************************************************/
+      function countIonicPairsAvailable() {
+        const donors = [];
+        const acceptors = [];
+        for (let c = 0; c < COLS; c++) {
+          if (!grid[c]) continue;
+          for (let r = 0; r < ROWS; r++) {
+            const a = grid[c][r];
+            if (!a) continue;
+            const el = ELEMENTS[a.symbol];
+            if (el?.isIonicDonor) donors.push(el.ionicChargeGiven || 1);
+            else if (el && !el.isNoble && (el.isIonicAcceptor || (el.target - el.valence) <= 3)) {
+              acceptors.push(el.ionicChargeNeeded || (el.target - el.valence));
+            }
+          }
+        }
+        let pairs = 0;
+        const remAcc = [...acceptors];
+        for (const charge of donors) {
+          const exactIdx = remAcc.findIndex(need => need === charge);
+          if (exactIdx !== -1) {
+            remAcc.splice(exactIdx, 1);
+            pairs++;
+            continue;
+          }
+          if (charge === 2) {
+            const ones = [];
+            for (let i = 0; i < remAcc.length && ones.length < 2; i++) {
+              if (remAcc[i] === 1) ones.push(i);
+            }
+            if (ones.length === 2) {
+              remAcc.splice(ones[1], 1);
+              remAcc.splice(ones[0], 1);
+              pairs++;
+            }
+          }
+        }
+        return pairs;
+      }
+
+      function updateIonicPulseButtonUI() {
+        const btn = document.getElementById('btnIonicPulse');
+        const badge = document.getElementById('ionicPulseCountBadge');
+        if (!btn || !badge) return;
+        const pairs = countIonicPairsAvailable();
+        if (pairs > 0) {
+          btn.classList.remove('ionic-pulse-idle');
+          btn.classList.add('ionic-pulse-ready');
+          badge.textContent = String(pairs);
+          badge.classList.remove('hidden');
+        } else {
+          btn.classList.remove('ionic-pulse-ready');
+          btn.classList.add('ionic-pulse-idle');
+          badge.classList.add('hidden');
+        }
+      }
+
       function triggerIonicPulse() {
         if (isGamePaused) return;
         sfx.playIonicPulse();
-        applyColumnGravity();
+        const isTutPhase = Boolean(PHASES[currentPhaseIndex]?.isTutorial);
+        if (!isTutPhase) applyColumnGravity();
 
         const donors = [];
         const acceptors = [];
@@ -2239,15 +3224,42 @@
         }
 
         if (reactionsCount > 0) {
-          applyColumnGravity();
-          renderRecipeBook();
           const phase = PHASES[currentPhaseIndex];
+          if (!phase.isTutorial) applyColumnGravity();
+          renderRecipeBook();
           if (phase.isTutorial) {
-            tutorialLessonCompleted.add(tutorialSubStep);
-            tutorialLessonCounts[tutorialSubStep] = (tutorialLessonCounts[tutorialSubStep] || 0) + reactionsCount;
-            phaseClearedCount = tutorialLessonCompleted.size;
-            tutorialLastFeedback = `✅ ¡Cristalización Iónica exitosa (${reactionsCount})! Los metales transfirieron sus electrones a distancia completando 8/8.`;
-            scheduleTutorialInfiniteRespawnIfNeeded();
+            const boardCleared = countAtomsOnBoard() < 2;
+            if (tutorialSubStep <= 4) {
+              if (boardCleared) {
+                const wasCompletedBefore = tutorialLessonCompleted.has(tutorialSubStep);
+                tutorialLessonCompleted.add(tutorialSubStep);
+                tutorialLessonCounts[tutorialSubStep] = (tutorialLessonCounts[tutorialSubStep] || 0) + reactionsCount;
+                phaseClearedCount = Math.min(4, Array.from(tutorialLessonCompleted).filter(n => n <= 4).length);
+                tutorialLastFeedback = currentLang === 'en'
+                  ? `✅ Ionic Crystallization (${reactionsCount})! Metals transferred electrons remotely.`
+                  : `✅ ¡Cristalización Iónica (${reactionsCount})! Electrones transferidos a distancia.`;
+
+                if (!wasCompletedBefore) {
+                  clearTutorialRespawnTimer();
+                  tutorialCompleteDelayTimer = setTimeout(() => {
+                    showTutorialCompleteCard(tutorialSubStep, '⚡ Na⁺Cl⁻ • Fe²⁺O²⁻ • K⁺Cl⁻');
+                  }, 520);
+                } else {
+                  scheduleTutorialInfiniteRespawnIfNeeded();
+                }
+              } else {
+                tutorialLastFeedback = t('tutRemainingAtoms', { title: `⚡ (${reactionsCount})` });
+              }
+            } else {
+              tutorialLastFeedback = currentLang === 'en'
+                ? `✅ Ionic Crystallization (${reactionsCount})!`
+                : `✅ ¡Cristalización Iónica (${reactionsCount})!`;
+              if (boardCleared) {
+                tutorialLessonCompleted.add(5);
+                tutorialLessonCounts[5] = (tutorialLessonCounts[5] || 0) + reactionsCount;
+                scheduleTutorialInfiniteRespawnIfNeeded();
+              }
+            }
           } else {
             phaseClearedCount += reactionsCount;
             if (phaseClearedCount >= phase.targetProgress) advanceContinuousLevel();
@@ -2255,7 +3267,7 @@
           syncCurrentPlayerScore(true);
           updateAllUI();
         } else {
-          spawnFloatingText(canvasCssWidth / 2, canvasCssHeight / 2, 'Pulso Iónico: Sin pares compatibles', '#94a3b8');
+          spawnFloatingText(canvasCssWidth / 2, canvasCssHeight / 2, t('noIonicPairs'), '#94a3b8');
         }
       }
 
@@ -2280,7 +3292,7 @@
         });
 
         const formulaKey = buildHillFormula(counts);
-        const rec = MOLECULAR_RECIPES[formulaKey];
+        const rec = getRecipeInfo(formulaKey);
         if (rec) discoveredRecipes.add(formulaKey);
 
         const pts = accList.length > 1 ? 620 : 450;
@@ -2289,7 +3301,7 @@
         stability = Math.min(100, stability + 5);
 
         const displayFormula = rec ? rec.formulaDisplay : `${donor.symbol}${accList[0].symbol}${accList.length > 1 ? '₂' : ''}`;
-        spawnFloatingText(sumX / (accList.length + 1), sumY / (accList.length + 1), `⚡ ${displayFormula} (+${pts})`, '#f472b6');
+        spawnFloatingText(sumX / (accList.length + 1), sumY / (accList.length + 1), t('ionicToast', { formula: displayFormula, pts }), '#f472b6');
       }
 
       function triggerEnvironmentalEntropyReaction(c, r, atom) {
@@ -2314,7 +3326,7 @@
           });
           grid[c][r] = null;
           applyColumnGravity();
-          spawnFloatingText(pos.x, pos.y, `🔥 ¡HIPERGÓLICO (${atom.symbol})! -250`, '#f43f5e');
+          spawnFloatingText(pos.x, pos.y, t('hazardHypergolic', { sym: atom.symbol }), '#f43f5e');
           return;
         }
 
@@ -2332,7 +3344,7 @@
           if (neighbors.length > 0) grid[neighbors[0].col][neighbors[0].row] = null;
           grid[c][r] = null;
           applyColumnGravity();
-          spawnFloatingText(pos.x, pos.y, `🧪 ¡ÁCIDO (${atom.symbol})! -180`, '#a3e635');
+          spawnFloatingText(pos.x, pos.y, t('hazardAcid', { sym: atom.symbol }), '#a3e635');
           return;
         }
 
@@ -2348,7 +3360,7 @@
           }
           grid[c][r] = null;
           applyColumnGravity();
-          spawnFloatingText(pos.x, pos.y, `⚗️ ¡CÁUSTICO (${atom.symbol}OH)! -160`, '#fbbf24');
+          spawnFloatingText(pos.x, pos.y, t('hazardCaustic', { sym: atom.symbol }), '#fbbf24');
           return;
         }
 
@@ -2364,7 +3376,7 @@
           });
           grid[c][r] = null;
           applyColumnGravity();
-          spawnFloatingText(pos.x, pos.y, `☢️ ¡RADIÓLISIS (${atom.symbol})! -300`, '#4ade80');
+          spawnFloatingText(pos.x, pos.y, t('hazardRadiolysis', { sym: atom.symbol }), '#4ade80');
           return;
         }
 
@@ -2376,7 +3388,7 @@
           neighbors.forEach(n => { n.atom.entropy = Math.min(0.92, n.atom.entropy + 0.22); });
           grid[c][r] = null;
           applyColumnGravity();
-          spawnFloatingText(pos.x, pos.y, `⚙️ ¡HERRUMBRE (${atom.symbol})! -140`, '#fb923c');
+          spawnFloatingText(pos.x, pos.y, t('hazardRust', { sym: atom.symbol }), '#fb923c');
           return;
         }
 
@@ -2386,7 +3398,7 @@
         spawnParticles(pos.x, pos.y, '#f43f5e', 14);
         grid[c][r] = null;
         applyColumnGravity();
-        spawnFloatingText(pos.x, pos.y, `💥 ¡RADICAL (${atom.symbol})! -100`, '#fb7185');
+        spawnFloatingText(pos.x, pos.y, t('hazardRadical', { sym: atom.symbol }), '#fb7185');
       }
 
       /*************************************************************************
@@ -2444,6 +3456,11 @@
         if (slowGravityTimer > 0) slowGravityTimer = Math.max(0, slowGravityTimer - dt);
         if (attemptBannerTimer > 0) attemptBannerTimer = Math.max(0, attemptBannerTimer - dt);
         if (levelUpBannerTimer > 0) levelUpBannerTimer = Math.max(0, levelUpBannerTimer - dt);
+        if (hintBoostTimer > 0) hintBoostTimer = Math.max(0, hintBoostTimer - dt);
+        if (rescueHint) {
+          rescueHint.timer -= dt;
+          if (rescueHint.timer <= 0) rescueHint = null;
+        }
 
         const phase = PHASES[currentPhaseIndex];
 
@@ -2470,7 +3487,7 @@
                 triggerEnvironmentalEntropyReaction(c, r, atom);
                 updateAllUI();
                 if (stability <= 0) {
-                  triggerReactorCollapse('La estabilidad cayó al 0% por reacciones adversas en el reactor.');
+                  triggerReactorCollapse(t('collapseStability'));
                 }
                 return;
               }
@@ -2484,8 +3501,8 @@
         activeLaserBeams.forEach(b => { b.life -= dt; });
         activeLaserBeams = activeLaserBeams.filter(b => b.life > 0);
 
-        floatingTexts.forEach(t => { t.y -= 22 * dt; t.life -= dt; });
-        floatingTexts = floatingTexts.filter(t => t.life > 0);
+        floatingTexts.forEach(tItem => { tItem.y -= 22 * dt; tItem.life -= dt; });
+        floatingTexts = floatingTexts.filter(tItem => tItem.life > 0);
       }
 
       function triggerReactorCollapse(reason) {
@@ -2495,18 +3512,18 @@
         if (practiceMode && checkpoints.length > 0) {
           showBoardModal(
             '💎',
-            'COLAPSO EN MODO PRÁCTICA',
-            `${reason} Restaura tu último Anclaje Cuántico al instante.`,
-            'Restaurar Anclaje [R]',
+            t('collapsePracticeTitle'),
+            t('collapsePracticeDesc', { reason }),
+            t('btnRestoreAnchor'),
             () => { isGamePaused = false; respawnAtLastCheckpoint(); },
             () => { isGamePaused = false; loadPhase(currentPhaseIndex, false); }
           );
         } else {
           showBoardModal(
             '💥',
-            'SOBRECARGA DEL REACTOR',
-            `${reason} Puntaje registrado: ${score.toLocaleString('es-MX')} pts.`,
-            'Reintentar Nivel ▶',
+            t('collapseTitle'),
+            t('collapseScoreDesc', { reason, score: score.toLocaleString(currentLang === 'en' ? 'en-US' : 'es-MX') }),
+            t('btnRetryLevel'),
             () => { isGamePaused = false; loadPhase(currentPhaseIndex, false); },
             () => {
               document.getElementById('boardModalOverlay').classList.add('hidden');
@@ -2567,6 +3584,25 @@
               ctx.stroke();
               ctx.restore();
             });
+
+            // Etiqueta visual instantánea del orden del enlace (= / ≡) entre ambos núcleos
+            if (order >= 2) {
+              const mx = (cA.x + cB.x) / 2;
+              const my = (cA.y + cB.y) / 2;
+              ctx.save();
+              ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+              ctx.strokeStyle = order === 3 ? '#f472b6' : '#34d399';
+              ctx.lineWidth = 1.4;
+              drawRoundRect(mx - 12, my - 9, 24, 18, 6);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '800 11px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(order === 3 ? '≡' : '=', mx, my);
+              ctx.restore();
+            }
           }
         }
 
@@ -2606,9 +3642,11 @@
           }
         }
 
-        // 5. Guía animada en el Nivel 0
+        // 5. Guía animada en Nivel 0 o Micro-guía de rescate ⇄ en Nivel 1+
         if (PHASES[currentPhaseIndex]?.isTutorial && !isDragging) {
           renderTutorialVisualGuide();
+        } else if (rescueHint && !isDragging) {
+          renderRescueVisualGuide();
         }
 
         // 6. Rayos iónicos y partículas
@@ -2636,15 +3674,15 @@
         });
 
         // 7. Textos flotantes y banners transitorios
-        floatingTexts.forEach(t => {
+        floatingTexts.forEach(tItem => {
           ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, t.life));
+          ctx.globalAlpha = Math.max(0, Math.min(1, tItem.life));
           ctx.font = `800 ${Math.max(10, Math.min(12, Math.round(hexRadius * 0.38)))}px "Orbitron", sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillStyle = t.color;
+          ctx.fillStyle = tItem.color;
           ctx.shadowColor = '#000';
           ctx.shadowBlur = 6;
-          ctx.fillText(t.text, t.x, t.y);
+          ctx.fillText(tItem.text, tItem.x, tItem.y);
           ctx.restore();
         });
 
@@ -2674,9 +3712,57 @@
           ctx.fillStyle = '#34d399';
           ctx.shadowColor = '#000';
           ctx.shadowBlur = 10;
-          ctx.fillText(`💎 INTENTO #${attemptNumber}`, canvasCssWidth / 2, canvasCssHeight / 2 - 20);
+          ctx.fillText(`💎 ${t('attemptLabel', { n: attemptNumber })}`, canvasCssWidth / 2, canvasCssHeight / 2 - 20);
           ctx.restore();
         }
+      }
+
+      function renderRescueVisualGuide() {
+        if (!rescueHint) return;
+        const a1 = grid[rescueHint.col1]?.[rescueHint.row1];
+        const a2 = grid[rescueHint.col2]?.[rescueHint.row2];
+        if (!a1 || !a2) { rescueHint = null; return; }
+
+        const p1 = getHexCenter(rescueHint.col1, rescueHint.row1);
+        const p2 = getHexCenter(rescueHint.col2, rescueHint.row2);
+        const phase = (performance.now() % 1100) / 1100;
+        const pingPong = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+        const bx = p1.x + (p2.x - p1.x) * pingPong;
+        const by = p1.y + (p2.y - p1.y) * pingPong;
+        const color = rescueHint.targetOrder === 3 ? '#f472b6' : '#34d399';
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(bx, by, Math.max(5.5, hexRadius * 0.2), 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+
+        const mx = (p1.x + p2.x) / 2;
+        const my = Math.min(p1.y, p2.y) - hexRadius - 12;
+        const txt = rescueHint.targetOrder === 3 ? '⇄ 3x (≡)' : '⇄ 2x (=)';
+        ctx.font = '800 10px "JetBrains Mono", monospace';
+        const w = ctx.measureText(txt).width + 12;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        drawRoundRect(mx - w / 2, Math.max(4, my - 9), w, 18, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, mx, Math.max(13, my));
+        ctx.restore();
       }
 
       function drawHexCell(x, y, r, fillStyle, strokeStyle, lineWidth = 1, dashed = false) {
@@ -2701,13 +3787,30 @@
 
       function renderTutorialVisualGuide() {
         const lesson = TUTORIAL_LESSONS[tutorialSubStep];
-        if (!lesson || !lesson.guides.length) return;
-        const t = (performance.now() % 2400) / 2400;
+        if (!lesson || !lesson.guides.length) {
+          if (rescueHint) renderRescueVisualGuide();
+          return;
+        }
+        const boosted = hintBoostTimer > 0;
+        const cycle = boosted ? 1700 : 2400;
+        const tVal = (performance.now() % cycle) / cycle;
 
         lesson.guides.forEach(guide => {
           const allPresent = guide.path.every(([c, r]) => grid[c]?.[r]);
           if (!allPresent || guide.path.length < 2) return;
           const pts = guide.path.map(([c, r]) => getHexCenter(c, r));
+
+          // Resaltar hexágonos objetivo cuando el jugador pide Pista
+          if (boosted) {
+            const seen = new Set();
+            guide.path.forEach(([c, r]) => {
+              const key = `${c}_${r}`;
+              if (seen.has(key)) return;
+              seen.add(key);
+              const center = getHexCenter(c, r);
+              drawHexCell(center.x, center.y, hexRadius * 0.93, 'rgba(253, 224, 71, 0.12)', '#fde047', 2.2, true);
+            });
+          }
 
           ctx.save();
           ctx.beginPath();
@@ -2715,13 +3818,13 @@
           ctx.moveTo(pts[0].x, pts[0].y);
           for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
           ctx.strokeStyle = guide.color;
-          ctx.globalAlpha = 0.55;
-          ctx.lineWidth = 2.2;
+          ctx.globalAlpha = boosted ? 0.9 : 0.58;
+          ctx.lineWidth = boosted ? 3.2 : 2.2;
           ctx.stroke();
           ctx.restore();
 
           const totalSegs = pts.length - 1;
-          const scaled = t * totalSegs;
+          const scaled = tVal * totalSegs;
           const segIdx = Math.min(totalSegs - 1, Math.floor(scaled));
           const localT = scaled - segIdx;
           const bx = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * localT;
@@ -2729,10 +3832,10 @@
 
           ctx.save();
           ctx.beginPath();
-          ctx.arc(bx, by, Math.max(4, hexRadius * 0.16), 0, Math.PI * 2);
+          ctx.arc(bx, by, Math.max(boosted ? 6 : 4.2, hexRadius * (boosted ? 0.22 : 0.16)), 0, Math.PI * 2);
           ctx.fillStyle = '#fde047';
           ctx.shadowColor = guide.color;
-          ctx.shadowBlur = 10;
+          ctx.shadowBlur = boosted ? 16 : 10;
           ctx.fill();
           ctx.restore();
 
@@ -2740,11 +3843,11 @@
           ctx.save();
           ctx.font = `800 ${Math.max(8, Math.min(10, Math.round(hexRadius * 0.3)))}px "JetBrains Mono", monospace`;
           const lw = ctx.measureText(guide.badge).width + 10;
-          const lh = 16;
+          const lh = 17;
           const ly = Math.max(4, mid.y - hexRadius - lh - 2);
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-          ctx.strokeStyle = guide.color;
-          ctx.lineWidth = 1.2;
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+          ctx.strokeStyle = boosted ? '#fde047' : guide.color;
+          ctx.lineWidth = boosted ? 1.8 : 1.2;
           drawRoundRect(mid.x - lw / 2, ly, lw, lh, 5);
           ctx.fill();
           ctx.stroke();
@@ -2856,29 +3959,184 @@
       }
 
       /*************************************************************************
-       * 15. INTERFAZ, MENÚ DE PAUSA Y ENCICLOPEDIA
+       * 15. INTERFAZ, TRADUCCIONES, BARRA CONTEXTUAL Y ENCICLOPEDIA
        *************************************************************************/
+      function applyStaticTranslations() {
+        document.documentElement.lang = currentLang;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (key) el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          if (key) el.placeholder = t(key);
+        });
+
+        const langBtnH = document.getElementById('btnToggleLangHeader');
+        const langBtnM = document.getElementById('btnToggleLangModal');
+        if (langBtnH) langBtnH.textContent = currentLang.toUpperCase();
+        if (langBtnM) langBtnM.textContent = currentLang === 'es' ? '🌐 ES → EN' : '🌐 EN → ES';
+
+        const syncBadge = document.getElementById('syncStatusBadge');
+        if (syncBadge) syncBadge.textContent = hasSyncedRemoteOnce ? t('syncDone') : t('syncLive');
+
+        // Actualizar opciones de filtro de 118 elementos
+        const selTier = document.getElementById('selFilterElementTier');
+        if (selTier) {
+          const prevVal = selTier.value || 'all';
+          selTier.innerHTML = '';
+          t('tierFilters').forEach(([val, label]) => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = label;
+            selTier.appendChild(opt);
+          });
+          selTier.value = prevVal;
+        }
+
+        // Actualizar introducción de valencias y guía visual en Pausa
+        const valBox = document.getElementById('valencesIntroBox');
+        if (valBox) {
+          valBox.innerHTML = currentLang === 'en'
+            ? 'Every atom wants <b>8e⁻</b> in its outer shell (<b>H</b> &amp; <b>He</b> use <b>2e⁻</b>). Metals (<b>Fe, Cu, Na</b>) donate electrons when dragged to non-metals or via <b>⚡ Pulse</b>.'
+            : 'Cada átomo busca completar <b>8e⁻</b> en su capa externa (<b>H</b> y <b>He</b> usan <b>2e⁻</b>). Los metales (<b>Fe, Cu, Na</b>) ceden electrones al arrastrarlos o al pulsar <b>⚡ Pulso</b>.';
+        }
+
+        const howToGrid = document.getElementById('howToGridContainer');
+        if (howToGrid) {
+          howToGrid.innerHTML = currentLang === 'en'
+            ? `
+              <div class="p-3.5 rounded-xl bg-slate-900 border border-cyan-500/40">
+                <h4 class="font-display font-bold text-cyan-300 text-xs uppercase mb-1.5">1. Single Bond (—)</h4>
+                <p class="text-slate-200 text-xs">Drag once from an atom to a neighbor (+1e⁻). Example: <b>H — O — H</b> or <b>Cl — Fe — Cl</b>.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/40">
+                <h4 class="font-display font-bold text-emerald-300 text-xs uppercase mb-1.5">2. Double (=) &amp; Triple (≡)</h4>
+                <p class="text-slate-200 text-xs">Without lifting, <b>drag back &amp; forth (A ⇄ B)</b> to upgrade to Double (<b>=</b>) or Triple (<b>≡</b>). Example: <b>O = C = O</b>, <b>N ≡ N</b>.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900 border border-purple-500/40">
+                <h4 class="font-display font-bold text-purple-300 text-xs uppercase mb-1.5">3. Ionic Pulse [SPACE]</h4>
+                <p class="text-slate-200 text-xs">Tap the pulsing <b>⚡ Pulse</b> button to crystallize metals (<b>Na, K, Fe, Mg, Ca</b>) with receptors (<b>Cl, F, O, S</b>) remotely.</p>
+              </div>`
+            : `
+              <div class="p-3.5 rounded-xl bg-slate-900 border border-cyan-500/40">
+                <h4 class="font-display font-bold text-cyan-300 text-xs uppercase mb-1.5">1. Enlace Simple (—)</h4>
+                <p class="text-slate-200 text-xs">Arrastra 1 vez de un átomo a su vecino (+1e⁻). Ejemplo: <b>H — O — H</b> o <b>Cl — Fe — Cl</b>.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/40">
+                <h4 class="font-display font-bold text-emerald-300 text-xs uppercase mb-1.5">2. Enlace Doble (=) y Triple (≡)</h4>
+                <p class="text-slate-200 text-xs">Sin soltar, <b>regresa ida y vuelta (A ⇄ B)</b> para subir a Doble (<b>=</b>) o Triple (<b>≡</b>). Ejemplo: <b>O = C = O</b>, <b>N ≡ N</b>.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-900 border border-purple-500/40">
+                <h4 class="font-display font-bold text-purple-300 text-xs uppercase mb-1.5">3. Pulso Iónico [ESPACIO]</h4>
+                <p class="text-slate-200 text-xs">Toca el botón <b>⚡ Pulso</b> cuando brilla para cristalizar metales (<b>Na, K, Fe, Mg, Ca</b>) con receptores (<b>Cl, F, O, S</b>).</p>
+              </div>`;
+        }
+
+        const hazBox = document.getElementById('hazardsBoxContainer');
+        if (hazBox) {
+          hazBox.innerHTML = currentLang === 'en'
+            ? `
+              <h4 class="font-display font-bold text-rose-300 text-xs sm:text-sm uppercase flex items-center gap-1.5">
+                <span>☣️</span><span>Adverse Environmental Reactions (At 100% Entropy)</span>
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-rose-500/30"><b class="text-rose-300">🔥 Hypergolic Fluorine:</b> Spontaneous ignition vaporizes neighbors (<b>-250 pts</b>, <b>-12% stab</b>).</div>
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-lime-500/30"><b class="text-lime-300">🧪 Acid Corrosion:</b> S, Cl, N, P melt lower atoms in the column (<b>-180 pts</b>).</div>
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-amber-500/30"><b class="text-amber-300">⚗️ Caustic Bases:</b> Na, K, Ca corrode adjacent atoms (<b>-160 pts</b>).</div>
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-orange-500/30"><b class="text-orange-300">⚙️ Rust &amp; Radiolysis:</b> Fe oxidizes neighbors (<b>-140 pts</b>); Actinides irradiate the board (<b>-300 pts</b>).</div>
+              </div>`
+            : `
+              <h4 class="font-display font-bold text-rose-300 text-xs sm:text-sm uppercase flex items-center gap-1.5">
+                <span>☣️</span><span>Reacciones Adversas con el Entorno (Entropía al 100%)</span>
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-rose-500/30"><b class="text-rose-300">🔥 Flúor Hipergólico:</b> Ignición espontánea que vaporiza vecinos (<b>-250 pts</b>, <b>-12% estab.</b>).</div>
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-lime-500/30"><b class="text-lime-300">🧪 Corrosión Ácida:</b> S, Cl, N, P derriten piezas inferiores (<b>-180 pts</b>).</div>
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-amber-500/30"><b class="text-amber-300">⚗️ Bases Cáusticas:</b> Na, K, Ca corroen el entorno (<b>-160 pts</b>).</div>
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-orange-500/30"><b class="text-orange-300">⚙️ Herrumbre y Radiólisis:</b> Fe oxida vecinos (<b>-140 pts</b>); Actínidos irradian el tablero (<b>-300 pts</b>).</div>
+              </div>`;
+        }
+
+        // Actualizar opciones de turno en el registro
+        const shiftSel = document.getElementById('inpPlayerShift');
+        if (shiftSel) {
+          Array.from(shiftSel.options).forEach(opt => {
+            opt.textContent = translateShift(opt.value);
+          });
+        }
+
+        // Si la tarjeta de logro del tutorial está abierta, actualizar su idioma al vuelo
+        if (activeCompleteCardState) {
+          showTutorialCompleteCard(activeCompleteCardState.stepNum, activeCompleteCardState.formulaDisplay);
+        }
+
+        updateAudioButtonsUI();
+        renderValenceLegend();
+        renderRecipeBook();
+        renderPhaseSelector();
+        renderLeaderboardTable();
+        updateTraceHUD();
+        updateAllUI();
+      }
+
+      function toggleLanguage() {
+        currentLang = currentLang === 'es' ? 'en' : 'es';
+        try { localStorage.setItem('octet_lang', currentLang); } catch (e) {}
+        applyStaticTranslations();
+      }
+
+      function updateContextualControlsUI() {
+        const isTut = Boolean(PHASES[currentPhaseIndex]?.isTutorial);
+
+        // Slots 1–3 contextuales (Slot 4 Pulso Iónico permanece siempre fijo)
+        document.getElementById('btnTutHint').classList.toggle('hidden', !isTut);
+        document.getElementById('btnTutRespawnBar').classList.toggle('hidden', !isTut);
+        document.getElementById('btnTutNextBar').classList.toggle('hidden', !isTut);
+
+        document.getElementById('btnMoveLeft').classList.toggle('hidden', isTut);
+        document.getElementById('btnDropFast').classList.toggle('hidden', isTut);
+        document.getElementById('btnMoveRight').classList.toggle('hidden', isTut);
+
+        if (isTut) {
+          const btnNext = document.getElementById('btnTutNextBar');
+          const lblNext = document.getElementById('tutNextBarLabel');
+          const isDone = tutorialLessonCompleted.has(tutorialSubStep);
+          lblNext.textContent = (tutorialSubStep >= 4) ? t('level1Short') : t('nextShort');
+          btnNext.classList.toggle('tutorial-next-ready', isDone || tutorialSubStep === 5);
+        }
+
+        updateIonicPulseButtonUI();
+      }
+
       function updateMissionBannerUI() {
-        const phase = PHASES[currentPhaseIndex];
+        const phase = getPhaseInfo(PHASES[currentPhaseIndex]);
         const skipBtn = document.getElementById('btnSkipTutorial');
+        const nextQueueBox = document.getElementById('nextQueueBox');
         const tutNavBar = document.getElementById('tutorialNavBar');
         const pillsWrap = document.getElementById('tutorialLessonPills');
         const whyBox = document.getElementById('tutorialWhyBox');
+        const chipEl = document.getElementById('tutorialFormulaChip');
         const titleEl = document.getElementById('tutorialStepTitle');
         const descEl = document.getElementById('tutorialStepDesc');
         const iconEl = document.getElementById('missionIcon');
 
         if (phase.isTutorial) {
+          skipBtn.textContent = t('skipTutorial');
           skipBtn.classList.remove('hidden');
+          nextQueueBox.classList.add('hidden');
           tutNavBar.classList.remove('hidden');
           whyBox.classList.remove('hidden');
+          chipEl.classList.remove('hidden');
 
           const lesson = TUTORIAL_LESSONS[tutorialSubStep] || TUTORIAL_LESSONS[1];
           const reps = tutorialLessonCounts[tutorialSubStep] || 0;
           iconEl.textContent = lesson.icon;
-          titleEl.textContent = `${lesson.title}${reps > 0 ? ` • ✓${reps}` : ''}`;
-          descEl.textContent = tutorialLastFeedback || lesson.desc;
-          whyBox.textContent = lesson.why;
+          titleEl.textContent = `${lesson.title[currentLang]}${reps > 0 ? ` • ✓${reps}` : ''}`;
+          chipEl.textContent = lesson.formulaChip;
+          descEl.textContent = tutorialLastFeedback || lesson.desc[currentLang];
+          whyBox.textContent = lesson.why[currentLang];
 
           pillsWrap.innerHTML = '';
           Object.keys(TUTORIAL_LESSONS).forEach(k => {
@@ -2888,14 +4146,14 @@
             const isDone = tutorialLessonCompleted.has(num);
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `px-1.5 py-0.5 rounded-lg text-[9px] sm:text-[10px] font-display font-bold border transition ${
+            btn.className = `px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px] font-display font-bold border transition ${
               isCurr
                 ? 'bg-amber-500/25 border-amber-400 text-amber-200'
                 : (isDone
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
                   : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:bg-slate-800')
             }`;
-            btn.textContent = `${isDone ? '✓ ' : ''}${l.short}`;
+            btn.textContent = `${isDone ? '✓ ' : ''}${l.short[currentLang]}`;
             btn.onclick = () => {
               tutorialLastFeedback = '';
               setupTutorialBoardForStep(num);
@@ -2904,13 +4162,15 @@
           });
         } else {
           skipBtn.classList.add('hidden');
+          nextQueueBox.classList.remove('hidden');
           tutNavBar.classList.add('hidden');
           whyBox.classList.add('hidden');
+          chipEl.classList.add('hidden');
           iconEl.textContent = '⚛️';
           titleEl.textContent = `${phase.badge}: ${phase.title}`;
           const uniq = Array.from(new Set(phase.pool));
           const list = uniq.length > 12 ? `${uniq.slice(0, 12).join(', ')} (+${uniq.length - 12})` : uniq.join(', ');
-          descEl.textContent = `Activos: ${list} • ¡Evita ácidos, bases y Flúor hipergólico!`;
+          descEl.textContent = t('activeElementsLine', { list });
         }
       }
 
@@ -2925,15 +4185,20 @@
         Object.values(ELEMENTS).forEach(el => {
           if (tierFilter === 'current' && !currentPoolSet.has(el.symbol)) return;
           if (tierFilter !== 'all' && tierFilter !== 'current' && String(el.levelTier) !== tierFilter) return;
+
+          const displayName = getElementName(el.symbol);
+          const displayRole = getElementRole(el);
           if (searchQ) {
             const match = el.symbol.toLowerCase().includes(searchQ) ||
                           el.name.toLowerCase().includes(searchQ) ||
+                          displayName.toLowerCase().includes(searchQ) ||
                           String(el.atomicNumber) === searchQ ||
-                          el.role.toLowerCase().includes(searchQ);
+                          displayRole.toLowerCase().includes(searchQ);
             if (!match) return;
           }
 
           const badgeVal = el.isIonicDonor ? `-${el.ionicChargeGiven}e⁻` : `${el.valence}/${el.target}`;
+          const lvlTag = `${t('lvlPrefix')}${el.levelTier}`;
           const card = document.createElement('div');
           card.className = 'p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex items-center gap-2.5';
           card.innerHTML = `
@@ -2944,10 +4209,10 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-bold text-white text-xs sm:text-sm truncate">${el.name}</span>
-                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-950 text-cyan-300 border border-slate-700 shrink-0">Nv.${el.levelTier}</span>
+                <span class="font-bold text-white text-xs sm:text-sm truncate">${displayName}</span>
+                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-950 text-cyan-300 border border-slate-700 shrink-0">${lvlTag}</span>
               </div>
-              <div class="text-[11px] text-slate-300 truncate mt-0.5">${el.role}</div>
+              <div class="text-[11px] text-slate-300 truncate mt-0.5">${displayRole}</div>
             </div>
           `;
           frag.appendChild(card);
@@ -2966,7 +4231,7 @@
 
         const frag = document.createDocumentFragment();
         keys.forEach(k => {
-          const r = MOLECULAR_RECIPES[k];
+          const r = getRecipeInfo(k);
           const unlocked = discoveredRecipes.has(k);
           const card = document.createElement('div');
           card.className = `p-2.5 rounded-xl border transition ${
@@ -2989,7 +4254,8 @@
         const container = document.getElementById('phaseSelectorContainer');
         if (!container) return;
         const frag = document.createDocumentFragment();
-        PHASES.forEach((p, idx) => {
+        PHASES.forEach((rawPhase, idx) => {
+          const p = getPhaseInfo(rawPhase);
           const active = idx === currentPhaseIndex;
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -3012,6 +4278,7 @@
 
       function openPauseModal(defaultTabId = 'tabValences') {
         isGamePaused = true;
+        sfx.setPauseFilter(true);
         renderValenceLegend();
         renderRecipeBook();
         renderPhaseSelector();
@@ -3028,8 +4295,31 @@
       function closePauseModal() {
         document.getElementById('pauseModal').classList.add('hidden');
         isGamePaused = false;
+        sfx.setPauseFilter(false);
         lastFrameTime = performance.now();
         requestAnimationFrame(updateCanvasGeometry);
+      }
+
+      function updateAudioButtonsUI() {
+        const musicOn = sfx.musicEnabled;
+        const sfxOn = sfx.enabled;
+        const headerBtn = document.getElementById('btnToggleMusicHeader');
+        const headerIcon = document.getElementById('musicHeaderIcon');
+        const pauseIcon = document.getElementById('musicPauseIcon');
+        const pauseText = document.getElementById('musicPauseText');
+        const audioIcon = document.getElementById('audioIcon');
+        const audioText = document.getElementById('audioText');
+
+        if (headerIcon) headerIcon.textContent = musicOn ? '🎵' : '🔇';
+        if (headerBtn) {
+          headerBtn.className = musicOn
+            ? 'px-2 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 text-xs font-display font-bold flex items-center transition'
+            : 'px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-500 border border-slate-700 text-xs font-display font-bold flex items-center transition';
+        }
+        if (pauseIcon) pauseIcon.textContent = musicOn ? '🎵' : '🔇';
+        if (pauseText) pauseText.textContent = musicOn ? t('musicOn') : t('musicOff');
+        if (audioIcon) audioIcon.textContent = sfxOn ? '🔊' : '🔇';
+        if (audioText) audioText.textContent = sfxOn ? t('sfxOn') : t('sfxOff');
       }
 
       function showBoardModal(icon, title, desc, primaryLabel, onPrimary, onSecondary) {
@@ -3039,26 +4329,30 @@
         const btnP = document.getElementById('btnModalPrimary');
         const btnS = document.getElementById('btnModalSecondary');
         btnP.textContent = primaryLabel;
+        btnS.textContent = t('btnMenu');
         btnP.onclick = onPrimary;
         btnS.onclick = onSecondary;
         document.getElementById('boardModalOverlay').classList.remove('hidden');
       }
 
       function updateAllUI() {
-        const phase = PHASES[currentPhaseIndex];
+        const phase = getPhaseInfo(PHASES[currentPhaseIndex]);
         document.getElementById('headerLevelPill').textContent = phase.badge;
         document.getElementById('currentPhaseBadge').textContent = phase.badge;
         document.getElementById('currentPhaseTitle').textContent = phase.title;
-        document.getElementById('scoreDisplay').textContent = score.toLocaleString('es-MX');
+        document.getElementById('scoreDisplay').textContent = score.toLocaleString(currentLang === 'en' ? 'en-US' : 'es-MX');
         document.getElementById('stabilityText').textContent = `${Math.round(stability)}%`;
         document.getElementById('stabilityBar').style.width = `${stability}%`;
-        document.getElementById('headerPlayerSummary').textContent = playerProfile.name;
+        document.getElementById('headerPlayerSummary').textContent = playerProfile.isRegistered ? playerProfile.name : t('guestName');
 
-        const pct = Math.min(100, Math.round((phaseClearedCount / phase.targetProgress) * 100));
+        const doneCore = Array.from(tutorialLessonCompleted).filter(n => n <= 4).length;
+        const pct = phase.isTutorial
+          ? Math.min(100, Math.round((doneCore / 4) * 100))
+          : Math.min(100, Math.round((phaseClearedCount / phase.targetProgress) * 100));
         document.getElementById('phaseProgressBar').style.width = `${pct}%`;
         document.getElementById('phaseProgressText').textContent = phase.isTutorial
-          ? `TUTORIAL: ${tutorialLessonCompleted.size}/5 LECCIONES`
-          : `NIVEL ${phase.levelNumber}: ${pct}% (${phaseClearedCount}/${phase.targetProgress})`;
+          ? t('tutProgress', { done: doneCore })
+          : t('lvlProgress', { n: phase.levelNumber, pct, cur: phaseClearedCount, tot: phase.targetProgress });
 
         const qContainer = document.getElementById('nextQueueContainer');
         qContainer.innerHTML = '';
@@ -3074,6 +4368,7 @@
         });
 
         updateMissionBannerUI();
+        updateContextualControlsUI();
         updatePracticeUI();
         requestAnimationFrame(updateCanvasGeometry);
       }
@@ -3113,9 +4408,10 @@
 
       window.__onAppsScriptSync = function (response) {
         if (response && response.status === 'ok' && Array.isArray(response.scores)) {
+          hasSyncedRemoteOnce = true;
           window.mergeCloudLeaderboardRows(response.scores);
           const badge = document.getElementById('syncStatusBadge');
-          if (badge) badge.textContent = '● Sincronizado';
+          if (badge) badge.textContent = t('syncDone');
         }
       };
 
@@ -3132,6 +4428,16 @@
       }
 
       async function syncCurrentPlayerScore(silent = false) {
+        // Si juega como Invitado, no contamina el ranking público en segundo plano;
+        // si pulsa Sincronizar manualmente, le abre el registro para guardar su puntaje.
+        if (!playerProfile.isRegistered) {
+          if (!silent) {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+            openPlayerModal();
+          }
+          return;
+        }
+
         const currentLevelNum = PHASES[currentPhaseIndex].levelNumber;
         const payload = {
           id: `op_${playerProfile.name}_${playerProfile.school}`.replace(/\s+/g, '_'),
@@ -3163,7 +4469,7 @@
         let syncedViaCors = false;
 
         try {
-          if (badge && !silent) badge.textContent = '⏳ Guardando...';
+          if (badge && !silent) badge.textContent = t('syncSaving');
           const res = await fetch(`${_SYNC_CONFIG.scriptUrl}?${qs}`, {
             method: 'GET',
             mode: 'cors',
@@ -3173,8 +4479,9 @@
           const data = await res.json();
           if (data && data.status === 'ok' && Array.isArray(data.scores)) {
             syncedViaCors = true;
+            hasSyncedRemoteOnce = true;
             window.mergeCloudLeaderboardRows(data.scores);
-            if (badge) badge.textContent = '● Sincronizado';
+            if (badge) badge.textContent = t('syncDone');
           }
         } catch (err) {}
 
@@ -3192,7 +4499,7 @@
 
         renderLeaderboardTable();
         if (!silent) {
-          spawnFloatingText(canvasCssWidth / 2, 70, '⚡ PUNTAJE Y ESCUELA SINCRONIZADOS', '#34d399');
+          spawnFloatingText(canvasCssWidth / 2, 70, t('syncedToast'), '#34d399');
         }
       }
 
@@ -3206,9 +4513,10 @@
           });
           const data = await res.json();
           if (data && data.status === 'ok' && Array.isArray(data.scores)) {
+            hasSyncedRemoteOnce = true;
             window.mergeCloudLeaderboardRows(data.scores);
             const badge = document.getElementById('syncStatusBadge');
-            if (badge) badge.textContent = '● Sincronizado';
+            if (badge) badge.textContent = t('syncDone');
             return;
           }
         } catch (e) {
@@ -3222,6 +4530,9 @@
         if (!tbodyInd || !tbodySch) return;
 
         const filterText = (document.getElementById('inpFilterLeaderboard')?.value || '').toLowerCase().trim();
+        const locale = currentLang === 'en' ? 'en-US' : 'es-MX';
+        const lvlPrefix = t('lvlPrefix');
+        const groupPrefix = t('groupPrefix');
 
         // 1. Ranking Individual
         const sortedInd = [...leaderboardEntries]
@@ -3229,26 +4540,27 @@
           .filter(it => !filterText ||
             (it.name || '').toLowerCase().includes(filterText) ||
             (it.school || '').toLowerCase().includes(filterText) ||
-            (it.shift || '').toLowerCase().includes(filterText));
+            (it.shift || '').toLowerCase().includes(filterText) ||
+            translateShift(it.shift).toLowerCase().includes(filterText));
 
         const fragInd = document.createDocumentFragment();
         sortedInd.forEach((row, idx) => {
           const tr = document.createElement('tr');
-          const isMe = row.name === playerProfile.name && row.school === playerProfile.school;
+          const isMe = playerProfile.isRegistered && row.name === playerProfile.name && row.school === playerProfile.school;
           tr.className = isMe ? 'bg-cyan-500/15 font-semibold' : 'hover:bg-slate-900/60';
           const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}`));
           tr.innerHTML = `
             <td class="py-2.5 px-2.5 font-mono-code text-amber-300">${medal}</td>
             <td class="py-2.5 px-2.5 text-white">
               <div>${escapeHtml(row.name)}</div>
-              <div class="text-[10px] text-slate-400">Grupo: ${escapeHtml(row.group || '-')}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(groupPrefix)} ${escapeHtml(row.group || '-')}</div>
             </td>
             <td class="py-2.5 px-2.5 text-cyan-200 font-medium">${escapeHtml(row.school || 'Academia')}</td>
             <td class="py-2.5 px-2.5 text-center">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(row.shift || 'Matutino')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(translateShift(row.shift || 'Matutino'))}</span>
             </td>
-            <td class="py-2.5 px-2.5 text-center font-mono-code text-emerald-300">Nv. ${row.level ?? 1}</td>
-            <td class="py-2.5 px-2.5 text-right font-display font-bold text-amber-300">${Number(row.score || 0).toLocaleString('es-MX')}</td>
+            <td class="py-2.5 px-2.5 text-center font-mono-code text-emerald-300">${escapeHtml(lvlPrefix)} ${row.level ?? 1}</td>
+            <td class="py-2.5 px-2.5 text-right font-display font-bold text-amber-300">${Number(row.score || 0).toLocaleString(locale)}</td>
           `;
           fragInd.appendChild(tr);
         });
@@ -3264,7 +4576,7 @@
             schoolMap.set(key, { school: schoolName, shifts: new Set(), playersCount: 0, maxLevel: 0, totalScore: 0 });
           }
           const entry = schoolMap.get(key);
-          entry.shifts.add(item.shift || 'Matutino');
+          entry.shifts.add(translateShift(item.shift || 'Matutino'));
           entry.playersCount++;
           entry.maxLevel = Math.max(entry.maxLevel, Number(item.level || 1));
           entry.totalScore += Number(item.score || 0);
@@ -3277,7 +4589,7 @@
         const fragSch = document.createDocumentFragment();
         sortedSchools.forEach((sch, idx) => {
           const tr = document.createElement('tr');
-          const isMySch = sch.school.toLowerCase() === (playerProfile.school || '').toLowerCase();
+          const isMySch = playerProfile.isRegistered && sch.school.toLowerCase() === (playerProfile.school || '').toLowerCase();
           tr.className = isMySch ? 'bg-amber-500/15 font-semibold' : 'hover:bg-slate-900/60';
           const medal = idx === 0 ? '🏆' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}`));
           tr.innerHTML = `
@@ -3285,8 +4597,8 @@
             <td class="py-3 px-3 text-white font-bold">${escapeHtml(sch.school)}</td>
             <td class="py-3 px-3 text-center text-[11px] text-cyan-300">${escapeHtml(Array.from(sch.shifts).join(', '))}</td>
             <td class="py-3 px-3 text-center font-mono-code text-slate-200">${sch.playersCount}</td>
-            <td class="py-3 px-3 text-center font-mono-code text-emerald-300">Nv. ${sch.maxLevel}</td>
-            <td class="py-3 px-3 text-right font-display font-black text-amber-300 text-sm">${sch.totalScore.toLocaleString('es-MX')}</td>
+            <td class="py-3 px-3 text-center font-mono-code text-emerald-300">${escapeHtml(lvlPrefix)} ${sch.maxLevel}</td>
+            <td class="py-3 px-3 text-right font-display font-black text-amber-300 text-sm">${sch.totalScore.toLocaleString(locale)}</td>
           `;
           fragSch.appendChild(tr);
         });
@@ -3315,6 +4627,7 @@
         });
         if (closedAny) {
           isGamePaused = false;
+          sfx.setPauseFilter(false);
           lastFrameTime = performance.now();
         }
         return closedAny;
@@ -3322,11 +4635,49 @@
 
       function openPlayerModal() {
         isGamePaused = true;
+        sfx.setPauseFilter(true);
         document.getElementById('inpPlayerName').value = playerProfile.isRegistered ? playerProfile.name : '';
         document.getElementById('inpPlayerGroup').value = playerProfile.isRegistered ? playerProfile.group : '';
         document.getElementById('inpPlayerSchool').value = playerProfile.isRegistered ? playerProfile.school : '';
         document.getElementById('inpPlayerShift').value = playerProfile.shift || 'Matutino';
         document.getElementById('playerModal').classList.remove('hidden');
+      }
+
+      function hasAdjacentBondablePair() {
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            const a = grid[c]?.[r];
+            if (!a) continue;
+            for (const n of getHexNeighbors(c, r)) {
+              const b = grid[n.col]?.[n.row];
+              if (b && canBondBetween(a, b)) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function findSampleBondHintOnBoard() {
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            const a = grid[c]?.[r];
+            if (!a) continue;
+            const elA = ELEMENTS[a.symbol];
+            if (!elA || elA.isNoble) continue;
+            for (const n of getHexNeighbors(c, r)) {
+              const b = grid[n.col]?.[n.row];
+              if (!b || !canBondBetween(a, b)) continue;
+              const elB = ELEMENTS[b.symbol];
+              const needA = elA.isIonicDonor ? elA.ionicChargeGiven : (elA.target - elA.valence);
+              const needB = elB.isIonicDonor ? elB.ionicChargeGiven : (elB.target - elB.valence);
+              const targetOrd = Math.min(3, Math.max(1, Math.min(needA, needB)));
+              if (targetOrd >= 2) {
+                return { col1: c, row1: r, col2: n.col, row2: n.row, targetOrder: targetOrd, timer: 4.2 };
+              }
+            }
+          }
+        }
+        return null;
       }
 
       function setupInputListeners() {
@@ -3356,30 +4707,58 @@
         window.addEventListener('touchend', () => { if (isDragging) finishTrace(); });
         window.addEventListener('touchcancel', () => { if (isDragging) clearActiveTrace(); });
 
-        // Controles principales
+        // Controles principales (Reactor en vivo + Pulso Iónico fijo)
         document.getElementById('btnMoveLeft').onclick = () => moveFallingHorizontal(-1);
         document.getElementById('btnMoveRight').onclick = () => moveFallingHorizontal(1);
         document.getElementById('btnDropFast').onclick = () => stepFallingPieceDown();
         document.getElementById('btnIonicPulse').onclick = () => triggerIonicPulse();
 
-        // Navegación del tutorial
-        document.getElementById('btnSkipTutorial').onclick = () => {
-          loadPhase(1, false);
-          spawnFloatingText(canvasCssWidth / 2, 70, '🚀 ¡NIVEL 1 ACTIVO!', '#34d399');
+        // Controles contextuales del Tutorial (Pista, Reponer, Siguiente)
+        document.getElementById('btnTutHint').onclick = () => {
+          hintBoostTimer = 4.2;
+          sfx.playTone(587.33, 'sine', 0.14, 0.12, 880);
+          const lesson = TUTORIAL_LESSONS[tutorialSubStep];
+          const hasVisibleGuide = lesson && lesson.guides.some(g => g.path.every(([c, r]) => grid[c]?.[r]));
+          if (hasVisibleGuide) {
+            spawnFloatingText(canvasCssWidth / 2, 58, t('hintToast'), '#fde047');
+          } else if (!hasAdjacentBondablePair() && countIonicPairsAvailable() > 0) {
+            spawnFloatingText(canvasCssWidth / 2, 58, t('hintUsePulseToast'), '#f472b6');
+          } else {
+            const dynamicHint = findSampleBondHintOnBoard();
+            if (dynamicHint) {
+              rescueHint = dynamicHint;
+              spawnFloatingText(canvasCssWidth / 2, 58, t('hintToast'), '#fde047');
+            } else {
+              spawnFloatingText(canvasCssWidth / 2, 58, t('hintFreeLabToast'), '#fde047');
+            }
+          }
         };
-        document.getElementById('btnTutPrev').onclick = () => {
-          tutorialLastFeedback = '';
-          setupTutorialBoardForStep(tutorialSubStep > 1 ? tutorialSubStep - 1 : 5);
-        };
-        document.getElementById('btnTutNext').onclick = () => {
-          tutorialLastFeedback = '';
-          setupTutorialBoardForStep(tutorialSubStep < 5 ? tutorialSubStep + 1 : 1);
-        };
-        document.getElementById('btnTutRespawn').onclick = () => {
+        document.getElementById('btnTutRespawnBar').onclick = () => {
           tutorialLastFeedback = '';
           setupTutorialBoardForStep(tutorialSubStep);
-          spawnFloatingText(canvasCssWidth / 2, 65, '↻ Átomos de práctica repuestos', '#38bdf8');
+          spawnFloatingText(canvasCssWidth / 2, 65, t('respawnToast'), '#38bdf8');
         };
+        document.getElementById('btnTutNextBar').onclick = () => {
+          hideTutorialCompleteCard();
+          tutorialLastFeedback = '';
+          if (tutorialSubStep < 4) {
+            setupTutorialBoardForStep(tutorialSubStep + 1);
+          } else {
+            loadPhase(1, false);
+            spawnFloatingText(canvasCssWidth / 2, 70, t('level1Active'), '#34d399');
+          }
+        };
+
+        // Enlace discreto para saltar el tutorial
+        document.getElementById('btnSkipTutorial').onclick = () => {
+          hideTutorialCompleteCard();
+          loadPhase(1, false);
+          spawnFloatingText(canvasCssWidth / 2, 70, t('level1Active'), '#34d399');
+        };
+
+        // Cambio de idioma instantáneo (ES / EN)
+        document.getElementById('btnToggleLangHeader').onclick = () => toggleLanguage();
+        document.getElementById('btnToggleLangModal').onclick = () => toggleLanguage();
 
         // Modo Práctica
         document.getElementById('btnTogglePracticeHeader').onclick = () => togglePracticeMode();
@@ -3400,34 +4779,62 @@
           btn.onclick = () => openPauseModal(btn.dataset.tab);
         });
         document.getElementById('chkAutoCheckpoint').onchange = (e) => { autoCheckpoint = e.target.checked; };
-        document.getElementById('btnToggleAudio').onclick = () => {
-          sfx.enabled = !sfx.enabled;
-          document.getElementById('audioIcon').textContent = sfx.enabled ? '🔊' : '🔇';
-          document.getElementById('audioText').textContent = sfx.enabled ? 'Sonido: ON' : 'Sonido: OFF';
+        const handleToggleMusic = () => {
+          sfx.toggleMusic();
+          updateAudioButtonsUI();
         };
+        document.getElementById('btnToggleMusicHeader').onclick = handleToggleMusic;
+        document.getElementById('btnToggleMusicPause').onclick = handleToggleMusic;
+        document.getElementById('btnToggleAudio').onclick = () => {
+          sfx.toggleSfx();
+          updateAudioButtonsUI();
+        };
+
+        // Activar motor musical automáticamente tras la primera interacción (incluye touchstart para iOS Safari)
+        const unlockAudioOnFirstGesture = () => {
+          sfx.init();
+          if (sfx.musicEnabled) sfx.startMusicEngine();
+          window.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
+          window.removeEventListener('touchstart', unlockAudioOnFirstGesture);
+          window.removeEventListener('keydown', unlockAudioOnFirstGesture);
+        };
+        window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { passive: true });
+        window.addEventListener('touchstart', unlockAudioOnFirstGesture, { passive: true });
+        window.addEventListener('keydown', unlockAudioOnFirstGesture, { passive: true });
+
+        // Pausar música suavemente si el usuario cambia de pestaña
+        document.addEventListener('visibilitychange', () => {
+          if (!sfx.ctx) return;
+          if (document.hidden) sfx.ctx.suspend().catch(() => {});
+          else if (sfx.musicEnabled) sfx.ctx.resume().catch(() => {});
+        });
+
         document.getElementById('inpSearchElements').oninput = () => renderValenceLegend();
         document.getElementById('selFilterElementTier').onchange = () => renderValenceLegend();
 
-        // Modal de Perfil de Jugador
-        document.getElementById('btnEditProfileHeader').onclick = () => openPlayerModal();
-        document.getElementById('btnClosePlayerModal').onclick = () => {
+        // Modal de Perfil de Jugador (Incluye "Jugar ahora como Invitado" para 1-tap en iOS)
+        const closePlayerAndPlay = () => {
           document.getElementById('playerModal').classList.add('hidden');
           isGamePaused = false;
+          sfx.setPauseFilter(false);
+          if (sfx.musicEnabled) sfx.startMusicEngine();
           lastFrameTime = performance.now();
+          requestAnimationFrame(updateCanvasGeometry);
         };
+        document.getElementById('btnEditProfileHeader').onclick = () => openPlayerModal();
+        document.getElementById('btnClosePlayerModal').onclick = closePlayerAndPlay;
+        document.getElementById('btnPlayAsGuest').onclick = closePlayerAndPlay;
         document.getElementById('playerProfileForm').onsubmit = (e) => {
           e.preventDefault();
           playerProfile = {
-            name: document.getElementById('inpPlayerName').value.trim() || 'Operador Cuántico',
+            name: document.getElementById('inpPlayerName').value.trim() || t('guestName'),
             group: document.getElementById('inpPlayerGroup').value.trim() || '1°A',
             school: document.getElementById('inpPlayerSchool').value.trim() || 'Academia Científica',
             shift: document.getElementById('inpPlayerShift').value || 'Matutino',
             isRegistered: true
           };
           try { localStorage.setItem('octet_player_profile', JSON.stringify(playerProfile)); } catch (err) {}
-          document.getElementById('playerModal').classList.add('hidden');
-          isGamePaused = false;
-          lastFrameTime = performance.now();
+          closePlayerAndPlay();
           updateAllUI();
           syncCurrentPlayerScore(true);
         };
@@ -3453,6 +4860,7 @@
 
         document.getElementById('btnOpenLeaderboard').onclick = () => {
           isGamePaused = true;
+          sfx.setPauseFilter(true);
           fetchRemoteScoresSilently();
           renderLeaderboardTable();
           document.getElementById('leaderboardModal').classList.remove('hidden');
@@ -3460,19 +4868,25 @@
         document.getElementById('btnCloseLeaderboard').onclick = () => {
           document.getElementById('leaderboardModal').classList.add('hidden');
           isGamePaused = false;
+          sfx.setPauseFilter(false);
           lastFrameTime = performance.now();
         };
         document.getElementById('btnSyncScoreNow').onclick = () => syncCurrentPlayerScore(false);
         document.getElementById('inpFilterLeaderboard').oninput = () => renderLeaderboardTable();
 
-        // Teclado
+        // Teclado (Restaurado ESC para abrir/cerrar modales y Pausa)
         window.addEventListener('keydown', (e) => {
           if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
           const key = e.key.toLowerCase();
-
           if (key === 'escape') {
             e.preventDefault();
             if (!closeAllOverlaysIfOpen()) openPauseModal('tabValences');
+            return;
+          }
+          if (key === 'm') {
+            e.preventDefault();
+            sfx.toggleMusic();
+            updateAudioButtonsUI();
             return;
           }
           if (isGamePaused) return;
@@ -3499,21 +4913,37 @@
       }
 
       /*************************************************************************
-       * 18. ARRANQUE DEL LABORATORIO CUÁNTICO
+       * 18. ARRANQUE INMEDIATO COMPATIBLE CON iOS SAFARI (DOMContentLoaded)
        *************************************************************************/
-      window.onload = function () {
-        updateCanvasGeometry();
-        renderValenceLegend();
-        renderRecipeBook();
-        renderPhaseSelector();
-        renderLeaderboardTable();
-        fetchRemoteScoresSilently();
+      let isBooted = false;
+      function bootQuantumLab() {
+        if (isBooted) return;
+        isBooted = true;
+
+        sfx.setStateProvider(() => ({
+          isPaused: isGamePaused,
+          isTutorial: Boolean(PHASES[currentPhaseIndex]?.isTutorial),
+          practiceMode,
+          level: PHASES[currentPhaseIndex]?.levelNumber || 0,
+          stability
+        }));
+
         setupInputListeners();
         loadPhase(0, true);
+        applyStaticTranslations();
+        updateCanvasGeometry();
+        fetchRemoteScoresSilently();
 
         openPlayerModal();
         requestAnimationFrame(gameLoop);
-      };
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootQuantumLab);
+      } else {
+        bootQuantumLab();
+      }
+      window.addEventListener('load', () => updateCanvasGeometry());
     })();
   </script>
 </body>
